@@ -90,3 +90,9 @@ test('long URLs lose their whole query string', () => {
 test('keys longer than 64 characters are still checked', () => {
   assert.ok(!redact(`${'a'.repeat(70)}_token=abc123secret`).includes('abc123secret'));
 });
+
+test('tabs and newlines around the separator do not bypass redaction', () => {
+  assert.ok(!redact('token:\tabc123secret').includes('abc123secret'));
+  assert.ok(!redact('token\t=\tabc123secret').includes('abc123secret'));
+  assert.ok(!redact('password=\nabc123secret').includes('abc123secret'));
+});
