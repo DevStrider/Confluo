@@ -23,10 +23,9 @@ private struct MainTabView: View {
 
     var body: some View {
         TabView {
-            PlaceholderScreen(
-                title: "Feed",
-                systemImage: "rectangle.stack",
-                message: "Posts from Instagram and Mastodon will appear here."
+            FeedView(
+                loadPosts: { [api = environment.api] in try await api.feed(FeedQuery(), cursor: nil).posts },
+                onError: { [session = environment.session] in session.handle($0) }
             )
             .tabItem { Label("Feed", systemImage: "rectangle.stack") }
 

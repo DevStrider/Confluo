@@ -7,7 +7,16 @@ struct ConfluoApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG
+            // Debug builds only: `-ConfluoPreviewFeed` shows the feed with sample posts (no backend), for screenshots.
+            if ProcessInfo.processInfo.arguments.contains("-ConfluoPreviewFeed") {
+                FeedView(loadPosts: { PreviewPosts.all }, onError: { _ in })
+            } else {
+                RootView(environment: environment)
+            }
+            #else
             RootView(environment: environment)
+            #endif
         }
     }
 }
