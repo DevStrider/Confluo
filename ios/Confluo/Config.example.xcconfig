@@ -1,0 +1,3 @@
+// Copy this file to Config.xcconfig (git-ignored) and set the real backend URL.
+// The "$()" between the slashes stops xcconfig from reading "//" as a comment.
+API_BASE_URL = https:/$()/example.invalid

@@ -1,0 +1,6 @@
+Confluo/Config.xcconfig
+Confluo.xcodeproj/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+build/
