@@ -5,9 +5,6 @@ const SENSITIVE_KEY = /token|secret|code|password|authorization|handoff|state|co
 // All patterns run on text already truncated to MAX_TEXT, and none can backtrack
 // heavily: each is a single character class or a bounded word followed by a separator.
 const URL_IN_TEXT = /https?:\/\/[^\s"'<>]+/gi;
-// "key=" / "key:" — the value is located by hand in redactPairs(), so a non-sensitive
-// pair never swallows a sensitive one that follows it ("foo:secret:abc").
-const KEY_SEP = /\b([\w-]{1,64})\s{0,3}[:=]\s{0,3}/g;
 const MAX_TEXT = 4096;
 const BEARER = /\bBearer\s{1,3}[A-Za-z0-9._~+/=-]+/g;
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
@@ -22,15 +19,25 @@ export function sanitizeUrl(url) {
   }
 }
 
-/** Replaces the value after every sensitive "key=" / "key:" with [redacted]. Linear scan. */
+/**
+ * Replaces the value after every sensitive "key=" / "key:" with [redacted].
+ * Linear scan: for each ':' or '=', walk back over the whole key token (any length)
+ * and, if the key looks sensitive, skip forward over the value.
+ */
 function redactPairs(str) {
+  const isKeyChar = (c) => /[\w-]/.test(c);
   let out = '';
   let copied = 0;
-  KEY_SEP.lastIndex = 0;
-  let m;
-  while ((m = KEY_SEP.exec(str)) !== null) {
-    if (!SENSITIVE_KEY.test(m[1])) { KEY_SEP.lastIndex = m.index + m[1].length; continue; }
-    const valueStart = m.index + m[0].length;
+  for (let i = 0; i < str.length; i += 1) {
+    const ch = str[i];
+    if ((ch !== ':' && ch !== '=') || i < copied) continue;
+    let keyEnd = i;
+    while (keyEnd > copied && keyEnd > i - 3 && str[keyEnd - 1] === ' ') keyEnd -= 1;
+    let keyStart = keyEnd;
+    while (keyStart > copied && isKeyChar(str[keyStart - 1])) keyStart -= 1;
+    if (keyStart === keyEnd || !SENSITIVE_KEY.test(str.slice(keyStart, keyEnd))) continue;
+    let valueStart = i + 1;
+    while (valueStart < str.length && valueStart < i + 4 && str[valueStart] === ' ') valueStart += 1;
     let valueEnd = valueStart;
     const quote = str[valueStart];
     if (quote === '"' || quote === "'") {
@@ -42,7 +49,7 @@ function redactPairs(str) {
     }
     out += `${str.slice(copied, valueStart)}[redacted]`;
     copied = valueEnd;
-    KEY_SEP.lastIndex = Math.max(valueEnd, valueStart + 1);
+    i = Math.max(i, valueEnd - 1);
   }
   return out + str.slice(copied);
 }

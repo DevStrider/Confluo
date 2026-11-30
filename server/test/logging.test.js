@@ -86,3 +86,7 @@ test('long URLs lose their whole query string', () => {
   const out = redact(`see https://h.example/${'p'.repeat(3000)}?access_token=SECRETVALUE end`);
   assert.ok(!out.includes('SECRETVALUE'));
 });
+
+test('keys longer than 64 characters are still checked', () => {
+  assert.ok(!redact(`${'a'.repeat(70)}_token=abc123secret`).includes('abc123secret'));
+});
