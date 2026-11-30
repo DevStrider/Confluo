@@ -7,6 +7,7 @@ struct AppEnvironment {
     let metrics: NetworkMetricsStore
     let session: SessionModel
     let accounts: AccountsModel
+    let feed: FeedModel
 
     /// The real app: talks to the backend from Config.xcconfig and keeps the token in the Keychain.
     static func live() -> AppEnvironment {
@@ -17,6 +18,7 @@ struct AppEnvironment {
         let session = SessionModel(api: api, tokenStore: tokenStore)
         let accounts = AccountsModel(api: api, authenticator: WebAuthenticator(),
                                      onUnauthorized: { session.handle(.unauthorized) })
-        return AppEnvironment(api: api, metrics: metrics, session: session, accounts: accounts)
+        let feed = FeedModel(api: api, onUnauthorized: { session.handle(.unauthorized) })
+        return AppEnvironment(api: api, metrics: metrics, session: session, accounts: accounts, feed: feed)
     }
 }
