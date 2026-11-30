@@ -30,12 +30,8 @@ private struct MainTabView: View {
             )
             .tabItem { Label("Feed", systemImage: "rectangle.stack") }
 
-            PlaceholderScreen(
-                title: "Accounts",
-                systemImage: "person.2",
-                message: "Connect your Instagram and Mastodon accounts here."
-            )
-            .tabItem { Label("Accounts", systemImage: "person.2") }
+            AccountsView(model: environment.accounts, session: environment.session)
+                .tabItem { Label("Accounts", systemImage: "person.2") }
 
             PlaceholderScreen(
                 title: "Diagnostics",
