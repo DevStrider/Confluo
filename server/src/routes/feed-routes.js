@@ -1,9 +1,10 @@
-// Read-only API routes: GET /feed and GET /authors. The caller mounts this
-// router under /api behind the session middleware, so there is no auth here.
-// Every query parameter is validated before it reaches the database; anything
-// unexpected is answered with 400 invalid_filter.
+// Read-only API routes: GET /feed, GET /authors and GET /diagnostics. The
+// caller mounts this router under /api behind the session middleware, so there
+// is no auth here. Every feed query parameter is validated before it reaches
+// the database; anything unexpected is answered with 400 invalid_filter.
 import express from 'express';
 import { queryFeed, listAuthors, decodeCursor, invalidFilter } from '../services/feed.js';
+import { getDiagnostics } from '../services/diagnostics.js';
 
 const PLATFORMS = new Set(['instagram', 'mastodon']);
 const TIME_ZONES = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC']);
@@ -69,7 +70,7 @@ export function parseFeedQuery(query) {
 }
 
 /** @param {{ db: import('node:sqlite').DatabaseSync, clock: { now(): Date } }} deps */
-export function feedRouter({ db }) {
+export function feedRouter({ db, clock }) {
   const router = express.Router();
 
   router.get('/feed', (req, res) => {
@@ -79,6 +80,10 @@ export function feedRouter({ db }) {
 
   router.get('/authors', (req, res) => {
     res.json({ authors: listAuthors(db) });
+  });
+
+  router.get('/diagnostics', (req, res) => {
+    res.json(getDiagnostics(db, clock.now()));
   });
 
   return router;
