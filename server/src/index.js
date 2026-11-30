@@ -1,0 +1,50 @@
+// Express application wiring. createApp() builds the full app from its
+// dependencies so tests can run it with in-memory databases and stubs.
+import express from 'express';
+import { pathToFileURL } from 'node:url';
+import { createErrorHandler, notFoundHandler } from './errors.js';
+import { createLogger } from './logging.js';
+
+export const VERSION = '1.0.0';
+
+/** Bare app with safe defaults; routes are added by the caller. */
+export function createBaseApp() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 'loopback'); // the tunnel connects from localhost
+  app.use(express.json({ limit: '100kb' }));
+  return app;
+}
+
+/** Must be called after all routes: JSON 404 and the safe error handler. */
+export function installErrorHandling(app, { logger }) {
+  app.use(notFoundHandler);
+  app.use(createErrorHandler(logger));
+  return app;
+}
+
+/**
+ * @param {{ logger, db?, config?, oauth?, platforms?, clock? }} deps
+ */
+export function createApp(deps) {
+  const app = createBaseApp();
+  app.get('/health', (req, res) => res.json({ status: 'ok', version: VERSION }));
+  return installErrorHandling(app, deps);
+}
+
+async function main() {
+  const { default: dotenv } = await import('dotenv');
+  dotenv.config({ quiet: true });
+  const { loadConfig } = await import('./config.js');
+  const config = loadConfig();
+  const logger = createLogger({ level: config.logLevel });
+  const app = createApp({ config, logger });
+  app.listen(config.port, () => logger.info('listening', { port: config.port, publicUrl: config.publicUrl }));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((err) => {
+    console.error(`Failed to start: ${err.message}`);
+    process.exit(1);
+  });
+}

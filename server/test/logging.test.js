@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { redact, sanitizeUrl, createLogger } from '../src/logging.js';
+
+test('redact hides sensitive keys deeply', () => {
+  assert.deepEqual(
+    redact({ access_token: 'a', nested: { client_secret: 'b' }, ok: 1 }),
+    { access_token: '[redacted]', nested: { client_secret: '[redacted]' }, ok: 1 },
+  );
+});
+
+test('redact covers code, state, handoff, authorization and password keys', () => {
+  const out = redact({ code: 'c', state: 's', handoff: 'h', Authorization: 'Bearer x', password: 'p', list: [{ token: 't' }] });
+  assert.deepEqual(out, {
+    code: '[redacted]', state: '[redacted]', handoff: '[redacted]',
+    Authorization: '[redacted]', password: '[redacted]', list: [{ token: '[redacted]' }],
+  });
+});
+
+test('redact strips query strings from URL-looking strings', () => {
+  assert.deepEqual(redact({ url: 'https://h/p?access_token=x' }), { url: 'https://h/p' });
+});
+
+test('sanitizeUrl keeps origin and path only', () => {
+  assert.equal(sanitizeUrl('https://h/p?access_token=x#y'), 'https://h/p');
+});
+
+test('logger writes redacted JSON lines and respects level', () => {
+  const lines = [];
+  const logger = createLogger({ level: 'info', sink: (l) => lines.push(l) });
+  logger.debug('hidden');
+  logger.info('hello', { token: 'secret-value' });
+  assert.equal(lines.length, 1);
+  const entry = JSON.parse(lines[0]);
+  assert.equal(entry.level, 'info');
+  assert.equal(entry.msg, 'hello');
+  assert.equal(entry.token, '[redacted]');
+  assert.ok(!lines[0].includes('secret-value'));
+});
