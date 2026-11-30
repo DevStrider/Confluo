@@ -2,23 +2,34 @@
 // redact(), which masks sensitive keys and strips query strings from URLs.
 
 const SENSITIVE_KEY = /token|secret|code|password|authorization|handoff|state|cookie/i;
-const URL_LIKE = /^https?:\/\//i;
+const URL_IN_TEXT = /https?:\/\/[^\s"'<>]+/gi;
+// key=value, key: value, key="value" where the key looks sensitive.
+const SECRET_PAIR = /\b([\w-]*(?:token|secret|code|password|authorization|handoff|state|cookie)[\w-]*)(\s*[:=]\s*)("[^"]*"|'[^']*'|(?:Bearer\s+)?[^\s,;&]+)/gi;
+const BEARER = /\bBearer\s+[A-Za-z0-9._~+/=-]+/g;
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
 
 /** Origin + path only: drops query string and fragment, which may carry tokens. */
 export function sanitizeUrl(url) {
   try {
     const u = new URL(url);
-    return `${u.origin}${u.pathname}`;
+    return `${u.protocol}//${u.host}${u.pathname}`; // drops userinfo, query and fragment
   } catch {
     return String(url).split(/[?#]/)[0];
   }
 }
 
-/** Deep copy with sensitive keys masked and URL strings sanitised. */
+/** Masks secrets inside free text: URL queries/userinfo, key=value pairs, bearer tokens. */
+export function scrubText(text) {
+  return String(text)
+    .replace(URL_IN_TEXT, (url) => sanitizeUrl(url))
+    .replace(SECRET_PAIR, (_m, key, sep) => `${key}${sep}[redacted]`)
+    .replace(BEARER, 'Bearer [redacted]');
+}
+
+/** Deep copy with sensitive keys masked and all strings scrubbed. */
 export function redact(value) {
   if (Array.isArray(value)) return value.map(redact);
-  if (value instanceof Error) return { name: value.name, message: redact(value.message) };
+  if (value instanceof Error) return { name: value.name, message: scrubText(value.message) };
   if (value && typeof value === 'object') {
     const out = {};
     for (const [key, v] of Object.entries(value)) {
@@ -26,7 +37,7 @@ export function redact(value) {
     }
     return out;
   }
-  if (typeof value === 'string' && URL_LIKE.test(value)) return sanitizeUrl(value);
+  if (typeof value === 'string') return scrubText(value);
   return value;
 }
 
@@ -34,7 +45,7 @@ export function createLogger({ level = 'info', sink = (line) => process.stdout.w
   const threshold = LEVELS[level] ?? LEVELS.info;
   const write = (lvl, msg, fields = {}) => {
     if (LEVELS[lvl] < threshold) return;
-    sink(JSON.stringify({ time: new Date().toISOString(), level: lvl, msg, ...redact(fields) }));
+    sink(JSON.stringify({ time: new Date().toISOString(), level: lvl, msg: scrubText(msg), ...redact(fields) }));
   };
   return {
     debug: (msg, fields) => write('debug', msg, fields),

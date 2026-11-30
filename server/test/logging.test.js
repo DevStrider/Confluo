@@ -37,3 +37,24 @@ test('logger writes redacted JSON lines and respects level', () => {
   assert.equal(entry.token, '[redacted]');
   assert.ok(!lines[0].includes('secret-value'));
 });
+
+test('redact scrubs secrets embedded in free text and error messages', () => {
+  const out = redact({
+    note: 'call https://graph.instagram.com/v27.0/me?access_token=IGAAsecret123 failed',
+    error: new Error('db password=xyz token: abc123 Authorization: Bearer eyJhbGciOi.payload.sig'),
+  });
+  const text = JSON.stringify(out);
+  for (const secret of ['IGAAsecret123', 'xyz', 'abc123', 'eyJhbGciOi']) assert.ok(!text.includes(secret), secret);
+  assert.match(out.note, /https:\/\/graph\.instagram\.com\/v27\.0\/me/);
+});
+
+test('logger scrubs the message itself', () => {
+  const lines = [];
+  const logger = createLogger({ level: 'info', sink: (l) => lines.push(l) });
+  logger.info('exchange failed for code=abc123def');
+  assert.ok(!lines[0].includes('abc123def'));
+});
+
+test('redact strips userinfo from URLs', () => {
+  assert.equal(redact('see https://user:pass@h.example/p?q=1 now'), 'see https://h.example/p now');
+});
