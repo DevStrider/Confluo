@@ -3,3 +3,5 @@ Confluo/Config.xcconfig
 Confluo.xcodeproj/
 xcuserdata/
 *.xcuserstate
+DerivedData/
+build/
