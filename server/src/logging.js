@@ -32,12 +32,12 @@ function redactPairs(str) {
     const ch = str[i];
     if ((ch !== ':' && ch !== '=') || i < copied) continue;
     let keyEnd = i;
-    while (keyEnd > copied && keyEnd > i - 3 && /\s/.test(str[keyEnd - 1])) keyEnd -= 1;
+    while (keyEnd > copied && /\s/.test(str[keyEnd - 1])) keyEnd -= 1;
     let keyStart = keyEnd;
     while (keyStart > copied && isKeyChar(str[keyStart - 1])) keyStart -= 1;
     if (keyStart === keyEnd || !SENSITIVE_KEY.test(str.slice(keyStart, keyEnd))) continue;
     let valueStart = i + 1;
-    while (valueStart < str.length && valueStart < i + 4 && /\s/.test(str[valueStart])) valueStart += 1;
+    while (valueStart < str.length && /\s/.test(str[valueStart])) valueStart += 1;
     let valueEnd = valueStart;
     const quote = str[valueStart];
     if (quote === '"' || quote === "'") {

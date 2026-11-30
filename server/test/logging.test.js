@@ -96,3 +96,8 @@ test('tabs and newlines around the separator do not bypass redaction', () => {
   assert.ok(!redact('token\t=\tabc123secret').includes('abc123secret'));
   assert.ok(!redact('password=\nabc123secret').includes('abc123secret'));
 });
+
+test('any amount of whitespace around the separator is skipped', () => {
+  assert.ok(!redact('token:        abc123secret').includes('abc123secret'));
+  assert.ok(!redact('token        = abc123secret').includes('abc123secret'));
+});
