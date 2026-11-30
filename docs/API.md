@@ -80,7 +80,7 @@ No auth. Exchanges a one-time pairing code (from `npm run pair` on the backend) 
 
 <!-- example: PairResponse -->
 ```json
-{ "session_token": "hQ3n2Vx8pL0aYb7RkT5uW1cE9sJ4mZ6dF2gH8iK0oPq", "expires_at": "2026-12-31T10:00:00.000Z" }
+{ "session_token": "example-session-token-0001", "expires_at": "2026-12-31T10:00:00.000Z" }
 ```
 
 Errors: `400 invalid_code`, `429 too_many_attempts`.
@@ -129,7 +129,7 @@ Redeems the handoff code from the callback. On success, the account becomes the 
 
 <!-- example: ConnectCompleteRequest -->
 ```json
-{ "handoff": "Zx81kP0qLm2Nb7Vc4Rt6Yh3Ju9Wg5Ea1Sd8Fo2Ki7U" }
+{ "handoff": "example-handoff-code-0001" }
 ```
 
 `200`:
