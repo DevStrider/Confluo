@@ -1,6 +1,5 @@
+# Local, generated or secret files (mirrors the root .gitignore rules for ios/)
 Confluo/Config.xcconfig
 Confluo.xcodeproj/
-DerivedData/
-*.xcuserstate
 xcuserdata/
-build/
+*.xcuserstate

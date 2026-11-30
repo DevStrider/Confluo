@@ -1,0 +1,8 @@
+{
+  "accounts": [
+    { "platform": "instagram", "handle": "confluo_demo", "display_name": "Confluo", "avatar_url": "https://media.example.invalid/avatar/1.jpg",
+      "status": "ok", "last_synced_at": "2026-12-03T10:15:02.120Z", "token_expires_at": "2027-01-31T09:00:00.000Z" },
+    { "platform": "mastodon", "handle": "@confluo@mastodon.social", "display_name": "Confluo Team", "avatar_url": "https://media.example.invalid/avatar/2.png",
+      "status": "reauth_required", "last_synced_at": null, "token_expires_at": null }
+  ]
+}

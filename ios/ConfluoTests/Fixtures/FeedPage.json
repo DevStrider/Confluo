@@ -1,0 +1,22 @@
+{
+  "posts": [
+    {
+      "id": "1842", "platform": "instagram", "platform_post_id": "17900000000000001",
+      "author": { "id": "17840000000000001", "handle": "confluo_demo", "name": "Confluo", "avatar_url": "https://media.example.invalid/avatar/1.jpg" },
+      "text": "Sunset at the GUC", "content_warning": null, "sensitive": false, "boosted_by": null,
+      "permalink": "https://www.instagram.com/p/EXAMPLE/", "created_at": "2026-12-02T18:04:11.000Z", "edited_at": null,
+      "media": [
+        { "type": "image", "url": "https://media.example.invalid/image/1.jpg", "preview_url": null, "alt_text": null },
+        { "type": "video", "url": null, "preview_url": "https://media.example.invalid/thumb/2.jpg", "alt_text": null }
+      ]
+    },
+    {
+      "id": "1841", "platform": "mastodon", "platform_post_id": "113000000000000001",
+      "author": { "id": "109000000000000001", "handle": "@user_1@mastodon.social", "name": "User 1", "avatar_url": "https://media.example.invalid/avatar/3.png" },
+      "text": "Spoilers for the finale below", "content_warning": "TV spoilers", "sensitive": true, "boosted_by": "@confluo@mastodon.social",
+      "permalink": "https://mastodon.social/@user_1/113000000000000001", "created_at": "2026-12-02T17:59:00.000Z", "edited_at": "2026-12-02T18:01:30.000Z",
+      "media": [ { "type": "gif", "url": "https://media.example.invalid/gif/4.mp4", "preview_url": "https://media.example.invalid/thumb/4.png", "alt_text": "A cat waving" } ]
+    }
+  ],
+  "next_cursor": "eyJjIjoiMjAyNi0xMi0wMlQxNzo1OTowMC4wMDBaIiwiaSI6MTg0MX0"
+}

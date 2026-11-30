@@ -1,0 +1,8 @@
+{
+  "authors": [
+    { "platform": "mastodon", "author_id": "109000000000000001", "handle": "@user_1@mastodon.social", "name": "User 1",
+      "avatar_url": "https://media.example.invalid/avatar/3.png", "post_count": 12 },
+    { "platform": "instagram", "author_id": "17840000000000001", "handle": "confluo_demo", "name": "Confluo",
+      "avatar_url": null, "post_count": 9 }
+  ]
+}
