@@ -58,3 +58,16 @@ test('logger scrubs the message itself', () => {
 test('redact strips userinfo from URLs', () => {
   assert.equal(redact('see https://user:pass@h.example/p?q=1 now'), 'see https://h.example/p now');
 });
+
+test('scrubbing pathological input is fast and bounded', () => {
+  const evil = `${'a-'.repeat(50_000)}tokenX`;
+  const started = performance.now();
+  const out = redact({ note: evil });
+  assert.ok(performance.now() - started < 200, 'scrub took too long');
+  assert.ok(out.note.length <= 4096 + 20);
+});
+
+test('long free text is truncated with a marker', () => {
+  const out = redact({ note: 'y'.repeat(10_000) });
+  assert.ok(out.note.endsWith('…[truncated]'));
+});

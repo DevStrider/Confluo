@@ -24,8 +24,25 @@ function encodeBody({ form, json, headers }) {
  * Throws UpstreamError (timeout | network | upstream_error) when no usable answer arrives.
  * 4xx responses are returned, not thrown: the platform module decides what they mean.
  */
+export const DEFAULT_MAX_BYTES = 5 * 1024 * 1024; // API JSON pages are ~20–200 kB; media is never downloaded here
+
+/** Reads the body as a stream, aborting once it exceeds maxBytes. Returns null if too large. */
+async function readCapped(res, maxBytes) {
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > maxBytes) { await res.body?.cancel(); return null; }
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of res.body ?? []) {
+    total += chunk.length;
+    if (total > maxBytes) { await res.body.cancel().catch(() => {}); return null; }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 export async function httpRequest({
   method = 'GET', url, headers = {}, form, json, timeoutMs = 10_000, retries = 0, retryDelayMs = 1000, deadline,
+  maxBytes = DEFAULT_MAX_BYTES,
 }) {
   const endpoint = endpointLabel(method, url);
   const encoded = encodeBody({ form, json, headers: { accept: 'application/json', ...headers } });
@@ -45,7 +62,13 @@ export async function httpRequest({
     attempts += 1;
     try {
       const res = await fetch(url, { method, headers: encoded.headers, body: encoded.body, signal: AbortSignal.timeout(budget) });
-      const buffer = Buffer.from(await res.arrayBuffer());
+      const buffer = await readCapped(res, maxBytes);
+      if (buffer === null) {
+        const tooBig = new UpstreamError('invalid_payload', 'Platform response was too large', { endpoint, status: res.status });
+        tooBig.attempts = attempts;
+        tooBig.latencyMs = elapsed();
+        throw tooBig;
+      }
       let body = null;
       try { body = buffer.length ? JSON.parse(buffer.toString('utf8')) : null; } catch { body = null; }
       const result = { status: res.status, headers: res.headers, body, bytes: buffer.length, latencyMs: elapsed(), attempts, endpoint };
@@ -55,6 +78,7 @@ export async function httpRequest({
       }
       return result;
     } catch (err) {
+      if (err instanceof UpstreamError) throw err;
       const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
       lastError = new UpstreamError(timedOut ? 'timeout' : 'network', timedOut ? 'Platform did not respond in time' : 'Could not reach the platform', { endpoint });
     }

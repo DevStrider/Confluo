@@ -2,10 +2,12 @@
 // redact(), which masks sensitive keys and strips query strings from URLs.
 
 const SENSITIVE_KEY = /token|secret|code|password|authorization|handoff|state|cookie/i;
-const URL_IN_TEXT = /https?:\/\/[^\s"'<>]+/gi;
-// key=value, key: value, key="value" where the key looks sensitive.
-const SECRET_PAIR = /\b([\w-]*(?:token|secret|code|password|authorization|handoff|state|cookie)[\w-]*)(\s*[:=]\s*)("[^"]*"|'[^']*'|(?:Bearer\s+)?[^\s,;&]+)/gi;
-const BEARER = /\bBearer\s+[A-Za-z0-9._~+/=-]+/g;
+const URL_IN_TEXT = /https?:\/\/[^\s"'<>]{1,2048}/gi;
+// key=value / key: value / key="value". The key is a bounded word; whether it is
+// sensitive is decided in the replacer, so the regex cannot backtrack heavily.
+const KEY_VALUE = /([\w-]{1,64})(\s{0,3}[:=]\s{0,3})("[^"\n]{0,512}"|'[^'\n]{0,512}'|(?:Bearer\s{1,3})?[^\s,;&]{1,512})/g;
+const MAX_TEXT = 4096;
+const BEARER = /\bBearer\s{1,3}[A-Za-z0-9._~+/=-]{1,2048}/g;
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
 
 /** Origin + path only: drops query string and fragment, which may carry tokens. */
@@ -20,10 +22,14 @@ export function sanitizeUrl(url) {
 
 /** Masks secrets inside free text: URL queries/userinfo, key=value pairs, bearer tokens. */
 export function scrubText(text) {
-  return String(text)
+  let str = String(text);
+  const truncated = str.length > MAX_TEXT;
+  if (truncated) str = str.slice(0, MAX_TEXT);
+  str = str
     .replace(URL_IN_TEXT, (url) => sanitizeUrl(url))
-    .replace(SECRET_PAIR, (_m, key, sep) => `${key}${sep}[redacted]`)
+    .replace(KEY_VALUE, (m, key, sep) => (SENSITIVE_KEY.test(key) ? `${key}${sep}[redacted]` : m))
     .replace(BEARER, 'Bearer [redacted]');
+  return truncated ? `${str}…[truncated]` : str;
 }
 
 /** Deep copy with sensitive keys masked and all strings scrubbed. */

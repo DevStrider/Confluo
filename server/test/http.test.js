@@ -149,3 +149,17 @@ test('non-JSON body gives body null but counts bytes', async () => {
     assert.equal(r.bytes, 17);
   } finally { await s.close(); }
 });
+
+test('responses over maxBytes are rejected as invalid_payload', async () => {
+  const s = await stub((req, res) => res.end('x'.repeat(2048)));
+  try {
+    await assert.rejects(httpRequest({ url: `${s.url}/big`, maxBytes: 1024 }), (err) => err.code === 'invalid_payload' && err.attempts === 1);
+  } finally { await s.close(); }
+});
+
+test('default response cap is 5 MB', async () => {
+  const s = await stub((req, res) => res.end('x'.repeat(5 * 1024 * 1024 + 1)));
+  try {
+    await assert.rejects(httpRequest({ url: `${s.url}/big` }), (err) => err.code === 'invalid_payload');
+  } finally { await s.close(); }
+});
