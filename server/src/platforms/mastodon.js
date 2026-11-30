@@ -2,6 +2,7 @@
 // NormalizedPost shape (see instagram.js for the full field list).
 // A boost is stored as the ORIGINAL status (its id, author and text) with
 // boostedBy set to the booster, so the same post boosted twice is one row.
+import { safeUrl } from './safe-url.js';
 import { httpRequest } from './http.js';
 import { UpstreamError } from './errors.js';
 import { htmlToText } from './html.js';
@@ -31,7 +32,7 @@ function handleOf(account, instanceHost) {
 function toMedia(attachment) {
   const type = MEDIA_TYPES[attachment?.type];
   if (!type) return null;
-  return { type, url: attachment.url ?? null, previewUrl: attachment.preview_url ?? null, altText: attachment.description ?? null };
+  return { type, url: safeUrl(attachment.url), previewUrl: safeUrl(attachment.preview_url), altText: attachment.description ?? null };
 }
 
 /**
@@ -52,12 +53,12 @@ export function normalizeMastodonStatus(status, { instanceHost } = {}) {
     authorId: String(account.id),
     authorHandle,
     authorName: account.display_name || null,
-    authorAvatarUrl: account.avatar_static || account.avatar || null,
+    authorAvatarUrl: safeUrl(account.avatar_static) ?? safeUrl(account.avatar),
     text: htmlToText(original.content) || null,
     contentWarning: original.spoiler_text || null,
     sensitive: original.sensitive === true,
     boostedBy: status.reblog ? handleOf(status.account, instanceHost) : null,
-    permalink: original.url || original.uri || null,
+    permalink: safeUrl(original.url) ?? safeUrl(original.uri),
     createdAt,
     editedAt: toIso(original.edited_at),
     media: (original.media_attachments ?? []).map(toMedia).filter(Boolean),

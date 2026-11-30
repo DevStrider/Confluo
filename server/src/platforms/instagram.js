@@ -5,6 +5,7 @@
 //   text, contentWarning, sensitive, boostedBy, permalink, createdAt, editedAt,
 //   media: [{ type: 'image'|'video'|'gif', url, previewUrl, altText }] }
 // Nullable fields are always null (never undefined); dates are canonical ISO UTC.
+import { safeUrl } from './safe-url.js';
 import { httpRequest } from './http.js';
 import { UpstreamError } from './errors.js';
 import { classifyInstagramError } from './instagram-errors.js';
@@ -23,9 +24,9 @@ function toIso(value) {
 
 /** One Instagram media object (top-level IMAGE/VIDEO or a carousel child) → a media entry, or null. */
 function toMedia({ media_type: type, media_url: url, thumbnail_url: thumb }) {
-  if (type === 'IMAGE') return { type: 'image', url: url ?? null, previewUrl: null, altText: null };
+  if (type === 'IMAGE') return { type: 'image', url: safeUrl(url), previewUrl: null, altText: null };
   // media_url is omitted for videos with licensed audio: keep the video with url null and its thumbnail.
-  if (type === 'VIDEO') return { type: 'video', url: url ?? null, previewUrl: thumb ?? null, altText: null };
+  if (type === 'VIDEO') return { type: 'video', url: safeUrl(url), previewUrl: safeUrl(thumb), altText: null };
   return null;
 }
 
@@ -48,12 +49,12 @@ export function normalizeInstagramMedia(item, profile) {
     authorId: String(profile.platformUserId),
     authorHandle: profile.handle,
     authorName: profile.displayName ?? null,
-    authorAvatarUrl: profile.avatarUrl ?? null,
+    authorAvatarUrl: safeUrl(profile.avatarUrl),
     text: item.caption || null,
     contentWarning: null, // Instagram has no content warnings or boosts
     sensitive: false,
     boostedBy: null,
-    permalink: item.permalink ?? null,
+    permalink: safeUrl(item.permalink),
     createdAt,
     editedAt: null,
     media: mediaOf(item),
