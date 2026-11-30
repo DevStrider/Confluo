@@ -6,6 +6,7 @@ import { createErrorHandler, notFoundHandler } from './errors.js';
 import { createLogger } from './logging.js';
 import { apiRouter } from './routes/api.js';
 import { openDb, cleanupExpired } from './db/db.js';
+import { mountConnectRoutes, oauthCallbackRouter } from './auth/connect.js';
 
 const systemClock = { now: () => new Date() };
 
@@ -34,7 +35,10 @@ export function createApp(deps) {
   const full = { clock: systemClock, ...deps };
   const app = createBaseApp();
   app.get('/health', (req, res) => res.json({ status: 'ok', version: VERSION }));
-  if (full.db) app.use('/api', apiRouter(full));
+  if (full.db) {
+    app.use('/oauth', oauthCallbackRouter(full));
+    app.use('/api', apiRouter({ ...full, extraRoutes: [mountConnectRoutes, ...(full.extraRoutes ?? [])] }));
+  }
   return installErrorHandling(app, full);
 }
 
