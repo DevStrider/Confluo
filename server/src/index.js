@@ -8,12 +8,15 @@ import { apiRouter } from './routes/api.js';
 import { openDb, cleanupExpired } from './db/db.js';
 import { mountConnectRoutes, oauthCallbackRouter } from './auth/connect.js';
 import { mountRefreshRoutes } from './services/refresh.js';
+import { feedRouter } from './routes/feed-routes.js';
 import * as instagramPlatform from './platforms/instagram.js';
 import * as mastodonPlatform from './platforms/mastodon.js';
 
 const systemClock = { now: () => new Date() };
 
 export const VERSION = '1.0.0';
+
+const mountFeedRoutes = (router, deps) => router.use(feedRouter(deps));
 
 /** Bare app with safe defaults; routes are added by the caller. */
 export function createBaseApp() {
@@ -40,7 +43,7 @@ export function createApp(deps) {
   app.get('/health', (req, res) => res.json({ status: 'ok', version: VERSION }));
   if (full.db) {
     app.use('/oauth', oauthCallbackRouter(full));
-    app.use('/api', apiRouter({ ...full, extraRoutes: [mountConnectRoutes, mountRefreshRoutes, ...(full.extraRoutes ?? [])] }));
+    app.use('/api', apiRouter({ ...full, extraRoutes: [mountConnectRoutes, mountRefreshRoutes, mountFeedRoutes, ...(full.extraRoutes ?? [])] }));
   }
   return installErrorHandling(app, full);
 }

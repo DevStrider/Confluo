@@ -14,6 +14,8 @@ const FEED_PARAMS = new Set(['from', 'to', 'tz', 'platforms', 'authors', 'limit'
 function parseDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw invalidFilter();
   const [year, month, day] = value.split('-').map(Number);
+  // Keeps every derived bound a normal 4-digit ISO string (year 10000 would sort wrongly).
+  if (year < 1970 || year > 2999) throw invalidFilter();
   const d = new Date(Date.UTC(year, month - 1, day));
   // Date.UTC rolls over (Feb 30 → Mar 2, month 13 → next January); a real date survives unchanged.
   if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) throw invalidFilter();
