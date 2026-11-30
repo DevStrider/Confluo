@@ -1,0 +1,1 @@
+{ "error": { "code": "refresh_cooldown", "message": "Already up to date.", "retry_after_s": 12 } }

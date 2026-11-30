@@ -1,0 +1,17 @@
+{
+  "server_time": "2026-12-03T10:16:00.000Z",
+  "db": { "total_posts": 312, "posts_by_platform": { "instagram": 41, "mastodon": 271 }, "journal_mode": "wal", "foreign_keys": true },
+  "platforms": [
+    { "platform": "instagram", "connected": true, "status": "ok", "last_synced_at": "2026-12-03T10:15:02.120Z",
+      "recent_runs": [
+        { "started_at": "2026-12-03T10:15:01.700Z", "endpoint": "GET graph.instagram.com/v27.0/me/media", "outcome": "success",
+          "attempts": 1, "http_status": 200, "latency_ms": 412, "response_bytes": 18234,
+          "fetched": 25, "inserted": 3, "updated": 22, "skipped": 0, "error": null },
+        { "started_at": "2026-12-03T09:40:12.000Z", "endpoint": "GET graph.instagram.com/v27.0/me/media", "outcome": "error",
+          "attempts": 2, "http_status": null, "latency_ms": 21003, "response_bytes": null,
+          "fetched": 0, "inserted": 0, "updated": 0, "skipped": 0,
+          "error": { "code": "timeout", "message": "Instagram did not respond in time." } }
+      ] },
+    { "platform": "mastodon", "connected": false, "status": null, "last_synced_at": null, "recent_runs": [] }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-12-03T10:15:01.700Z",
+  "finished_at": "2026-12-03T10:15:02.120Z",
+  "platforms": [
+    { "platform": "instagram", "outcome": "success", "fetched": 25, "inserted": 3, "updated": 22, "skipped": 0,
+      "attempts": 1, "http_status": 200, "latency_ms": 412, "response_bytes": 18234, "error": null },
+    { "platform": "mastodon", "outcome": "error", "fetched": 0, "inserted": 0, "updated": 0, "skipped": 0,
+      "attempts": 1, "http_status": 401, "latency_ms": 96, "response_bytes": 54,
+      "error": { "code": "auth_expired", "message": "Mastodon login expired. Reconnect the account." } }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "account": { "platform": "mastodon", "handle": "@confluo@mastodon.social", "display_name": "Confluo Team",
+               "avatar_url": "https://media.example.invalid/avatar/2.png", "status": "ok", "last_synced_at": null, "token_expires_at": null },
+  "replaced_previous": false
+}
