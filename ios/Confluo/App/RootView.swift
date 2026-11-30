@@ -23,10 +23,7 @@ private struct MainTabView: View {
 
     var body: some View {
         TabView {
-            FeedView(
-                loadPosts: { [api = environment.api] in try await api.feed(FeedQuery(), cursor: nil).posts },
-                onError: { [session = environment.session] in session.handle($0) }
-            )
+            FeedView(model: environment.feed)
             .tabItem { Label("Feed", systemImage: "rectangle.stack") }
 
             AccountsView(model: environment.accounts, session: environment.session)

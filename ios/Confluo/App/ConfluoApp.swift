@@ -10,7 +10,7 @@ struct ConfluoApp: App {
             #if DEBUG
             // Debug builds only: `-ConfluoPreviewFeed` shows the feed with sample posts (no backend), for screenshots.
             if ProcessInfo.processInfo.arguments.contains("-ConfluoPreviewFeed") {
-                FeedView(loadPosts: { PreviewPosts.all }, onError: { _ in })
+                FeedView(model: FeedModel.preview)
             } else {
                 RootView(environment: environment)
             }
