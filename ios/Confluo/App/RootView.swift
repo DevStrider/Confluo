@@ -29,26 +29,8 @@ private struct MainTabView: View {
             AccountsView(model: environment.accounts, session: environment.session)
                 .tabItem { Label("Accounts", systemImage: "person.2") }
 
-            PlaceholderScreen(
-                title: "Diagnostics",
-                systemImage: "waveform.path.ecg",
-                message: "Network measurements will appear here."
-            )
-            .tabItem { Label("Diagnostics", systemImage: "waveform.path.ecg") }
-        }
-    }
-}
-
-/// A tab that has not been built yet.
-private struct PlaceholderScreen: View {
-    let title: String
-    let systemImage: String
-    let message: String
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView(title, systemImage: systemImage, description: Text(message))
-                .navigationTitle(title)
+            DiagnosticsView(model: environment.diagnostics)
+                .tabItem { Label("Diagnostics", systemImage: "waveform.path.ecg") }
         }
     }
 }
