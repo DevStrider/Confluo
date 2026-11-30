@@ -71,3 +71,18 @@ test('long free text is truncated with a marker', () => {
   const out = redact({ note: 'y'.repeat(10_000) });
   assert.ok(out.note.endsWith('…[truncated]'));
 });
+
+test('a sensitive pair nested in another value is still redacted', () => {
+  assert.ok(!redact('x foo=token=abc123').includes('abc123'));
+  assert.ok(!redact('x foo:secret:abc123').includes('abc123'));
+});
+
+test('long secret values are redacted completely', () => {
+  const secret = 'A'.repeat(1000);
+  assert.ok(!redact(`token=${secret}`).includes('AAAA'));
+});
+
+test('long URLs lose their whole query string', () => {
+  const out = redact(`see https://h.example/${'p'.repeat(3000)}?access_token=SECRETVALUE end`);
+  assert.ok(!out.includes('SECRETVALUE'));
+});

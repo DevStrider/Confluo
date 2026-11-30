@@ -67,11 +67,13 @@ export async function fetchProfile({ instance, accessToken, retryDelayMs, deadli
     retries: 1, retryDelayMs, deadline,
   });
   const body = failIfNotOk(result, 'profile lookup');
-  if (!body.id || !body.acct) throw new UpstreamError('invalid_payload', 'Mastodon profile response missing id/acct');
+  if (!body.id || !(body.username || body.acct)) throw new UpstreamError('invalid_payload', 'Mastodon profile response missing id/username');
+  // The handle is always built from the host we actually contacted, never from a domain in the response.
   const host = new URL(base(instance)).hostname;
+  const username = body.username || String(body.acct).split('@')[0];
   return {
     platformUserId: String(body.id),
-    handle: body.acct.includes('@') ? `@${body.acct}` : `@${body.acct}@${host}`,
+    handle: `@${username}@${host}`,
     displayName: body.display_name || null,
     avatarUrl: body.avatar_static || body.avatar || null,
   };

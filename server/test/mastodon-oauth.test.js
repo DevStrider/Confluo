@@ -133,3 +133,11 @@ test('fetchServerMetadata reports PKCE S256 support and scopes', async () => {
     assert.equal(s.seen[0].url.pathname, '/.well-known/oauth-authorization-server');
   } finally { await s.close(); }
 });
+
+test('fetchProfile builds the handle from username and the contacted host, ignoring acct domains', async () => {
+  const s = await stubServer((req, res) => sendJson(res, 200, { id: '7', username: 'confluo', acct: 'admin@other.example', display_name: 'X' }));
+  try {
+    const p = await fetchProfile({ instance: s.url, accessToken: 'tok' });
+    assert.equal(p.handle, '@confluo@127.0.0.1');
+  } finally { await s.close(); }
+});

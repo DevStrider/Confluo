@@ -4,6 +4,7 @@
 // single-use operations such as OAuth code exchanges must pass retries: 0.
 import { UpstreamError } from './errors.js';
 
+const MIN_RETRY_BUDGET_MS = 100;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** "GET host/path" – never includes the query string, which may carry tokens. */
@@ -54,7 +55,8 @@ export async function httpRequest({
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     if (attempt > 0) {
-      if (remaining() <= retryDelayMs) break; // a retry would run past the deadline
+      // Only retry if, after the delay, a useful amount of time would be left.
+      if (remaining() <= retryDelayMs + MIN_RETRY_BUDGET_MS) break;
       await sleep(retryDelayMs);
     }
     const budget = Math.min(timeoutMs, remaining());
