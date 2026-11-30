@@ -99,8 +99,11 @@ test('deadline stops retries', async () => {
   const s = await stub(() => {});
   try {
     const deadline = new Date(Date.now() + 30);
-    await assert.rejects(httpRequest({ url: `${s.url}/x`, retries: 1, retryDelayMs: 10, deadline }), (err) => err.code === 'timeout');
-    assert.equal(s.hits(), 1);
+    // Under heavy machine load the 30 ms attempt can abort before the stub even sees it,
+    // so assert on attempts made (what the client did), and that the stub saw at most one.
+    await assert.rejects(httpRequest({ url: `${s.url}/x`, retries: 1, retryDelayMs: 10, deadline }),
+      (err) => err.code === 'timeout' && err.attempts === 1);
+    assert.ok(s.hits() <= 1);
   } finally { await s.close(); }
 });
 

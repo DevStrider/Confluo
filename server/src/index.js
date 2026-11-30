@@ -4,6 +4,10 @@ import express from 'express';
 import { pathToFileURL } from 'node:url';
 import { createErrorHandler, notFoundHandler } from './errors.js';
 import { createLogger } from './logging.js';
+import { apiRouter } from './routes/api.js';
+import { openDb, cleanupExpired } from './db/db.js';
+
+const systemClock = { now: () => new Date() };
 
 export const VERSION = '1.0.0';
 
@@ -27,9 +31,11 @@ export function installErrorHandling(app, { logger }) {
  * @param {{ logger, db?, config?, oauth?, platforms?, clock? }} deps
  */
 export function createApp(deps) {
+  const full = { clock: systemClock, ...deps };
   const app = createBaseApp();
   app.get('/health', (req, res) => res.json({ status: 'ok', version: VERSION }));
-  return installErrorHandling(app, deps);
+  if (full.db) app.use('/api', apiRouter(full));
+  return installErrorHandling(app, full);
 }
 
 async function main() {
@@ -38,7 +44,10 @@ async function main() {
   const { loadConfig } = await import('./config.js');
   const config = loadConfig();
   const logger = createLogger({ level: config.logLevel });
-  const app = createApp({ config, logger });
+  const db = openDb(config.dbPath);
+  cleanupExpired(db);
+  setInterval(() => cleanupExpired(db), 3600_000).unref();
+  const app = createApp({ config, logger, db });
   app.listen(config.port, () => logger.info('listening', { port: config.port, publicUrl: config.publicUrl }));
 }
 
