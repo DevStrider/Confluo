@@ -1,6 +1,26 @@
+// The app's root: the Pairing screen until a session exists, then the Feed / Accounts / Diagnostics tabs.
 import SwiftUI
 
 struct RootView: View {
+    let environment: AppEnvironment
+
+    var body: some View {
+        Group {
+            switch environment.session.state {
+            case .unpaired:
+                PairingView(session: environment.session, serverHost: AppConfig.apiBaseURL.host() ?? "")
+            case .paired:
+                MainTabView(environment: environment)
+            }
+        }
+        .animation(.default, value: environment.session.state)
+    }
+}
+
+/// The three tabs shown once the device is paired.
+private struct MainTabView: View {
+    let environment: AppEnvironment
+
     var body: some View {
         TabView {
             PlaceholderScreen(
@@ -27,6 +47,7 @@ struct RootView: View {
     }
 }
 
+/// A tab that has not been built yet.
 private struct PlaceholderScreen: View {
     let title: String
     let systemImage: String
@@ -38,8 +59,4 @@ private struct PlaceholderScreen: View {
                 .navigationTitle(title)
         }
     }
-}
-
-#Preview {
-    RootView()
 }
