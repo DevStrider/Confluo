@@ -1,0 +1,66 @@
+{
+  "data": [
+    {
+      "id": "17900000000000001",
+      "caption": "Campus at sunset #netw903",
+      "media_type": "IMAGE",
+      "media_url": "https://media.example.invalid/image/1.jpg",
+      "permalink": "https://instagram.example.invalid/p/FAKE0001/",
+      "timestamp": "2026-11-28T18:04:11+0000",
+      "username": "user_1"
+    },
+    {
+      "id": "17900000000000002",
+      "caption": "Three slides from the lab",
+      "media_type": "CAROUSEL_ALBUM",
+      "media_url": "https://media.example.invalid/image/2.jpg",
+      "permalink": "https://instagram.example.invalid/p/FAKE0002/",
+      "timestamp": "2026-11-27T09:30:00+0000",
+      "username": "user_1",
+      "children": {
+        "data": [
+          {
+            "media_type": "IMAGE",
+            "media_url": "https://media.example.invalid/image/2.jpg",
+            "id": "17900000000000021"
+          },
+          {
+            "media_type": "VIDEO",
+            "media_url": "https://media.example.invalid/video/3.mp4",
+            "thumbnail_url": "https://media.example.invalid/thumb/3.jpg",
+            "id": "17900000000000022"
+          },
+          {
+            "media_type": "IMAGE",
+            "media_url": "https://media.example.invalid/image/4.jpg",
+            "id": "17900000000000023"
+          }
+        ]
+      }
+    },
+    {
+      "id": "17900000000000003",
+      "caption": "Short clip of the demo",
+      "media_type": "VIDEO",
+      "media_url": "https://media.example.invalid/video/5.mp4",
+      "thumbnail_url": "https://media.example.invalid/thumb/5.jpg",
+      "permalink": "https://instagram.example.invalid/reel/FAKE0003/",
+      "timestamp": "2026-11-26T20:15:42+0000",
+      "username": "user_1"
+    },
+    {
+      "id": "17900000000000004",
+      "media_type": "VIDEO",
+      "thumbnail_url": "https://media.example.invalid/thumb/6.jpg",
+      "permalink": "https://instagram.example.invalid/reel/FAKE0004/",
+      "timestamp": "2026-11-25T12:00:00+0000",
+      "username": "user_1"
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "cursor-before-1",
+      "after": "cursor-after-1"
+    }
+  }
+}
