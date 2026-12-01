@@ -1,8 +1,8 @@
 # Confluo — Design
 
-Date: 2026-11-30 (revision 4) · Course: NETW903 Project #1 "A (Social) Media Integrator" · Due: **2026-12-09**
+Date: 2026-12-01 (revision 5) · Course: NETW903 Project #1 "A (Social) Media Integrator" · Due: **2026-12-09**
 
-Status: architecture and stack approved by the group (SwiftUI, Node.js, Express, SQLite, Instagram, Mastodon). Revision 3 added the group's mandatory and recommended improvements and the facts verified against the official docs on 2026-11-30. Revision 4 adds ten targeted corrections: endpoint-specific timeouts, operation-aware retries, an early API contract, separate cooldown and de-duplication demos, in-flight refresh protection, fixture anonymisation, honest diagnostics, stale-response protection, version validation, and main-actor UI state.
+Status: architecture and stack approved by the group (Node.js, Express, SQLite, Instagram, Mastodon). **Revision 5 replaces the SwiftUI client with a Flutter client** (group decision, 2026-12-01); the backend, database, API contract and security design are unchanged. Revision 3 added the group's mandatory and recommended improvements and the facts verified against the official docs on 2026-11-30. Revision 4 adds ten targeted corrections: endpoint-specific timeouts, operation-aware retries, an early API contract, separate cooldown and de-duplication demos, in-flight refresh protection, fixture anonymisation, honest diagnostics, stale-response protection, version validation, and main-actor UI state.
 
 ---
 
@@ -28,13 +28,13 @@ Submission: source code, a report/presentation (features, platforms, tools), and
 **Goals**
 - Real login and real post retrieval from **Instagram** and **Mastodon**. This is the top priority.
 - A **Node.js 24 LTS + Express 5 + SQLite** backend that does all integration work: logins, fetching, normalising, de-duplicated transactional storage, filtered and paginated queries, and diagnostics.
-- A **native iOS app (SwiftUI)** as a client of that backend: pairing, account connection, merged feed, filters, refresh, photo/carousel/video display, and a Network Diagnostics screen.
+- A **Flutter app (Android and iOS from one Dart codebase)** as a client of that backend: pairing, account connection, merged feed, filters, refresh, photo/carousel/video display, and a Network Diagnostics screen.
 - Security that holds up for a shared team deployment: device pairing, expiring and revocable sessions, no secrets in URLs, the app, logs, or git.
 - `docs/ARCHITECTURE.md` and `docs/API.md` that every member can explain from. They double as report material.
 
 **Non-goals**
 - Posting, liking, commenting, or any write action on the platforms.
-- Android or web clients. Multi-user accounts: the backend serves **one team**, with **one Instagram account and one Mastodon account**.
+- Web or desktop clients (Flutter could build them, but they are not tested or demoed). Multi-user accounts: the backend serves **one team**, with **one Instagram account and one Mastodon account**.
 - Meta App Review / Advanced Access, App Store release, push notifications.
 - A runtime sample-data mode. Fixture data exists **only** in automated tests.
 - Any platform or feature beyond this document. Optional items (§14) are attempted only once the core is done.
@@ -42,7 +42,7 @@ Submission: source code, a report/presentation (features, platforms, tools), and
 **Anti-goals** (failure even if it "works")
 - Duplicate rows after refreshing, or posts skipped or repeated while paging.
 - A crash on a network error, an expired token, a rate limit, or a broken media URL.
-- Secrets or tokens in the iOS app, in git, in URLs, in logs, or in error responses.
+- Secrets or tokens in the app, in git, in URLs, in logs, or in error responses.
 - Someone outside the team able to read the feed or swap the connected accounts.
 - Code too clever for the team to explain. No ORMs, no extra frameworks, no microservices.
 - Claiming an integration works before it has been tested against the real API.
@@ -117,7 +117,17 @@ Verified on 2026-11-30 against the official docs (URLs in §16). Items marked **
   - `dotenv` 18.0.10
   - `htmlparser2` 12.0.0 (Node ≥20.19)
   - Re-checked in Task 1 and recorded in `docs/verification.md`.
-- **Xcode** is installed but not selected. Run `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` once. `xcodegen` is not installed yet.
+- **Flutter:** not installed yet. The Homebrew cask is **Flutter 3.50.1** (stable, checked 2026-12-01): `brew install --cask flutter`, then `flutter doctor`.
+  - **Android:** Android Studio, the Android SDK and the emulator are installed; Java 17 is present. Android needs no Mac, so every teammate can run the app.
+  - **iOS:** Xcode is installed but not selected (`sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`, once). iOS builds may also need CocoaPods (`brew install cocoapods`) for plugins that don't use Swift Package Manager yet; `flutter doctor` says so.
+- **Flutter packages** (latest on pub.dev, checked 2026-12-01; pinned exactly in `pubspec.yaml`, re-checked in Task F1):
+  - `flutter_secure_storage` 11.2.0: session token in the iOS Keychain / Android Keystore-backed storage
+  - `flutter_web_auth_2` 6.1.0 (needs Flutter ≥3.47): the platform login sheet (iOS `ASWebAuthenticationSession`, Android Custom Tabs) with callback scheme `confluo`
+  - `video_player` 2.14.1: video and looping GIFs
+  - `url_launcher` 6.3.3: "Open in Instagram/Mastodon"
+  - `flutter_timezone` 5.1.1: the device's IANA time zone (e.g. `Africa/Cairo`) for the feed's `tz` parameter; Dart's `DateTime.timeZoneName` only gives abbreviations
+  - dev: `flutter_lints` 6.0.0
+  - HTTP uses **`dart:io` `HttpClient`** directly (no `http` package), because it exposes the hooks the Diagnostics screen needs (§11).
 - **HTTPS backend URL:** Cloudflare Quick Tunnels give a **new random hostname each run** (no account needed), and a stable Cloudflare hostname needs a domain on Cloudflare. Since the redirect URIs registered with Meta and Mastodon must stay fixed, we want a stable URL (§9).
 - **Deadline:** 2026-12-09, 9 days from today.
 
@@ -125,7 +135,7 @@ Verified on 2026-11-30 against the official docs (URLs in §16). Items marked **
 
 | # | Decision | Alternatives considered | Why |
 |---|---|---|---|
-| D1 | Native iOS client in SwiftUI | Web app; Flutter/React Native | Group's choice ("for fun"). iOS-only is acceptable for the course. |
+| D1 | **Flutter client** (Dart, Android + iOS) | SwiftUI (built first, then replaced); web app; React Native | Group's decision on 2026-12-01. One codebase runs on Android (no Mac needed, so every teammate can build and demo it) and iOS, which also matches the brief's "multi-platform client application". |
 | D2 | **Instagram + Mastodon** | Instagram+Bluesky, Instagram+X, Reddit, YouTube, TikTok… | Both free with real OAuth login. Mastodon adds a many-author home feed and plain MP4 video. X charges per read; Reddit, TikTok and others need approval. |
 | D3 | Backend does fetching + storage; the app is a thin client | App fetches directly into an on-device DB | Matches "DB connected to your backend". Tokens never reach the phone. Filters are SQL. One data path to explain. |
 | D4 | Node 24 LTS + Express 5 + `node:sqlite` with hand-written parameterised SQL | ORM; Vapor; Postgres/Mongo | Fewest dependencies, nothing to host, every query readable in the code. |
@@ -133,24 +143,24 @@ Verified on 2026-11-30 against the official docs (URLs in §16). Items marked **
 | D6 | OAuth handled on the server; the app gets a **single-use handoff code**, never a token in a URL | Token in the callback URL | Removes token leakage via URLs and binds each login to the paired device that started it. |
 | D7 | Mastodon: confidential client **+ PKCE**, minimal scopes | `read` scope, no PKCE | Least privilege; PKCE protects the code exchange. |
 | D8 | Composite cursor `(created_at, id)` | Offset paging; `created_at` alone | No skipped or duplicated posts when timestamps tie or new posts arrive. |
-| D9 | One `htmlparser2` dependency for Mastodon HTML | Regex stripping; `AttributedString(html:)` on iOS | Correct parsing of `invisible`/`ellipsis` spans and entities. Regex is fragile; iOS HTML import is slow and main-thread-bound. |
-| D10 | XcodeGen `project.yml` | Committed `.xcodeproj` | Avoids project-file merge conflicts with 4–5 people. |
-| D11 | Diagnostics from **recorded real measurements** (server `sync_runs` + client `URLSessionTaskMetrics`) | Static info page | Shows real networking behaviour for a networking course. |
+| D9 | One `htmlparser2` dependency for Mastodon HTML, on the server | Regex stripping; an HTML widget in the app | Correct parsing of `invisible`/`ellipsis` spans and entities, done once on the server; the app only shows plain text. |
+| D10 | Plain Flutter: `ChangeNotifier` models + `ListenableBuilder`, hand-written `fromJson`, five small plugins | Riverpod / Bloc / Provider; `json_serializable` code generation | Nothing to learn beyond Flutter itself and no generated code, so every member can explain every line. |
+| D11 | Diagnostics from **recorded real measurements** (server `sync_runs` + the app's own `dart:io` timings) | Static info page | Shows real networking behaviour for a networking course. Values Dart cannot measure are shown as unavailable, never invented (§11). |
 
 ## 5. Architecture and data flow
 
 ```
-┌── iOS app (SwiftUI) ───────────────┐   HTTPS + Bearer session   ┌── Backend (Node 24, Express 5) ──┐     HTTPS     ┌─ Instagram Graph API v27.0
+┌── Flutter app (Android / iOS) ─────┐   HTTPS + Bearer session   ┌── Backend (Node 24, Express 5) ──┐     HTTPS     ┌─ Instagram Graph API v27.0
 │ Pairing · Accounts · Feed ·        │ ─────────────────────────► │ auth · sessions · refresh ·      │ ────────────► │
 │ Filters · Post detail · Diagnostics│ ◄───────────────────────── │ feed · diagnostics               │ ◄──────────── └─ Mastodon REST API
-│ Keychain: session token only       │      JSON (docs/API.md)    │        │ parameterised SQL       │
+│ Secure storage: session token only │      JSON (docs/API.md)    │        │ parameterised SQL       │
 └────────────────────────────────────┘                            │        ▼                         │
           ▲  media bytes (images/video) fetched directly           │   SQLite (WAL, FKs on)           │
           └──────────── from platform CDNs ───────────────────────┘└──────────────────────────────────┘
 ```
 
-1. **Pair:** a team member runs `npm run pair` on the backend and gets an 8-character code valid for 10 minutes. They enter it in the app, which calls `POST /api/pair`. The backend returns a session token, which the app keeps in the Keychain.
-2. **Connect a platform:** the app calls `POST /api/connect/{platform}/start` (authenticated) and gets an `authorize_url`. It opens that URL in `ASWebAuthenticationSession`. The platform redirects to the backend's https callback. The backend exchanges the code and holds the result in a *pending connection*. It then redirects to `confluo://connect/done?handoff=<one-time code>`. The app calls `POST /api/connect/complete` (authenticated, code in the JSON body), and the backend promotes the pending connection to the `accounts` table.
+1. **Pair:** a team member runs `npm run pair` on the backend and gets an 8-character code valid for 10 minutes. They enter it in the app, which calls `POST /api/pair`. The backend returns a session token, which the app keeps in secure storage (iOS Keychain / Android Keystore).
+2. **Connect a platform:** the app calls `POST /api/connect/{platform}/start` (authenticated) and gets an `authorize_url`. It opens that URL in the system login sheet (`flutter_web_auth_2`: `ASWebAuthenticationSession` on iOS, Custom Tabs on Android). The platform redirects to the backend's https callback. The backend exchanges the code and holds the result in a *pending connection*. It then redirects to `confluo://connect/done?handoff=<one-time code>`. The app calls `POST /api/connect/complete` (authenticated, code in the JSON body), and the backend promotes the pending connection to the `accounts` table.
 3. **Refresh:** `POST /api/refresh`. Under a lock and cooldown, the backend fetches the latest posts from each connected platform with timeouts. It normalises them to one shape and upserts each platform in its own transaction. Each platform's measurements are recorded in `sync_runs`.
 4. **Read:** `GET /api/feed?…` runs one parameterised query over posts from currently connected accounts. It returns posts with nested media, newest first, and a `next_cursor`.
 5. **Render:** the app shows cards. Images and videos load straight from the platform CDNs using the stored URLs.
@@ -160,7 +170,7 @@ Verified on 2026-11-30 against the official docs (URLs in §16). Items marked **
 
 ```
 Confluo/
-  .gitignore                    .env, *.db, *.db-wal, *.db-shm, data/, Config.xcconfig, DerivedData, node_modules
+  .gitignore                    .env, *.db, *.db-wal, *.db-shm, data/, app/config/app.json, build/, .dart_tool/, node_modules
   server/
     .nvmrc                      24
     package.json                "engines": { "node": ">=24.15 <25" }, "type": "module"
@@ -195,14 +205,21 @@ Confluo/
       pair.js                   npm run pair
       sessions.js               npm run sessions -- list | revoke <id> | revoke-all
     test/                       node:test, fixtures/*.json (sanitised real responses)
-  ios/
-    project.yml
-    Confluo/
-      App/ Models/ Networking/ Features/{Pairing,Accounts,Feed,Filters,PostDetail,Diagnostics}/ Shared/
-      Config.example.xcconfig
-    ConfluoTests/
+  app/                          Flutter project (package name: confluo)
+    pubspec.yaml / pubspec.lock pinned packages (lock file committed)
+    analysis_options.yaml       flutter_lints
+    config/app.example.json     {"API_BASE_URL": "https://…"}; real app.json is git-ignored
+    lib/
+      main.dart                 builds AppEnvironment, runs the app
+      app/                      app_config.dart, app_environment.dart, root_view.dart (pairing gate + tabs)
+      models/                   post.dart, account.dart, refresh_result.dart, diagnostics.dart, feed_query.dart
+      networking/               api_client.dart, api_error.dart, request_metric.dart, metrics_store.dart, token_store.dart
+      features/{pairing,accounts,feed,filters,post_detail,diagnostics}/   one folder per screen: model + widgets
+      shared/                   platform_style.dart, media/ (image, carousel, video, gif, unavailable), avatar.dart
+    test/                       flutter_test unit + widget tests; fixtures/ copied from docs/API.md
+    android/ ios/               generated platform folders (callback scheme + permissions edited by hand)
   docs/
-    API.md                      API contracts (frozen before iOS work starts)
+    API.md                      API contracts (drafted before app work starts)
     ARCHITECTURE.md             data flow, DB, sequence diagrams, decisions
     superpowers/specs/2026-11-30-confluo-design.md (this file)
 ```
@@ -376,7 +393,7 @@ CREATE INDEX sync_runs_recent ON sync_runs (platform, started_at DESC);
 - **Revocation:**
   - `POST /api/session/logout` revokes the caller's session.
   - `npm run sessions -- list | revoke <id> | revoke-all` runs on the backend.
-- The app stores the token **only in the Keychain** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). On any 401 it deletes the token and returns to Pairing.
+- The app stores the token **only in secure storage** (`flutter_secure_storage`: iOS Keychain with `first_unlock_this_device`, Android Keystore-backed). On any 401 it deletes the token and returns to Pairing.
 - **Session tokens never appear in a URL**: not in query strings, not in callbacks, not in logs.
 
 ### 8.3 Connecting a platform (both platforms, same shape)
@@ -387,7 +404,7 @@ App                         Backend                                    Platform
  │──────────────────────────►│ create oauth_states{state, session_id,     │
  │                           │   PKCE verifier (Mastodon), exp 10 min}    │
  │ ◄── { authorize_url } ────│                                            │
- │ ASWebAuthenticationSession(authorize_url, callbackScheme "confluo")     │
+ │ FlutterWebAuth2.authenticate(url, callbackUrlScheme "confluo")          │
  │──────────────────────────────────────────────────────────────────────►│ user logs in & consents
  │                           │ ◄── GET /oauth/{p}/callback?code&state ────│
  │                           │ validate state: exists, platform matches,  │
@@ -418,19 +435,19 @@ App                         Backend                                    Platform
 
 ### 8.4 Secrets, git, logs
 - **Backend `.env`** (git-ignored): `IG_APP_ID`, `IG_APP_SECRET`, `MASTODON_INSTANCE`, `PUBLIC_URL`, `PORT`, `DB_PATH`, `LOG_LEVEL`. `config.js` refuses to start if any are missing or `PUBLIC_URL` is not https.
-- **iOS `Config.xcconfig`** (git-ignored) holds only `API_BASE_URL`. No secrets ship in the app.
-- **`.gitignore`** covers `.env*` (except `.env.example`), `*.db`, `*.db-wal`, `*.db-shm`, `data/`, `Config.xcconfig`, `node_modules/`, `DerivedData/`, `*.xcuserstate`, and the generated `ios/Confluo.xcodeproj` (`project.yml` is the source).
+- **`app/config/app.json`** (git-ignored, passed with `--dart-define-from-file`) holds only `API_BASE_URL`. No secrets ship in the app.
+- **`.gitignore`** covers `.env*` (except `.env.example`), `*.db`, `*.db-wal`, `*.db-shm`, `data/`, `app/config/app.json`, `node_modules/`, and Flutter's `build/`, `.dart_tool/`, `.flutter-plugins*`, `*.iml`, `ios/Pods/`, `android/local.properties`.
 - A pre-commit check (a simple script, run in tests) fails if a `.env` file or a `.db` file is tracked.
 - **Logging:** a small `logging.js` redacts keys matching `/token|secret|code|password|authorization|handoff|state/i` in objects, and strips query strings from logged URLs. Upstream error bodies are logged only after redaction.
 - **Error responses** to the app use the shape `{ "error": { "code", "message" } }` with fixed, safe messages. They never include stack traces, upstream bodies, SQL, or tokens. Express runs with `x-powered-by` off and a 100 kB JSON body limit.
-- **Transport:** the backend is reached only via https (`PUBLIC_URL`). iOS App Transport Security stays on with no exceptions.
+- **Transport:** the backend is reached only via https (`PUBLIC_URL`). `AppConfig` rejects a non-https `API_BASE_URL`; Android cleartext traffic stays disabled (no `usesCleartextTraffic`, no network-security-config exceptions) and iOS App Transport Security has no exceptions.
 
 ### 8.5 Refresh concurrency and cooldown
 - **Single-flight:** if a refresh is running, `POST /api/refresh` waits for **the same** in-flight promise and returns its result. It doesn't start a second one.
 - **Cooldown:** within 30 s of the last finished refresh, it returns `429 { error: { code: "refresh_cooldown", retry_after_s } }`. The app shows "Updated just now" instead of an error.
 - Platforms are fetched **concurrently**, but upserted **sequentially**, each in its own transaction, so they never contend for SQLite's write lock.
 - **Time budget:** the whole refresh has a **45 s deadline**. Each platform's requests share it, and a request never outlives it. A platform that runs out of budget is recorded as `timeout`.
-- **Client timeouts:** the iOS app uses **60 s for `POST /api/refresh`** (longer than the server's 45 s budget, so the app always gets the server's answer) and **15 s for every other request**.
+- **Client timeouts:** the app uses **60 s for `POST /api/refresh`** (longer than the server's 45 s budget, so the app always gets the server's answer) and **15 s for every other request**.
 
 ### 8.6 Upstream error handling (per platform, never fatal)
 
@@ -444,7 +461,7 @@ App                         Backend                                    Platform
 | Upstream 5xx | status ≥500 | `upstream_error`; retry per the policy below |
 | Account disconnected or replaced while its fetch was running | re-check inside the commit transaction (§8.7) | `account_changed`; fetched posts discarded; outcome `skipped` |
 | Malformed/unexpected payload | normaliser validation | Skip that post, count it in `sync_runs.skipped_count`; keep the rest |
-| Missing media URL | `media_url` absent / `url` null | Store media with `url NULL` + `preview_url`; app shows thumbnail + "Open in Instagram/Mastodon" |
+| Missing media URL | `media_url` absent / `url` null | Store media with `url NULL` + `preview_url`; app shows thumbnail + "Open in Instagram/Mastodon" (https links only) |
 
 **Retry policy (operation-aware).** `httpRequest` never retries unless the caller asks.
 - **One retry, after 1 s, on timeout, network error or 5xx:** idempotent reads only.
@@ -542,56 +559,57 @@ LIMIT :limit_plus_one;
 
 Media for the returned posts is fetched in a second query (`WHERE post_id IN (SELECT value FROM json_each(:ids)) ORDER BY post_id, position`). Fetching `limit+1` rows tells us whether a `next_cursor` exists.
 
-## 11. iOS app (iOS 17+, SwiftUI, Swift Concurrency, no third-party packages)
+## 11. Flutter app (Android + iOS; Dart; five small plugins)
 
-- **Structure:**
-  - `APIClient` is an actor wrapping `URLSession`. Requests time out after 15 s, except `POST /api/refresh` at 60 s (§8.5). A delegate captures `URLSessionTaskMetrics`.
-  - **All `@Observable` models are `@MainActor`**, so UI state is only mutated on the main actor. Network work runs in the `APIClient` actor, and results are applied back on the main actor.
-  - **Stale-response guard:** `FeedModel` stamps each load (first page, next page, refresh-then-reload) with a generation number and cancels the previous task when filters change. A response is applied only if its generation is still current. An older response can therefore never overwrite a newer feed, and a page-2 response can never be appended to a list reloaded for different filters.
-  - Models are `Codable` and mirror `docs/API.md`.
-  - Feature folders each hold their own SwiftUI views plus an `@Observable` model.
-  - `KeychainStore` holds the session token.
-- **Navigation:** `TabView` with **Feed**, **Accounts**, **Diagnostics**. Pairing is shown full-screen until a session exists.
+- **Structure (deliberately plain, so every member can explain it):**
+  - `ApiClient` wraps one `dart:io` `HttpClient`. Requests time out after **15 s**, except `POST /api/refresh` at **60 s** (§8.5). The session token is sent only as `Authorization: Bearer …`.
+  - Models are immutable Dart classes with **hand-written `fromJson`** mirroring `docs/API.md`. Every field the contract marks nullable (e.g. `text`, `permalink`, `author.name`, `media.url`) is nullable in Dart, so one post with a missing value can never break a whole feed page.
+  - Each screen has a **`ChangeNotifier` model** (`SessionModel`, `AccountsModel`, `FeedModel`, `FiltersState`, `DiagnosticsModel`) and widgets that rebuild with `ListenableBuilder`. No Riverpod/Bloc/Provider, no code generation.
+  - **UI state is changed only on the main (UI) isolate:** the app starts no isolates; models change fields and call `notifyListeners()` only inside their own methods, after an `await` has returned to the event loop. This is the Dart equivalent of the earlier "main actor" rule.
+  - **Stale-response guard:** `FeedModel` stamps each load (first page, next page, refresh-then-reload) with a **generation number**. Dart futures can't be cancelled, so a response is simply **ignored** unless its generation is still current. An older response can never overwrite a newer feed, and a page-2 response for old filters is never appended. Only one next-page load runs at a time.
+  - `TokenStore` wraps `flutter_secure_storage`.
+- **Navigation:** a `Scaffold` with a Material 3 `NavigationBar`: **Feed**, **Accounts**, **Diagnostics**. Pairing fills the screen until a session exists.
 - **Feed:**
-  - A `List` of cards, newest first, with pull-to-refresh (`.refreshable`) and infinite scroll via `next_cursor`.
-  - Each card has a platform **logo + accent colour** (Instagram magenta→orange, Mastodon indigo), author avatar/name/handle, relative time, "Boosted by …", text, and media.
-  - A per-platform banner shows each refresh error (e.g. "Mastodon: login expired · Reconnect").
+  - A `ListView.builder` of cards, newest first, with `RefreshIndicator` (pull-to-refresh) and infinite scroll via `next_cursor` (load when one of the last 5 cards is built).
+  - Each card has a platform **logo + accent colour** (Instagram magenta→orange gradient, Mastodon indigo; the logos are simple drawn badges, not downloaded trademark artwork), author avatar/name/handle, relative time, "Boosted by …", text, and media.
+  - A banner shows each platform's refresh error (e.g. "Mastodon: login expired · Reconnect"); `account_changed` is silent.
 - **Content warnings and sensitive media:**
   - Posts with `content_warning` show only the warning plus a "Show more" button.
-  - Media with `sensitive=true` renders blurred, labelled "Sensitive content · Tap to show".
-  - Both reset when the app relaunches.
+  - Media with `sensitive=true` is blurred (`ImageFiltered`), labelled "Sensitive content · Tap to show".
+  - Both reset when the app restarts.
 - **Media:**
-  - Images use `AsyncImage` with loading and failure placeholders.
-  - Carousels use a paged `TabView` with a page indicator.
-  - Video uses AVKit `VideoPlayer`: tap to play in the feed, with one active player at a time.
-  - `gif` uses a muted looping `AVPlayerLooper`.
-  - `url == nil` shows the preview image with an "Open in Instagram/Mastodon" overlay.
-  - Alt text is set as the accessibility label.
-- **Filters sheet:**
-  - Date range: All / Today / Last 7 days / Custom (`DatePicker` pair).
-  - Account/platform toggles, labelled "Instagram · @handle" and "Mastodon · @handle".
+  - Images use `Image.network` with `loadingBuilder` and `errorBuilder` placeholders.
+  - Carousels use a `PageView` with a dot indicator.
+  - Video uses `video_player`: tap to play, **one active player at a time** (a small `PlaybackCoordinator`), controllers disposed when cards scroll away.
+  - `gif` (silent looping MP4) uses `video_player` with `setLooping(true)` and volume 0.
+  - `url == null` shows the preview image with an "Open in Instagram/Mastodon" button.
+  - **External links open only if they are `https`** (`safeExternalUrl`), via `url_launcher`; otherwise the button is hidden.
+  - Alt text becomes the `Semantics` label.
+- **Filters sheet** (modal bottom sheet):
+  - Date range: All / Today / Last 7 days / Custom (`showDateRangePicker`).
+  - Account/platform toggles, labelled "Instagram · @handle" and "Mastodon · @handle"; both off is not allowed.
   - Authors: a searchable multi-select from `/api/authors`.
-  - The toolbar badge shows the active-filter count. Filters are sent to `/api/feed`; nothing is filtered client-side.
+  - The filter button shows a `Badge` with the active-filter count. Filters are sent to `/api/feed` with the device's IANA time zone (`flutter_timezone`); nothing is filtered on the phone.
 - **Accounts:**
   - Connect/Reconnect/Disconnect per platform, with status and "Last synced 3 min ago".
+  - Login uses `FlutterWebAuth2.authenticate(url: authorize_url, callbackUrlScheme: 'confluo')`. A user cancel (`PlatformException` code `CANCELED`) is silent. On Android the `confluo://` callback is registered with the plugin's `CallbackActivity` intent filter in `AndroidManifest.xml`.
   - A "Sign out this device" button.
 - **Network Diagnostics** (all values measured, nothing hard-coded):
-  - *Backend → platforms* (from `/api/diagnostics`): for each platform, endpoint (method + host + path, no query), last HTTP status, latency, response size, posts fetched/inserted/updated, last successful sync, and the last error. Also total stored posts, posts per platform, and DB mode.
-  - *App → backend* (from `URLSessionTaskMetrics`): for the last 20 requests, method + path, status, total latency with DNS/connect/TLS/time-to-first-byte breakdown, response bytes, and protocol (h2/http/1.1).
+  - *Backend → platforms* (from `/api/diagnostics`): for each platform, endpoint (method + host + path, no query), last HTTP status, latency, response size, attempts, posts fetched/inserted/updated, last successful sync, and the last error. Also total stored posts, posts per platform, and DB mode.
+  - *App → backend* (measured by `ApiClient` for the last 20 requests): method + path, status (or the error), **total latency**, **time to first byte** (until the response headers arrive), **connection setup** (DNS + TCP + TLS together, timed through `HttpClient.connectionFactory`), **reused connection** (the factory wasn't called because keep-alive reused a socket), **response bytes**, and protocol.
   - **Measured vs unavailable:**
-    - Every timing is optional. When iOS reports no value, the screen shows "—" with "not measured", never 0.
-    - On a **reused connection** (`isReusedConnection`), DNS/connect/TLS show "reused".
-    - With several transactions (redirects or retries), the breakdown uses the **last** transaction, and the row notes the count.
+    - `dart:io` does not expose separate DNS, TCP-connect and TLS times, so those three show "—" (*not measured by Dart*) and the combined connection-setup time is shown instead. Nothing is ever shown as 0 when it wasn't measured.
+    - A reused connection shows "reused" for connection setup.
+    - `dart:io`'s `HttpClient` speaks **HTTP/1.1** only, so the protocol is shown as HTTP/1.1 (a known fact of the client, stated in the report, not a guess).
     - **Failed requests** (no response) still get a row with the error and no status.
     - Server-side runs show `attempts`. `partial` (Mastodon 206) is shown as such, and NULL server values show as "—".
   - Pull to refresh re-queries everything.
 - **Errors:**
-  - `URLError.notConnectedToInternet`/timeouts show an offline banner with Retry, and the current feed stays visible.
-  - A 401 clears the Keychain and returns to Pairing.
+  - `SocketException` / `HandshakeException` / timeouts show an offline banner with Retry, and the current feed stays visible. "Backend unreachable" (connection refused, host lookup failed) **keeps the session**; only a real HTTP 401 deletes the token and returns to Pairing.
   - A 429 cooldown shows "Up to date".
-  - Decoding errors show a generic message and are logged with `os.Logger`.
-  - No `!` on network data.
-- **Look:** follows the HIG with standard system typography, Dynamic Type, Dark Mode, SF Symbols for UI chrome, and small bundled platform logos.
+  - Unexpected JSON shows a generic message and is logged with `debugPrint` (never the token).
+  - No `!` on values that came from the network.
+- **Look:** Material 3 with `ColorScheme.fromSeed`, light and dark themes, system text scaling respected, `Icons`/`Symbols` for chrome, and the two platform badges.
 
 ## 12. Configuration
 
@@ -600,11 +618,13 @@ Media for the returned posts is fetched in a second query (`WHERE post_id IN (SE
 | Backend | `server/.env` | no | `IG_APP_ID`, `IG_APP_SECRET`, `MASTODON_INSTANCE=https://mastodon.social`, `PUBLIC_URL=https://…`, `PORT=3000`, `DB_PATH=./data/confluo.db`, `LOG_LEVEL=info` |
 | Backend | `server/.env.example` | yes | same keys, placeholder values |
 | Backend | `server/.nvmrc`, `package.json` `engines`, `package-lock.json` | yes | Node `24` / `>=24.15 <25` |
-| iOS | `ios/Confluo/Config.xcconfig` | no | `API_BASE_URL` |
-| iOS | `ios/Confluo/Config.example.xcconfig` | yes | placeholder |
+| App | `app/config/app.json` | no | `{"API_BASE_URL": "https://<backend>"}`, passed with `flutter run --dart-define-from-file=config/app.json` |
+| App | `app/config/app.example.json` | yes | placeholder |
+| App | `app/pubspec.yaml`, `pubspec.lock` | yes | exact plugin versions (§3) |
+| App | `android/app/src/main/AndroidManifest.xml` | yes | `INTERNET` permission, `CallbackActivity` intent filter for scheme `confluo` |
 | Meta App Dashboard | – | – | Redirect URI `${PUBLIC_URL}/oauth/instagram/callback`; Instagram tester role for the team account |
 
-Runtime dependencies: `express`, `dotenv`, `htmlparser2`. Dev: none beyond Node's built-in `node:test`.
+Backend runtime dependencies: `express`, `dotenv`, `htmlparser2`; dev: none beyond Node's built-in `node:test`. App dependencies: the five plugins in §3 plus `flutter_lints`.
 
 ## 13. Testing
 
@@ -644,13 +664,15 @@ A secret-scanning test fails on credential-shaped values but accepts known place
 - Logging: the redactor removes tokens, secrets, codes and query strings.
 - Repo hygiene: no tracked `.env`/`.db` files; no template literals inside `prepare(`.
 
-**iOS (XCTest / Swift Testing)**
-- Decoding `docs/API.md` example payloads.
-- Filter → query-string building, and cursor round-trip.
-- `APIClient` error mapping (offline, 401, 429, 5xx, bad JSON), using `URLProtocol` stubs. The refresh request uses a 60 s timeout; others use 15 s.
-- `FeedModel` races: filter change while page 2 is loading, two quick filter changes whose responses arrive out of order, and refresh during a filter change. Only the newest state is shown, with no foreign posts appended.
-- Metrics: a reused connection, missing timings, multiple transactions, and a failed request are each recorded as "reused", nil, last-transaction, and error respectively.
-- Keychain store save/load/delete.
+**App (`flutter test`: unit + widget tests)**
+- Decoding every `docs/API.md` example, **plus a post whose nullable fields (`text`, `permalink`, `author.name`, media `url`) are all `null`**.
+- Filter → query parameters (local day in `Africa/Cairo`, last 7 days inclusive), and cursor round-trip.
+- `ApiClient` against a **real local `HttpServer`** (from `dart:io`, started inside the test): Bearer header sent and never in the URL; error mapping (offline/unreachable, 401, 429 cooldown, 5xx, bad JSON); refresh uses a 60 s timeout and others 15 s.
+- `FeedModel` races with a fake API whose responses the test completes in any order (`Completer`s): filter change while page 2 is loading, out-of-order filter responses, refresh during a filter change, only one next-page load at a time.
+- Metrics: a first request records connection setup, a second request on the same keep-alive connection records "reused", a failed request records the error and no status, and DNS/TLS are always "unavailable", never 0.
+- `safeExternalUrl` accepts only https.
+- Widget tests: a feed card shows the platform badge, a CW post hides its text until "Show more", a sensitive image is blurred, an `url == null` video shows the "Open in…" button.
+- Token store save/load/delete through a fake secure-storage backend.
 
 **Manual (scripted checklist in `docs/DEMO.md`)**
 - Real pairing, both real logins, real refresh, filters, video playback, a content-warning post.
@@ -660,7 +682,7 @@ A secret-scanning test fails on credential-shaped values but accepts known place
 
 ## 14. Optional (only after Phases 1–6 pass)
 - AES-256-GCM encryption at rest for `accounts.access_token`, `pending_connections.access_token`, and `mastodon_apps.client_secret`, with the key from `.env` (`TOKEN_KEY`, 32 bytes base64).
-- GitHub Actions: `node --test` on Ubuntu, `xcodebuild test` on macOS.
+- GitHub Actions: `node --test` and `flutter test` on Ubuntu.
 - Keyword search (`content_text LIKE :q`, parameterised).
 - Incremental fetching (Mastodon `since_id`; Instagram `since`).
 - UI polish and animations.
