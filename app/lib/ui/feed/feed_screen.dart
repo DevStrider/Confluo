@@ -39,9 +39,10 @@ class FeedScreen extends StatelessWidget {
               IconButton(
                 tooltip: 'Refresh',
                 onPressed: feed.loading ? null : feed.refresh,
-                icon: feed.loading
-                    ? const ShurikenLoader(size: 20, color: AppColors.white)
-                    : const CrewIcon(CrewIcons.shuriken, size: 22, color: AppColors.white),
+                icon:
+                    feed.loading
+                        ? const ShurikenLoader(size: 20, color: AppColors.white)
+                        : const CrewIcon(CrewIcons.shuriken, size: 22, color: AppColors.white),
               ),
               IconButton(
                 tooltip: 'Filter',
@@ -64,7 +65,8 @@ class FeedScreen extends StatelessWidget {
               child: EmptyState(
                 icon: CrewIcons.strawHat,
                 title: 'No crew aboard yet',
-                message: 'Connect your Facebook, Instagram, X, Mastodon or Bluesky accounts, '
+                message:
+                    'Connect your Facebook, Instagram, X, Mastodon or Bluesky accounts, '
                     'or turn on the demo crew to see how the merged feed works.',
                 action: FilledButton(
                   onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
@@ -73,22 +75,21 @@ class FeedScreen extends StatelessWidget {
               ),
             )
           else if (feed.loading && feed.allPosts.isEmpty)
-            const SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: ShurikenLoader(size: 44)),
-            )
+            const SliverFillRemaining(hasScrollBody: false, child: Center(child: ShurikenLoader(size: 44)))
           else if (posts.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: EmptyState(
                 icon: CrewIcons.waves,
                 title: feed.filter.isEmpty ? 'Quiet seas' : 'No posts match',
-                message: feed.filter.isEmpty
-                    ? 'Nothing in your feeds yet. Pull down to refresh.'
-                    : 'Try widening the date range or clearing some filters.',
-                action: feed.filter.isEmpty
-                    ? null
-                    : OutlinedButton(onPressed: feed.clearFilter, child: const Text('Clear filters')),
+                message:
+                    feed.filter.isEmpty
+                        ? 'Nothing in your feeds yet. Pull down to refresh.'
+                        : 'Try widening the date range or clearing some filters.',
+                action:
+                    feed.filter.isEmpty
+                        ? null
+                        : OutlinedButton(onPressed: feed.clearFilter, child: const Text('Clear filters')),
               ),
             )
           else
@@ -96,10 +97,9 @@ class FeedScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 16),
               sliver: SliverList.builder(
                 itemCount: posts.length,
-                itemBuilder: (context, i) => PostCard(
-                  post: posts[i],
-                  onAuthorTap: () => feed.showOnlyAuthor(posts[i].authorKey),
-                ),
+                itemBuilder:
+                    (context, i) =>
+                        PostCard(post: posts[i], onAuthorTap: () => feed.showOnlyAuthor(posts[i].authorKey)),
               ),
             ),
         ],
@@ -125,13 +125,17 @@ class _ActiveFilters extends StatelessWidget {
     final df = DateFormat.MMMd();
     final chips = <(String, FeedFilter)>[
       if (filter.dateRange != null)
-        ('${df.format(filter.dateRange!.start)} – ${df.format(filter.dateRange!.end)}',
-            filter.copyWith(clearDateRange: true)),
+        (
+          '${df.format(filter.dateRange!.start)} – ${df.format(filter.dateRange!.end)}',
+          filter.copyWith(clearDateRange: true),
+        ),
       if (filter.platforms.isNotEmpty)
         (filter.platforms.map((p) => p.label).join(', '), filter.copyWith(platforms: {})),
       if (filter.accountIds.isNotEmpty)
-        ('${filter.accountIds.length} account${filter.accountIds.length == 1 ? '' : 's'}',
-            filter.copyWith(accountIds: {})),
+        (
+          '${filter.accountIds.length} account${filter.accountIds.length == 1 ? '' : 's'}',
+          filter.copyWith(accountIds: {}),
+        ),
       if (filter.authorKeys.isNotEmpty)
         (_authorLabel(feed, filter.authorKeys), filter.copyWith(authorKeys: {})),
       if (filter.query.trim().isNotEmpty) ('"${filter.query.trim()}"', filter.copyWith(query: '')),

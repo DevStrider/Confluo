@@ -22,8 +22,7 @@ class InstagramSource implements SocialSource {
   SocialPlatform get platform => SocialPlatform.instagram;
 
   @override
-  bool get oauthAvailable =>
-      ApiConfig.instagramAppId.isNotEmpty && ApiConfig.tokenExchangeUrl.isNotEmpty;
+  bool get oauthAvailable => ApiConfig.instagramAppId.isNotEmpty && ApiConfig.tokenExchangeUrl.isNotEmpty;
 
   @override
   String get oauthHint =>
@@ -51,24 +50,29 @@ class InstagramSource implements SocialSource {
     final params = await _browser.authorize(url, state: state);
     final code = params['code'];
     if (code == null) throw const OAuthException('Instagram did not return a code.');
-    final res = await _api.postJson(Uri.parse(ApiConfig.tokenExchangeUrl), {
-      'platform': 'instagram',
-      'code': code,
-      'redirect_uri': ApiConfig.redirectUri,
-    }) as Map<String, dynamic>;
+    final res =
+        await _api.postJson(Uri.parse(ApiConfig.tokenExchangeUrl), {
+              'platform': 'instagram',
+              'code': code,
+              'redirect_uri': ApiConfig.redirectUri,
+            })
+            as Map<String, dynamic>;
     final expiresIn = res['expires_in'] as int?;
     return _account(res['access_token'] as String, expiresIn: expiresIn);
   }
 
   @override
-  Future<SocialAccount> connectManually(ManualCredentials c) =>
-      _account(c.accessToken!.trim());
+  Future<SocialAccount> connectManually(ManualCredentials c) => _account(c.accessToken!.trim());
 
   Future<SocialAccount> _account(String token, {int? expiresIn}) async {
-    final me = await _api.getJson(Uri.https('graph.instagram.com', '/me', {
-      'fields': 'user_id,username,name,profile_picture_url',
-      'access_token': token,
-    })) as Map<String, dynamic>;
+    final me =
+        await _api.getJson(
+              Uri.https('graph.instagram.com', '/me', {
+                'fields': 'user_id,username,name,profile_picture_url',
+                'access_token': token,
+              }),
+            )
+            as Map<String, dynamic>;
     final id = (me['user_id'] ?? me['id']).toString();
     final username = me['username'] as String;
     return SocialAccount(
@@ -86,12 +90,17 @@ class InstagramSource implements SocialSource {
 
   @override
   Future<FeedResult> fetchFeed(SocialAccount account, {int limit = 30}) async {
-    final body = await _api.getJson(Uri.https('graph.instagram.com', '/me/media', {
-      'fields': 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,'
-          'username,like_count,comments_count',
-      'limit': '$limit',
-      'access_token': account.accessToken ?? '',
-    })) as Map<String, dynamic>;
+    final body =
+        await _api.getJson(
+              Uri.https('graph.instagram.com', '/me/media', {
+                'fields':
+                    'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,'
+                    'username,like_count,comments_count',
+                'limit': '$limit',
+                'access_token': account.accessToken ?? '',
+              }),
+            )
+            as Map<String, dynamic>;
 
     final posts = [
       for (final m in (body['data'] as List).cast<Map<String, dynamic>>())

@@ -59,12 +59,8 @@ class AnimatedSea extends StatefulWidget {
   State<AnimatedSea> createState() => _AnimatedSeaState();
 }
 
-class _AnimatedSeaState extends State<AnimatedSea>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  );
+class _AnimatedSeaState extends State<AnimatedSea> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
 
   @override
   void initState() {
@@ -85,21 +81,22 @@ class _AnimatedSeaState extends State<AnimatedSea>
       width: double.infinity,
       child: AnimatedBuilder(
         animation: _c,
-        builder: (context, _) => Stack(
-          fit: StackFit.expand,
-          children: [
-            for (var i = 0; i < widget.colors.length; i++)
-              CustomPaint(
-                painter: WavePainter(
-                  color: widget.colors[i],
-                  phase: (i.isEven ? _c.value : -_c.value) + i * 0.33,
-                  amplitude: 7.0 - i,
-                  wavelength: 140.0 + i * 40,
-                  baseline: 0.35 + i * 0.2,
-                ),
-              ),
-          ],
-        ),
+        builder:
+            (context, _) => Stack(
+              fit: StackFit.expand,
+              children: [
+                for (var i = 0; i < widget.colors.length; i++)
+                  CustomPaint(
+                    painter: WavePainter(
+                      color: widget.colors[i],
+                      phase: (i.isEven ? _c.value : -_c.value) + i * 0.33,
+                      amplitude: 7.0 - i,
+                      wavelength: 140.0 + i * 40,
+                      baseline: 0.35 + i * 0.2,
+                    ),
+                  ),
+              ],
+            ),
       ),
     );
   }
@@ -116,12 +113,7 @@ class WaveBottomClipper extends CustomClipper<Path> {
   Path getClip(Size size) {
     final path = Path()..lineTo(0, size.height - amplitude);
     for (double x = 0; x <= size.width; x += 2) {
-      path.lineTo(
-        x,
-        size.height -
-            amplitude +
-            amplitude * math.sin(2 * math.pi * x / wavelength),
-      );
+      path.lineTo(x, size.height - amplitude + amplitude * math.sin(2 * math.pi * x / wavelength));
     }
     path
       ..lineTo(size.width, 0)

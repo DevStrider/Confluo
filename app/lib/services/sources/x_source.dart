@@ -50,13 +50,15 @@ class XSource implements SocialSource {
       'code_challenge_method': 'S256',
     });
     final params = await _browser.authorize(url, state: state);
-    final token = await _api.postForm(Uri.https('api.x.com', '/2/oauth2/token'), {
-      'grant_type': 'authorization_code',
-      'code': params['code'] ?? '',
-      'client_id': ApiConfig.xClientId,
-      'redirect_uri': ApiConfig.redirectUri,
-      'code_verifier': pkce.verifier,
-    }) as Map<String, dynamic>;
+    final token =
+        await _api.postForm(Uri.https('api.x.com', '/2/oauth2/token'), {
+              'grant_type': 'authorization_code',
+              'code': params['code'] ?? '',
+              'client_id': ApiConfig.xClientId,
+              'redirect_uri': ApiConfig.redirectUri,
+              'code_verifier': pkce.verifier,
+            })
+            as Map<String, dynamic>;
     return _account(
       token['access_token'] as String,
       refreshToken: token['refresh_token'] as String?,
@@ -65,14 +67,15 @@ class XSource implements SocialSource {
   }
 
   @override
-  Future<SocialAccount> connectManually(ManualCredentials c) =>
-      _account(c.accessToken!.trim());
+  Future<SocialAccount> connectManually(ManualCredentials c) => _account(c.accessToken!.trim());
 
   Future<SocialAccount> _account(String token, {String? refreshToken, int? expiresIn}) async {
-    final body = await _api.getJson(
-      Uri.https('api.x.com', '/2/users/me', {'user.fields': 'profile_image_url'}),
-      headers: {'Authorization': 'Bearer $token'},
-    ) as Map<String, dynamic>;
+    final body =
+        await _api.getJson(
+              Uri.https('api.x.com', '/2/users/me', {'user.fields': 'profile_image_url'}),
+              headers: {'Authorization': 'Bearer $token'},
+            )
+            as Map<String, dynamic>;
     final me = body['data'] as Map<String, dynamic>;
     final id = me['id'] as String;
     return SocialAccount(
@@ -92,11 +95,13 @@ class XSource implements SocialSource {
   Future<SocialAccount?> _refresh(SocialAccount account) async {
     final refresh = account.refreshToken;
     if (refresh == null || ApiConfig.xClientId.isEmpty) return null;
-    final token = await _api.postForm(Uri.https('api.x.com', '/2/oauth2/token'), {
-      'grant_type': 'refresh_token',
-      'refresh_token': refresh,
-      'client_id': ApiConfig.xClientId,
-    }) as Map<String, dynamic>;
+    final token =
+        await _api.postForm(Uri.https('api.x.com', '/2/oauth2/token'), {
+              'grant_type': 'refresh_token',
+              'refresh_token': refresh,
+              'client_id': ApiConfig.xClientId,
+            })
+            as Map<String, dynamic>;
     return account.copyWith(
       accessToken: token['access_token'] as String,
       refreshToken: token['refresh_token'] as String?,

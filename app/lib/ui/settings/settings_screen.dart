@@ -61,14 +61,15 @@ class SettingsScreen extends StatelessWidget {
                   const ListTile(
                     leading: Icon(Icons.lock_outline_rounded, color: AppColors.sea),
                     title: Text('Tokens stay on this device'),
-                    subtitle: Text('Stored in the system keychain / keystore and sent only to the '
-                        'platform they belong to.'),
+                    subtitle: Text(
+                      'Stored in the system keychain / keystore and sent only to the '
+                      'platform they belong to.',
+                    ),
                   ),
                   const Divider(indent: 16, endIndent: 16),
                   ListTile(
                     leading: const Icon(Icons.delete_outline_rounded, color: AppColors.hatBand),
-                    title: const Text('Disconnect everything',
-                        style: TextStyle(color: AppColors.hatBand)),
+                    title: const Text('Disconnect everything', style: TextStyle(color: AppColors.hatBand)),
                     subtitle: const Text('Removes all accounts and tokens'),
                     onTap: () => _confirmWipe(context, accounts),
                   ),
@@ -82,15 +83,19 @@ class SettingsScreen extends StatelessWidget {
                   ListTile(
                     leading: ConfluoLogo(size: 40),
                     title: Text('Confluo 1.0.0'),
-                    subtitle: Text('Facebook, Instagram, X, Mastodon and Bluesky in one feed. '
-                        'NETW903 Project #1, Winter 2026.'),
+                    subtitle: Text(
+                      'Facebook, Instagram, X, Mastodon and Bluesky in one feed. '
+                      'NETW903 Project #1, Winter 2026.',
+                    ),
                   ),
                   Divider(indent: 16, endIndent: 16),
                   ListTile(
                     leading: CrewIcon(CrewIcons.waves, color: AppColors.sea),
                     title: Text('Artwork'),
-                    subtitle: Text('Original icons inspired by One Piece and Naruto. '
-                        'Not affiliated with Shueisha, Toei Animation or Studio Pierrot.'),
+                    subtitle: Text(
+                      'Original icons inspired by One Piece and Naruto. '
+                      'Not affiliated with Shueisha, Toei Animation or Studio Pierrot.',
+                    ),
                   ),
                 ],
               ),
@@ -105,18 +110,19 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _confirmWipe(BuildContext context, AccountsController accounts) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Disconnect everything?'),
-        content: const Text('All accounts and their tokens will be removed from this device.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.hatBand),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Disconnect'),
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Disconnect everything?'),
+            content: const Text('All accounts and their tokens will be removed from this device.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: AppColors.hatBand),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Disconnect'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
     if (ok == true) await accounts.signOutEverywhere();
   }
@@ -129,9 +135,15 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
-        child: Text(text.toUpperCase(),
-            style: const TextStyle(
-                color: AppColors.slate, fontWeight: FontWeight.w700, fontSize: 12, letterSpacing: 1)),
-      );
+    padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
+    child: Text(
+      text.toUpperCase(),
+      style: const TextStyle(
+        color: AppColors.slate,
+        fontWeight: FontWeight.w700,
+        fontSize: 12,
+        letterSpacing: 1,
+      ),
+    ),
+  );
 }

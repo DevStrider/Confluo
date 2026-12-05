@@ -33,7 +33,8 @@ class AccountsScreen extends StatelessWidget {
         SeaSliverAppBar(
           title: 'Crew',
           icon: CrewIcons.strawHat,
-          subtitle: '${accounts.connected.length} account${accounts.connected.length == 1 ? '' : 's'} connected',
+          subtitle:
+              '${accounts.connected.length} account${accounts.connected.length == 1 ? '' : 's'} connected',
         ),
         SliverToBoxAdapter(
           child: Card(
@@ -90,8 +91,10 @@ class _PlatformCard extends StatelessWidget {
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: platform.brandColor.withValues(alpha: 0.12),
-                child: Text(platform.short,
-                    style: TextStyle(color: platform.brandColor, fontWeight: FontWeight.w900)),
+                child: Text(
+                  platform.short,
+                  style: TextStyle(color: platform.brandColor, fontWeight: FontWeight.w900),
+                ),
               ),
               title: Text(platform.label, style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text(description),
@@ -146,14 +149,15 @@ class _AccountRow extends StatelessWidget {
   Future<void> _confirmDisconnect(BuildContext context) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Disconnect ${account.platform.label}?'),
-        content: Text('${account.handle} will be removed and its token deleted from this device.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
-        ],
-      ),
+      builder:
+          (ctx) => AlertDialog(
+            title: Text('Disconnect ${account.platform.label}?'),
+            content: Text('${account.handle} will be removed and its token deleted from this device.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+              FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
+            ],
+          ),
     );
     if (ok == true && context.mounted) {
       await context.read<AccountsController>().disconnect(account);

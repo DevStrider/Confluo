@@ -37,10 +37,7 @@ class PostDetailScreen extends StatelessWidget {
                 if (post.text.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    child: SelectableText(
-                      post.text,
-                      style: const TextStyle(fontSize: 17, height: 1.4),
-                    ),
+                    child: SelectableText(post.text, style: const TextStyle(fontSize: 17, height: 1.4)),
                   ),
                 for (final m in post.media)
                   Padding(

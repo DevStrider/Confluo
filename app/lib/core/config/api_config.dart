@@ -18,8 +18,7 @@ class ApiConfig {
   /// X OAuth 2.0 client id (public client, PKCE).
   static const xClientId = String.fromEnvironment('X_CLIENT_ID');
 
-  static const graphApiVersion =
-      String.fromEnvironment('META_GRAPH_VERSION', defaultValue: 'v23.0');
+  static const graphApiVersion = String.fromEnvironment('META_GRAPH_VERSION', defaultValue: 'v23.0');
 
   static const defaultMastodonInstance = String.fromEnvironment(
     'MASTODON_INSTANCE',

@@ -6,10 +6,7 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.sea,
-      brightness: Brightness.light,
-    ).copyWith(
+    final scheme = ColorScheme.fromSeed(seedColor: AppColors.sea, brightness: Brightness.light).copyWith(
       primary: AppColors.sea,
       onPrimary: AppColors.white,
       secondary: AppColors.deepSea,
@@ -26,10 +23,7 @@ class AppTheme {
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.mist,
-      textTheme: base.textTheme.apply(
-        bodyColor: AppColors.ink,
-        displayColor: AppColors.abyss,
-      ),
+      textTheme: base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.abyss),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.abyss,
@@ -92,8 +86,7 @@ class AppTheme {
         ),
       ),
       dividerTheme: const DividerThemeData(color: AppColors.divider, space: 1),
-      progressIndicatorTheme:
-          const ProgressIndicatorThemeData(color: AppColors.sea),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.sea),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: AppColors.abyss,
         behavior: SnackBarBehavior.floating,
@@ -101,9 +94,7 @@ class AppTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.white,
         showDragHandle: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
     );
   }

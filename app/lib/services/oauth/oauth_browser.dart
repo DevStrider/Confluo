@@ -22,8 +22,7 @@ class Pkce {
 }
 
 String randomString(int length) {
-  const chars =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
   final rnd = Random.secure();
   return List.generate(length, (_) => chars[rnd.nextInt(chars.length)]).join();
 }

@@ -13,22 +13,22 @@ class DemoSource {
   final Duration latency;
 
   static List<SocialAccount> demoAccounts() => [
-        for (final p in SocialPlatform.values)
-          SocialAccount(
-            id: SocialAccount.makeId(p, 'demo'),
-            platform: p,
-            handle: switch (p) {
-              SocialPlatform.facebook => 'Confluo Crew',
-              SocialPlatform.instagram => '@confluo.crew',
-              SocialPlatform.x => '@confluo_crew',
-              SocialPlatform.mastodon => '@crew@mastodon.social',
-              SocialPlatform.bluesky => '@confluo.bsky.social',
-            },
-            displayName: 'Confluo Crew',
-            isDemo: true,
-            connectedAt: DateTime.now(),
-          ),
-      ];
+    for (final p in SocialPlatform.values)
+      SocialAccount(
+        id: SocialAccount.makeId(p, 'demo'),
+        platform: p,
+        handle: switch (p) {
+          SocialPlatform.facebook => 'Confluo Crew',
+          SocialPlatform.instagram => '@confluo.crew',
+          SocialPlatform.x => '@confluo_crew',
+          SocialPlatform.mastodon => '@crew@mastodon.social',
+          SocialPlatform.bluesky => '@confluo.bsky.social',
+        },
+        displayName: 'Confluo Crew',
+        isDemo: true,
+        connectedAt: DateTime.now(),
+      ),
+  ];
 
   static const _authors = [
     ('Grand Line Gazette', 'grandline_gazette'),
@@ -79,9 +79,7 @@ class DemoSource {
         authorName: name,
         authorHandle: handle,
         text: _texts[rnd.nextInt(_texts.length)],
-        media: [
-          if (hasImage) PostMedia(url: 'https://picsum.photos/seed/$seed/800/500'),
-        ],
+        media: [if (hasImage) PostMedia(url: 'https://picsum.photos/seed/$seed/800/500')],
         createdAt: now.subtract(Duration(minutes: rnd.nextInt(60 * 24 * 14))),
         likeCount: rnd.nextInt(900),
         commentCount: rnd.nextInt(120),

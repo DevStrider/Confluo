@@ -13,19 +13,19 @@ import 'sources/x_source.dart';
 /// Holds one [SocialSource] per platform.
 class SourceRegistry {
   SourceRegistry(ApiClient api, {DemoSource? demo})
-      : demo = demo ?? DemoSource(),
-        _sources = {
-          SocialPlatform.facebook: FacebookSource(api),
-          SocialPlatform.instagram: InstagramSource(api),
-          SocialPlatform.x: XSource(api),
-          SocialPlatform.mastodon: MastodonSource(api),
-          SocialPlatform.bluesky: BlueskySource(api),
-        };
+    : demo = demo ?? DemoSource(),
+      _sources = {
+        SocialPlatform.facebook: FacebookSource(api),
+        SocialPlatform.instagram: InstagramSource(api),
+        SocialPlatform.x: XSource(api),
+        SocialPlatform.mastodon: MastodonSource(api),
+        SocialPlatform.bluesky: BlueskySource(api),
+      };
 
   /// For tests: plug in fake sources.
   SourceRegistry.custom(Map<SocialPlatform, SocialSource> sources, {DemoSource? demo})
-      : demo = demo ?? DemoSource(latency: Duration.zero),
-        _sources = sources;
+    : demo = demo ?? DemoSource(latency: Duration.zero),
+      _sources = sources;
 
   final Map<SocialPlatform, SocialSource> _sources;
   final DemoSource demo;
@@ -49,8 +49,8 @@ class AccountError {
         ApiErrorKind.unauthorized => 'Login expired. Reconnect ${account.platform.label}.',
         ApiErrorKind.rateLimited => '${account.platform.label} rate limit reached. Try again later.',
         ApiErrorKind.paymentRequired => '${account.platform.label} needs a paid API plan for this.',
-        ApiErrorKind.timeout || ApiErrorKind.network =>
-          'Could not reach ${account.platform.label}. Check your connection.',
+        ApiErrorKind.timeout ||
+        ApiErrorKind.network => 'Could not reach ${account.platform.label}. Check your connection.',
         _ => '${account.platform.label}: ${e.message}',
       };
     }
@@ -80,16 +80,19 @@ class FeedAggregator {
   final SourceRegistry registry;
 
   Future<AggregateResult> fetchAll(List<SocialAccount> accounts, {int perAccount = 30}) async {
-    final results = await Future.wait(accounts.map((a) async {
-      try {
-        final r = a.isDemo
-            ? await registry.demo.fetchFeed(a, limit: perAccount)
-            : await registry[a.platform].fetchFeed(a, limit: perAccount);
-        return (a, r, null);
-      } catch (e) {
-        return (a, null, AccountError(a, e));
-      }
-    }));
+    final results = await Future.wait(
+      accounts.map((a) async {
+        try {
+          final r =
+              a.isDemo
+                  ? await registry.demo.fetchFeed(a, limit: perAccount)
+                  : await registry[a.platform].fetchFeed(a, limit: perAccount);
+          return (a, r, null);
+        } catch (e) {
+          return (a, null, AccountError(a, e));
+        }
+      }),
+    );
 
     final posts = <Post>[];
     final errors = <AccountError>[];

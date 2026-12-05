@@ -8,8 +8,7 @@ import '../models/social_account.dart';
 /// Persists connected accounts. Metadata goes to SharedPreferences; tokens
 /// go to the OS keychain / keystore through flutter_secure_storage.
 class AccountStore {
-  AccountStore({FlutterSecureStorage? secure})
-      : _secure = secure ?? const FlutterSecureStorage();
+  AccountStore({FlutterSecureStorage? secure}) : _secure = secure ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _secure;
 
@@ -25,30 +24,27 @@ class AccountStore {
     final accounts = <SocialAccount>[];
     for (final json in list) {
       final secretRaw = await _secure.read(key: _secretKey(json['id'] as String));
-      accounts.add(SocialAccount.fromJson(
-        json,
-        secrets: secretRaw == null ? null : jsonDecode(secretRaw) as Map<String, dynamic>,
-      ));
+      accounts.add(
+        SocialAccount.fromJson(
+          json,
+          secrets: secretRaw == null ? null : jsonDecode(secretRaw) as Map<String, dynamic>,
+        ),
+      );
     }
     return accounts;
   }
 
   Future<void> save(List<SocialAccount> accounts) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _accountsKey,
-      jsonEncode([for (final a in accounts) a.toJson()]),
-    );
+    await prefs.setString(_accountsKey, jsonEncode([for (final a in accounts) a.toJson()]));
     for (final a in accounts) {
       await _secure.write(key: _secretKey(a.id), value: jsonEncode(a.secretsToJson()));
     }
   }
 
-  Future<void> deleteSecrets(String accountId) =>
-      _secure.delete(key: _secretKey(accountId));
+  Future<void> deleteSecrets(String accountId) => _secure.delete(key: _secretKey(accountId));
 
-  Future<bool> loadDemoMode() async =>
-      (await SharedPreferences.getInstance()).getBool(_demoKey) ?? false;
+  Future<bool> loadDemoMode() async => (await SharedPreferences.getInstance()).getBool(_demoKey) ?? false;
 
   Future<void> saveDemoMode(bool value) async =>
       (await SharedPreferences.getInstance()).setBool(_demoKey, value);

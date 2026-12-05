@@ -25,9 +25,7 @@ class ConfluoApp extends StatelessWidget {
     final registry = this.registry ?? SourceRegistry(ApiClient());
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AccountsController(store ?? AccountStore(), registry)..load(),
-        ),
+        ChangeNotifierProvider(create: (_) => AccountsController(store ?? AccountStore(), registry)..load()),
         ChangeNotifierProvider(
           create: (ctx) => FeedController(FeedAggregator(registry), ctx.read<AccountsController>()),
         ),
@@ -61,10 +59,12 @@ class _RootState extends State<_Root> {
     if (!accounts.loaded) {
       child = const _Splash();
     } else if (!accounts.hasAnyFeed && !_skipWelcome) {
-      child = WelcomeScreen(onConnect: () {
-        context.read<HomeTabs>().value = HomeTabs.accounts;
-        setState(() => _skipWelcome = true);
-      });
+      child = WelcomeScreen(
+        onConnect: () {
+          context.read<HomeTabs>().value = HomeTabs.accounts;
+          setState(() => _skipWelcome = true);
+        },
+      );
     } else {
       child = const HomeShell();
     }

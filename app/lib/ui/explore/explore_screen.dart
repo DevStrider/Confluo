@@ -38,9 +38,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final feed = context.watch<FeedController>();
     final counts = feed.countByPlatform;
     final q = _q.toLowerCase();
-    final authors = feed.authors
-        .where((a) => q.isEmpty || a.name.toLowerCase().contains(q) || a.handle.toLowerCase().contains(q))
-        .toList();
+    final authors =
+        feed.authors
+            .where((a) => q.isEmpty || a.name.toLowerCase().contains(q) || a.handle.toLowerCase().contains(q))
+            .toList();
     final matchingPosts = q.isEmpty ? 0 : FeedFilter(query: _q).apply(feed.allPosts).length;
 
     return CustomScrollView(
@@ -61,15 +62,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
               decoration: InputDecoration(
                 hintText: 'Search posts and authors',
                 prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _q.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () => setState(() {
-                          _search.clear();
-                          _q = '';
-                        }),
-                      ),
+                suffixIcon:
+                    _q.isEmpty
+                        ? null
+                        : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed:
+                              () => setState(() {
+                                _search.clear();
+                                _q = '';
+                              }),
+                        ),
               ),
             ),
           ),
@@ -127,8 +130,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
               return ListTile(
                 leading: Avatar(name: a.name, url: a.avatarUrl),
                 title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text('${a.handle} · last post ${timeAgo(a.latest)}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  '${a.handle} · last post ${timeAgo(a.latest)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -157,12 +163,14 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
-          child: Text(text,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.abyss)),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+      child: Text(
+        text,
+        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.abyss),
+      ),
+    ),
+  );
 }
 
 class _PlatformTile extends StatelessWidget {
@@ -194,8 +202,14 @@ class _PlatformTile extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   PlatformBadge(platform, showLabel: true),
-                  Text('$count',
-                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.deepSea)),
+                  Text(
+                    '$count',
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.deepSea,
+                    ),
+                  ),
                   const Text('posts', style: TextStyle(color: AppColors.slate, fontSize: 12)),
                 ],
               ),

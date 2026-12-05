@@ -21,8 +21,7 @@ class BlueskySource implements SocialSource {
   String get oauthHint => 'Bluesky uses app passwords, which are simpler for a client app.';
 
   @override
-  List<CredentialField> get manualFields =>
-      const [CredentialField.identifier, CredentialField.appPassword];
+  List<CredentialField> get manualFields => const [CredentialField.identifier, CredentialField.appPassword];
 
   @override
   String get manualHelp =>
@@ -33,31 +32,35 @@ class BlueskySource implements SocialSource {
       Uri.parse('$service/xrpc/$method').replace(queryParameters: q);
 
   @override
-  Future<SocialAccount> connectWithOAuth({String? instanceUrl}) =>
-      throw UnsupportedError(oauthHint);
+  Future<SocialAccount> connectWithOAuth({String? instanceUrl}) => throw UnsupportedError(oauthHint);
 
   @override
   Future<SocialAccount> connectManually(ManualCredentials c) async {
     final service = ApiConfig.blueskyService;
-    final session = await _api.postJson(_xrpc(service, 'com.atproto.server.createSession'), {
-      'identifier': c.identifier!.trim().replaceFirst('@', ''),
-      'password': c.password!.trim(),
-    }) as Map<String, dynamic>;
+    final session =
+        await _api.postJson(_xrpc(service, 'com.atproto.server.createSession'), {
+              'identifier': c.identifier!.trim().replaceFirst('@', ''),
+              'password': c.password!.trim(),
+            })
+            as Map<String, dynamic>;
     final did = session['did'] as String;
     final access = session['accessJwt'] as String;
 
-    final profile = await _api.getJson(
-      _xrpc(service, 'app.bsky.actor.getProfile', {'actor': did}),
-      headers: {'Authorization': 'Bearer $access'},
-    ) as Map<String, dynamic>;
+    final profile =
+        await _api.getJson(
+              _xrpc(service, 'app.bsky.actor.getProfile', {'actor': did}),
+              headers: {'Authorization': 'Bearer $access'},
+            )
+            as Map<String, dynamic>;
 
     return SocialAccount(
       id: SocialAccount.makeId(platform, did),
       platform: platform,
       handle: '@${session['handle']}',
-      displayName: (profile['displayName'] as String?)?.isNotEmpty == true
-          ? profile['displayName'] as String
-          : session['handle'] as String,
+      displayName:
+          (profile['displayName'] as String?)?.isNotEmpty == true
+              ? profile['displayName'] as String
+              : session['handle'] as String,
       avatarUrl: profile['avatar'] as String?,
       accessToken: access,
       refreshToken: session['refreshJwt'] as String,
@@ -68,15 +71,14 @@ class BlueskySource implements SocialSource {
   }
 
   Future<SocialAccount> _refresh(SocialAccount a) async {
-    final s = await _api.postJson(
-      _xrpc(a.instanceUrl ?? ApiConfig.blueskyService, 'com.atproto.server.refreshSession'),
-      const {},
-      headers: {'Authorization': 'Bearer ${a.refreshToken}'},
-    ) as Map<String, dynamic>;
-    return a.copyWith(
-      accessToken: s['accessJwt'] as String,
-      refreshToken: s['refreshJwt'] as String,
-    );
+    final s =
+        await _api.postJson(
+              _xrpc(a.instanceUrl ?? ApiConfig.blueskyService, 'com.atproto.server.refreshSession'),
+              const {},
+              headers: {'Authorization': 'Bearer ${a.refreshToken}'},
+            )
+            as Map<String, dynamic>;
+    return a.copyWith(accessToken: s['accessJwt'] as String, refreshToken: s['refreshJwt'] as String);
   }
 
   @override
@@ -93,11 +95,14 @@ class BlueskySource implements SocialSource {
   }
 
   Future<List<Post>> _timeline(SocialAccount a, int limit) async {
-    final body = await _api.getJson(
-      _xrpc(a.instanceUrl ?? ApiConfig.blueskyService, 'app.bsky.feed.getTimeline',
-          {'limit': '${limit.clamp(1, 100)}'}),
-      headers: {'Authorization': 'Bearer ${a.accessToken}'},
-    ) as Map<String, dynamic>;
+    final body =
+        await _api.getJson(
+              _xrpc(a.instanceUrl ?? ApiConfig.blueskyService, 'app.bsky.feed.getTimeline', {
+                'limit': '${limit.clamp(1, 100)}',
+              }),
+              headers: {'Authorization': 'Bearer ${a.accessToken}'},
+            )
+            as Map<String, dynamic>;
 
     return [
       for (final item in (body['feed'] as List).cast<Map<String, dynamic>>())
@@ -111,9 +116,10 @@ class BlueskySource implements SocialSource {
             id: p['cid'] as String,
             platform: platform,
             accountId: a.id,
-            authorName: (author['displayName'] as String?)?.isNotEmpty == true
-                ? author['displayName'] as String
-                : handle,
+            authorName:
+                (author['displayName'] as String?)?.isNotEmpty == true
+                    ? author['displayName'] as String
+                    : handle,
             authorHandle: '@$handle',
             authorAvatarUrl: author['avatar'] as String?,
             text: record['text'] as String? ?? '',

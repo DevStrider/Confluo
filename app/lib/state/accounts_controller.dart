@@ -25,15 +25,11 @@ class AccountsController extends ChangeNotifier {
   List<SocialAccount> get connected => List.unmodifiable(_accounts);
 
   /// What the feed should load: real accounts plus demo ones when enabled.
-  List<SocialAccount> get active => [
-        ..._accounts,
-        if (_demoMode) ...DemoSource.demoAccounts(),
-      ];
+  List<SocialAccount> get active => [..._accounts, if (_demoMode) ...DemoSource.demoAccounts()];
 
   bool get hasAnyFeed => active.isNotEmpty;
 
-  List<SocialAccount> forPlatform(SocialPlatform p) =>
-      _accounts.where((a) => a.platform == p).toList();
+  List<SocialAccount> forPlatform(SocialPlatform p) => _accounts.where((a) => a.platform == p).toList();
 
   Future<void> load() async {
     try {

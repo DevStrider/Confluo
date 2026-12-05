@@ -24,8 +24,7 @@ class MastodonSource implements SocialSource {
   String get oauthHint => '';
 
   @override
-  List<CredentialField> get manualFields =>
-      const [CredentialField.instanceUrl, CredentialField.accessToken];
+  List<CredentialField> get manualFields => const [CredentialField.instanceUrl, CredentialField.accessToken];
 
   @override
   String get manualHelp =>
@@ -43,38 +42,44 @@ class MastodonSource implements SocialSource {
     final instance = normaliseInstance(instanceUrl);
 
     // 1. Register Confluo as an app on this instance.
-    final app = await _api.postForm(Uri.parse('$instance/api/v1/apps'), {
-      'client_name': 'Confluo',
-      'redirect_uris': ApiConfig.redirectUri,
-      'scopes': 'read',
-      'website': 'https://github.com/DevStrider/Confluo',
-    }) as Map<String, dynamic>;
+    final app =
+        await _api.postForm(Uri.parse('$instance/api/v1/apps'), {
+              'client_name': 'Confluo',
+              'redirect_uris': ApiConfig.redirectUri,
+              'scopes': 'read',
+              'website': 'https://github.com/DevStrider/Confluo',
+            })
+            as Map<String, dynamic>;
 
     // 2. Authorization code + PKCE in the browser.
     final state = randomString(24);
     final pkce = Pkce.generate();
-    final url = Uri.parse('$instance/oauth/authorize').replace(queryParameters: {
-      'response_type': 'code',
-      'client_id': app['client_id'] as String,
-      'redirect_uri': ApiConfig.redirectUri,
-      'scope': 'read',
-      'state': state,
-      'code_challenge': pkce.challenge,
-      'code_challenge_method': 'S256',
-    });
+    final url = Uri.parse('$instance/oauth/authorize').replace(
+      queryParameters: {
+        'response_type': 'code',
+        'client_id': app['client_id'] as String,
+        'redirect_uri': ApiConfig.redirectUri,
+        'scope': 'read',
+        'state': state,
+        'code_challenge': pkce.challenge,
+        'code_challenge_method': 'S256',
+      },
+    );
     final params = await _browser.authorize(url, state: state);
 
     // 3. Swap the code for a token. The per-install client secret is fine
     // to use here: it was issued to this install only.
-    final token = await _api.postForm(Uri.parse('$instance/oauth/token'), {
-      'grant_type': 'authorization_code',
-      'code': params['code'] ?? '',
-      'client_id': app['client_id'] as String,
-      'client_secret': app['client_secret'] as String,
-      'redirect_uri': ApiConfig.redirectUri,
-      'code_verifier': pkce.verifier,
-      'scope': 'read',
-    }) as Map<String, dynamic>;
+    final token =
+        await _api.postForm(Uri.parse('$instance/oauth/token'), {
+              'grant_type': 'authorization_code',
+              'code': params['code'] ?? '',
+              'client_id': app['client_id'] as String,
+              'client_secret': app['client_secret'] as String,
+              'redirect_uri': ApiConfig.redirectUri,
+              'code_verifier': pkce.verifier,
+              'scope': 'read',
+            })
+            as Map<String, dynamic>;
     return _account(instance, token['access_token'] as String);
   }
 
@@ -83,10 +88,12 @@ class MastodonSource implements SocialSource {
       _account(normaliseInstance(c.instanceUrl), c.accessToken!.trim());
 
   Future<SocialAccount> _account(String instance, String token) async {
-    final me = await _api.getJson(
-      Uri.parse('$instance/api/v1/accounts/verify_credentials'),
-      headers: {'Authorization': 'Bearer $token'},
-    ) as Map<String, dynamic>;
+    final me =
+        await _api.getJson(
+              Uri.parse('$instance/api/v1/accounts/verify_credentials'),
+              headers: {'Authorization': 'Bearer $token'},
+            )
+            as Map<String, dynamic>;
     final host = Uri.parse(instance).host;
     final id = me['id'] as String;
     return SocialAccount(
@@ -105,10 +112,12 @@ class MastodonSource implements SocialSource {
   @override
   Future<FeedResult> fetchFeed(SocialAccount account, {int limit = 30}) async {
     final instance = account.instanceUrl ?? ApiConfig.defaultMastodonInstance;
-    final list = await _api.getJson(
-      Uri.parse('$instance/api/v1/timelines/home?limit=${limit.clamp(1, 40)}'),
-      headers: {'Authorization': 'Bearer ${account.accessToken}'},
-    ) as List;
+    final list =
+        await _api.getJson(
+              Uri.parse('$instance/api/v1/timelines/home?limit=${limit.clamp(1, 40)}'),
+              headers: {'Authorization': 'Bearer ${account.accessToken}'},
+            )
+            as List;
     final host = Uri.parse(instance).host;
 
     final posts = <Post>[];
@@ -117,28 +126,30 @@ class MastodonSource implements SocialSource {
       final s = (raw['reblog'] as Map<String, dynamic>?) ?? raw;
       final author = s['account'] as Map<String, dynamic>;
       final acct = author['acct'] as String;
-      posts.add(Post(
-        id: raw['id'] as String,
-        platform: platform,
-        accountId: account.id,
-        authorName: _displayName(author),
-        authorHandle: acct.contains('@') ? '@$acct' : '@$acct@$host',
-        authorAvatarUrl: author['avatar'] as String?,
-        text: stripHtml(s['content'] as String? ?? ''),
-        media: [
-          for (final m in (s['media_attachments'] as List).cast<Map<String, dynamic>>())
-            PostMedia(
-              url: m['url'] as String,
-              type: m['type'] == 'image' ? MediaType.image : MediaType.video,
-              previewUrl: m['preview_url'] as String?,
-            ),
-        ],
-        createdAt: DateTime.parse(raw['created_at'] as String),
-        permalink: s['url'] as String?,
-        likeCount: s['favourites_count'] as int?,
-        commentCount: s['replies_count'] as int?,
-        shareCount: s['reblogs_count'] as int?,
-      ));
+      posts.add(
+        Post(
+          id: raw['id'] as String,
+          platform: platform,
+          accountId: account.id,
+          authorName: _displayName(author),
+          authorHandle: acct.contains('@') ? '@$acct' : '@$acct@$host',
+          authorAvatarUrl: author['avatar'] as String?,
+          text: stripHtml(s['content'] as String? ?? ''),
+          media: [
+            for (final m in (s['media_attachments'] as List).cast<Map<String, dynamic>>())
+              PostMedia(
+                url: m['url'] as String,
+                type: m['type'] == 'image' ? MediaType.image : MediaType.video,
+                previewUrl: m['preview_url'] as String?,
+              ),
+          ],
+          createdAt: DateTime.parse(raw['created_at'] as String),
+          permalink: s['url'] as String?,
+          likeCount: s['favourites_count'] as int?,
+          commentCount: s['replies_count'] as int?,
+          shareCount: s['reblogs_count'] as int?,
+        ),
+      );
     }
     return FeedResult(posts);
   }
@@ -149,14 +160,15 @@ class MastodonSource implements SocialSource {
   }
 
   /// Mastodon content is HTML; the feed shows plain text.
-  static String stripHtml(String html) => html
-      .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
-      .replaceAll(RegExp(r'</p>\s*<p>', caseSensitive: false), '\n\n')
-      .replaceAll(RegExp(r'<[^>]+>'), '')
-      .replaceAll('&amp;', '&')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'")
-      .trim();
+  static String stripHtml(String html) =>
+      html
+          .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+          .replaceAll(RegExp(r'</p>\s*<p>', caseSensitive: false), '\n\n')
+          .replaceAll(RegExp(r'<[^>]+>'), '')
+          .replaceAll('&amp;', '&')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&quot;', '"')
+          .replaceAll('&#39;', "'")
+          .trim();
 }

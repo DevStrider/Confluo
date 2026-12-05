@@ -79,8 +79,7 @@ class FeedController extends ChangeNotifier {
 
   void setQuery(String q) => setFilter(_filter.copyWith(query: q));
 
-  void showOnlyAuthor(String authorKey) =>
-      setFilter(FeedFilter(authorKeys: {authorKey}, sort: _filter.sort));
+  void showOnlyAuthor(String authorKey) => setFilter(FeedFilter(authorKeys: {authorKey}, sort: _filter.sort));
 
   /// Every author seen in the feed, most active first.
   List<AuthorSummary> get authors {
@@ -134,8 +133,7 @@ class FeedController extends ChangeNotifier {
     final authors = _all.map((p) => p.authorKey).toSet();
     final accountIds = _filter.accountIds.where(ids.contains).toSet();
     final authorKeys = _filter.authorKeys.where(authors.contains).toSet();
-    if (accountIds.length != _filter.accountIds.length ||
-        authorKeys.length != _filter.authorKeys.length) {
+    if (accountIds.length != _filter.accountIds.length || authorKeys.length != _filter.authorKeys.length) {
       _filter = _filter.copyWith(accountIds: accountIds, authorKeys: authorKeys);
     }
   }

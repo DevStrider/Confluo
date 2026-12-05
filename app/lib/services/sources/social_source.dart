@@ -4,12 +4,7 @@ import '../../models/social_platform.dart';
 
 /// What the user typed in the manual "connect with token" form.
 class ManualCredentials {
-  const ManualCredentials({
-    this.accessToken,
-    this.identifier,
-    this.password,
-    this.instanceUrl,
-  });
+  const ManualCredentials({this.accessToken, this.identifier, this.password, this.instanceUrl});
 
   final String? accessToken;
 

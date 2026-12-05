@@ -77,25 +77,29 @@ class _FilterSheetState extends State<FilterSheet> {
   Widget build(BuildContext context) {
     final feed = context.watch<FeedController>();
     final accounts = context.watch<AccountsController>().active;
-    final platforms = {for (final a in accounts) a.platform}.toList()
-      ..sort((a, b) => a.index.compareTo(b.index));
+    final platforms =
+        {for (final a in accounts) a.platform}.toList()..sort((a, b) => a.index.compareTo(b.index));
     final q = _authorSearch.toLowerCase();
-    final authors = feed.authors
-        .where((a) => q.isEmpty || a.name.toLowerCase().contains(q) || a.handle.toLowerCase().contains(q))
-        .toList();
+    final authors =
+        feed.authors
+            .where((a) => q.isEmpty || a.name.toLowerCase().contains(q) || a.handle.toLowerCase().contains(q))
+            .toList();
     final matching = _f.apply(feed.allPosts).length;
     final df = DateFormat.yMMMd();
 
     Widget section(String title, {Widget? trailing}) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-          child: Row(
-            children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.abyss)),
-              const Spacer(),
-              if (trailing != null) trailing,
-            ],
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.abyss),
           ),
-        );
+          const Spacer(),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
 
     return Column(
       children: [
@@ -105,7 +109,10 @@ class _FilterSheetState extends State<FilterSheet> {
             children: [
               const CrewIcon(CrewIcons.kunai, color: AppColors.sea),
               const SizedBox(width: 10),
-              Text('Filter the feed', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                'Filter the feed',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
               const Spacer(),
               TextButton(
                 onPressed: () => setState(() => _f = FeedFilter(sort: _f.sort)),
@@ -122,8 +129,16 @@ class _FilterSheetState extends State<FilterSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: SegmentedButton<SortOrder>(
                   segments: const [
-                    ButtonSegment(value: SortOrder.newestFirst, label: Text('Newest first'), icon: Icon(Icons.arrow_downward_rounded)),
-                    ButtonSegment(value: SortOrder.oldestFirst, label: Text('Oldest first'), icon: Icon(Icons.arrow_upward_rounded)),
+                    ButtonSegment(
+                      value: SortOrder.newestFirst,
+                      label: Text('Newest first'),
+                      icon: Icon(Icons.arrow_downward_rounded),
+                    ),
+                    ButtonSegment(
+                      value: SortOrder.oldestFirst,
+                      label: Text('Oldest first'),
+                      icon: Icon(Icons.arrow_upward_rounded),
+                    ),
                   ],
                   selected: {_f.sort},
                   onSelectionChanged: (s) => setState(() => _f = _f.copyWith(sort: s.first)),
@@ -145,7 +160,7 @@ class _FilterSheetState extends State<FilterSheet> {
                         _DatePreset.custom,
                         _preset == _DatePreset.custom
                             ? '${df.format(_f.dateRange!.start)} – ${df.format(_f.dateRange!.end)}'
-                            : 'Pick dates…'
+                            : 'Pick dates…',
                       ),
                     ])
                       ChoiceChip(
@@ -169,7 +184,10 @@ class _FilterSheetState extends State<FilterSheet> {
                           avatar: CircleAvatar(backgroundColor: p.brandColor, radius: 5),
                           label: Text(p.label),
                           selected: _f.platforms.contains(p),
-                          onSelected: (_) => setState(() => _f = _f.copyWith(platforms: _toggle<SocialPlatform>(_f.platforms, p))),
+                          onSelected:
+                              (_) => setState(
+                                () => _f = _f.copyWith(platforms: _toggle<SocialPlatform>(_f.platforms, p)),
+                              ),
                         ),
                     ],
                   ),
@@ -180,16 +198,21 @@ class _FilterSheetState extends State<FilterSheet> {
                 CheckboxListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                   value: _f.accountIds.contains(a.id),
-                  onChanged: (_) => setState(() => _f = _f.copyWith(accountIds: _toggle(_f.accountIds, a.id))),
+                  onChanged:
+                      (_) => setState(() => _f = _f.copyWith(accountIds: _toggle(_f.accountIds, a.id))),
                   secondary: Avatar(name: a.displayName, url: a.avatarUrl, size: 34),
                   title: Text(a.handle, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(a.isDemo ? '${a.platform.label} · demo' : a.platform.label),
                 ),
               section(
                 'Authors',
-                trailing: _f.authorKeys.isEmpty
-                    ? null
-                    : Text('${_f.authorKeys.length} selected', style: const TextStyle(color: AppColors.slate)),
+                trailing:
+                    _f.authorKeys.isEmpty
+                        ? null
+                        : Text(
+                          '${_f.authorKeys.length} selected',
+                          style: const TextStyle(color: AppColors.slate),
+                        ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -205,16 +228,24 @@ class _FilterSheetState extends State<FilterSheet> {
               if (authors.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(20),
-                  child: Text('No authors yet. Refresh the feed first.', style: TextStyle(color: AppColors.slate)),
+                  child: Text(
+                    'No authors yet. Refresh the feed first.',
+                    style: TextStyle(color: AppColors.slate),
+                  ),
                 ),
               for (final a in authors.take(60))
                 CheckboxListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                   value: _f.authorKeys.contains(a.key),
-                  onChanged: (_) => setState(() => _f = _f.copyWith(authorKeys: _toggle(_f.authorKeys, a.key))),
+                  onChanged:
+                      (_) => setState(() => _f = _f.copyWith(authorKeys: _toggle(_f.authorKeys, a.key))),
                   secondary: Avatar(name: a.name, url: a.avatarUrl, size: 34),
                   title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('${a.handle} · ${a.postCount} posts', maxLines: 1, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    '${a.handle} · ${a.postCount} posts',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               const SizedBox(height: 12),
             ],

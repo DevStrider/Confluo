@@ -41,8 +41,7 @@ class FeedFilter {
     final range = dateRange;
     if (range != null) {
       final start = DateUtils.dateOnly(range.start);
-      final endExclusive =
-          DateUtils.dateOnly(range.end).add(const Duration(days: 1));
+      final endExclusive = DateUtils.dateOnly(range.end).add(const Duration(days: 1));
       final t = post.createdAt.toLocal();
       if (t.isBefore(start) || !t.isBefore(endExclusive)) return false;
     }
@@ -67,8 +66,7 @@ class FeedFilter {
 
   /// Filters and sorts [posts] by date/time.
   List<Post> apply(Iterable<Post> posts) {
-    final result = posts.where(matches).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final result = posts.where(matches).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return sort == SortOrder.newestFirst ? result : result.reversed.toList();
   }
 

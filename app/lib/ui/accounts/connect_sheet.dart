@@ -82,8 +82,10 @@ class _ConnectSheetState extends State<ConnectSheet> {
                 children: [
                   PlatformBadge(p, showLabel: true),
                   const SizedBox(width: 10),
-                  Text('Connect ${p.label}',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Connect ${p.label}',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -103,14 +105,18 @@ class _ConnectSheetState extends State<ConnectSheet> {
                 FilledButton.icon(
                   icon: const Icon(Icons.login_rounded),
                   label: Text('Log in with ${p.label}'),
-                  onPressed: _busy || !source.oauthAvailable
-                      ? null
-                      : () => _run(() => accounts.connectWithOAuth(p, instanceUrl: _instance.text)),
+                  onPressed:
+                      _busy || !source.oauthAvailable
+                          ? null
+                          : () => _run(() => accounts.connectWithOAuth(p, instanceUrl: _instance.text)),
                 ),
                 if (!source.oauthAvailable)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(source.oauthHint, style: const TextStyle(color: AppColors.slate, fontSize: 12.5)),
+                    child: Text(
+                      source.oauthHint,
+                      style: const TextStyle(color: AppColors.slate, fontSize: 12.5),
+                    ),
                   ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
@@ -175,11 +181,13 @@ class _ConnectSheetState extends State<ConnectSheet> {
                   child: Text(_error!, style: const TextStyle(color: AppColors.hatBand)),
                 ),
               OutlinedButton(
-                onPressed: _busy
-                    ? null
-                    : () {
-                        if (!_form.currentState!.validate()) return;
-                        _run(() => accounts.connectManually(
+                onPressed:
+                    _busy
+                        ? null
+                        : () {
+                          if (!_form.currentState!.validate()) return;
+                          _run(
+                            () => accounts.connectManually(
                               p,
                               ManualCredentials(
                                 accessToken: _token.text,
@@ -187,8 +195,9 @@ class _ConnectSheetState extends State<ConnectSheet> {
                                 identifier: _identifier.text,
                                 password: _password.text,
                               ),
-                            ));
-                      },
+                            ),
+                          );
+                        },
                 child: _busy ? const ShurikenLoader(size: 20) : const Text('Connect'),
               ),
             ],

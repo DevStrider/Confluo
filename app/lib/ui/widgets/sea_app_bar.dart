@@ -35,10 +35,7 @@ class SeaSliverAppBar extends StatelessWidget {
       actionsIconTheme: const IconThemeData(color: AppColors.white),
       title: Row(
         children: [
-          if (icon != null) ...[
-            CrewIcon(icon!, size: 22, color: AppColors.white),
-            const SizedBox(width: 8),
-          ],
+          if (icon != null) ...[CrewIcon(icon!, size: 22, color: AppColors.white), const SizedBox(width: 8)],
           Text(title, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -57,10 +54,7 @@ class SeaSliverAppBar extends StatelessWidget {
                   top: topPad + kToolbarHeight - 4,
                   child: Text(
                     subtitle!,
-                    style: TextStyle(
-                      color: AppColors.white.withValues(alpha: 0.92),
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: AppColors.white.withValues(alpha: 0.92), fontSize: 14),
                   ),
                 ),
               Positioned(

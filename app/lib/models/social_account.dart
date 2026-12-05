@@ -38,8 +38,7 @@ class SocialAccount {
   final bool isDemo;
   final DateTime connectedAt;
 
-  static String makeId(SocialPlatform platform, String key) =>
-      '${platform.name}:$key';
+  static String makeId(SocialPlatform platform, String key) => '${platform.name}:$key';
 
   SocialAccount copyWith({
     String? handle,
@@ -66,41 +65,35 @@ class SocialAccount {
   }
 
   SocialAccount withoutSecrets() => SocialAccount(
-        id: id,
-        platform: platform,
-        handle: handle,
-        displayName: displayName,
-        avatarUrl: avatarUrl,
-        tokenExpiresAt: tokenExpiresAt,
-        instanceUrl: instanceUrl,
-        platformUserId: platformUserId,
-        isDemo: isDemo,
-        connectedAt: connectedAt,
-      );
+    id: id,
+    platform: platform,
+    handle: handle,
+    displayName: displayName,
+    avatarUrl: avatarUrl,
+    tokenExpiresAt: tokenExpiresAt,
+    instanceUrl: instanceUrl,
+    platformUserId: platformUserId,
+    isDemo: isDemo,
+    connectedAt: connectedAt,
+  );
 
   /// Metadata only. Secrets are serialised separately by [secretsToJson].
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'platform': platform.name,
-        'handle': handle,
-        'displayName': displayName,
-        'avatarUrl': avatarUrl,
-        'tokenExpiresAt': tokenExpiresAt?.toIso8601String(),
-        'instanceUrl': instanceUrl,
-        'platformUserId': platformUserId,
-        'isDemo': isDemo,
-        'connectedAt': connectedAt.toIso8601String(),
-      };
+    'id': id,
+    'platform': platform.name,
+    'handle': handle,
+    'displayName': displayName,
+    'avatarUrl': avatarUrl,
+    'tokenExpiresAt': tokenExpiresAt?.toIso8601String(),
+    'instanceUrl': instanceUrl,
+    'platformUserId': platformUserId,
+    'isDemo': isDemo,
+    'connectedAt': connectedAt.toIso8601String(),
+  };
 
-  Map<String, String?> secretsToJson() => {
-        'accessToken': accessToken,
-        'refreshToken': refreshToken,
-      };
+  Map<String, String?> secretsToJson() => {'accessToken': accessToken, 'refreshToken': refreshToken};
 
-  factory SocialAccount.fromJson(
-    Map<String, dynamic> json, {
-    Map<String, dynamic>? secrets,
-  }) {
+  factory SocialAccount.fromJson(Map<String, dynamic> json, {Map<String, dynamic>? secrets}) {
     return SocialAccount(
       id: json['id'] as String,
       platform: SocialPlatform.fromName(json['platform'] as String),
@@ -117,6 +110,5 @@ class SocialAccount {
     );
   }
 
-  static DateTime? _date(Object? v) =>
-      v is String ? DateTime.tryParse(v) : null;
+  static DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;
 }

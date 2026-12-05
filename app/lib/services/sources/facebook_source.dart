@@ -18,8 +18,8 @@ class FacebookSource implements SocialSource {
 
   static const _scopes = 'public_profile,user_posts';
 
-  Uri _graph(String path, Map<String, String> query) => Uri.https(
-      'graph.facebook.com', '/${ApiConfig.graphApiVersion}/$path', query);
+  Uri _graph(String path, Map<String, String> query) =>
+      Uri.https('graph.facebook.com', '/${ApiConfig.graphApiVersion}/$path', query);
 
   @override
   SocialPlatform get platform => SocialPlatform.facebook;
@@ -56,14 +56,12 @@ class FacebookSource implements SocialSource {
   }
 
   @override
-  Future<SocialAccount> connectManually(ManualCredentials c) =>
-      _account(c.accessToken!.trim());
+  Future<SocialAccount> connectManually(ManualCredentials c) => _account(c.accessToken!.trim());
 
   Future<SocialAccount> _account(String token, {int? expiresIn}) async {
-    final me = await _api.getJson(_graph('me', {
-      'fields': 'id,name,picture.type(large)',
-      'access_token': token,
-    })) as Map<String, dynamic>;
+    final me =
+        await _api.getJson(_graph('me', {'fields': 'id,name,picture.type(large)', 'access_token': token}))
+            as Map<String, dynamic>;
     final id = me['id'] as String;
     return SocialAccount(
       id: SocialAccount.makeId(platform, id),
@@ -80,12 +78,17 @@ class FacebookSource implements SocialSource {
 
   @override
   Future<FeedResult> fetchFeed(SocialAccount account, {int limit = 30}) async {
-    final body = await _api.getJson(_graph('me/posts', {
-      'fields': 'id,message,story,created_time,full_picture,permalink_url,from,'
-          'reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares',
-      'limit': '$limit',
-      'access_token': account.accessToken ?? '',
-    })) as Map<String, dynamic>;
+    final body =
+        await _api.getJson(
+              _graph('me/posts', {
+                'fields':
+                    'id,message,story,created_time,full_picture,permalink_url,from,'
+                    'reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares',
+                'limit': '$limit',
+                'access_token': account.accessToken ?? '',
+              }),
+            )
+            as Map<String, dynamic>;
 
     final posts = [
       for (final p in (body['data'] as List).cast<Map<String, dynamic>>())
@@ -97,9 +100,7 @@ class FacebookSource implements SocialSource {
           authorHandle: p['from']?['name'] as String? ?? account.handle,
           authorAvatarUrl: account.avatarUrl,
           text: (p['message'] ?? p['story'] ?? '') as String,
-          media: [
-            if (p['full_picture'] != null) PostMedia(url: p['full_picture'] as String),
-          ],
+          media: [if (p['full_picture'] != null) PostMedia(url: p['full_picture'] as String)],
           createdAt: DateTime.parse(p['created_time'] as String),
           permalink: p['permalink_url'] as String?,
           likeCount: p['reactions']?['summary']?['total_count'] as int?,

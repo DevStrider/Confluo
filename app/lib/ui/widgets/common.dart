@@ -16,12 +16,13 @@ class Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initials = name
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty)
-        .take(2)
-        .map((w) => w.characters.first.toUpperCase())
-        .join();
+    final initials =
+        name
+            .split(RegExp(r'\s+'))
+            .where((w) => w.isNotEmpty)
+            .take(2)
+            .map((w) => w.characters.first.toUpperCase())
+            .join();
     final fallback = CircleAvatar(
       radius: size / 2,
       backgroundColor: color ?? AppColors.foam,
@@ -77,13 +78,7 @@ class PlatformBadge extends StatelessWidget {
 
 /// Friendly empty / error placeholder with one of the crew icons.
 class EmptyState extends StatelessWidget {
-  const EmptyState({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.message,
-    this.action,
-  });
+  const EmptyState({super.key, required this.icon, required this.title, required this.message, this.action});
 
   final CrewIcons icon;
   final String title;
@@ -109,11 +104,7 @@ class EmptyState extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.slate),
-          ),
+          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.slate)),
           if (action != null) ...[const SizedBox(height: 18), action!],
         ],
       ),

@@ -19,6 +19,5 @@ enum SocialPlatform {
   /// Only used for the small platform badge on each post.
   final Color brandColor;
 
-  static SocialPlatform fromName(String name) =>
-      SocialPlatform.values.firstWhere((p) => p.name == name);
+  static SocialPlatform fromName(String name) => SocialPlatform.values.firstWhere((p) => p.name == name);
 }

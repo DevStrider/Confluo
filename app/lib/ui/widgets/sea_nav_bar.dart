@@ -17,12 +17,7 @@ class SeaNavItem {
 /// an indicator for the active tab, but drawn as a small sea wave and with
 /// a rolling wave line along the top edge.
 class SeaNavBar extends StatelessWidget {
-  const SeaNavBar({
-    super.key,
-    required this.items,
-    required this.currentIndex,
-    required this.onTap,
-  });
+  const SeaNavBar({super.key, required this.items, required this.currentIndex, required this.onTap});
 
   final List<SeaNavItem> items;
   final int currentIndex;
@@ -39,22 +34,14 @@ class SeaNavBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
-              height: 6,
-              width: double.infinity,
-              child: CustomPaint(painter: _TopWaveLine()),
-            ),
+            const SizedBox(height: 6, width: double.infinity, child: CustomPaint(painter: _TopWaveLine())),
             SizedBox(
               height: 58,
               child: Row(
                 children: [
                   for (var i = 0; i < items.length; i++)
                     Expanded(
-                      child: _NavButton(
-                        item: items[i],
-                        selected: i == currentIndex,
-                        onTap: () => onTap(i),
-                      ),
+                      child: _NavButton(item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
                     ),
                 ],
               ),
@@ -111,11 +98,7 @@ class _NavButton extends StatelessWidget {
             AnimatedOpacity(
               opacity: selected ? 1 : 0,
               duration: const Duration(milliseconds: 180),
-              child: const SizedBox(
-                width: 28,
-                height: 5,
-                child: CustomPaint(painter: _WaveIndicator()),
-              ),
+              child: const SizedBox(width: 28, height: 5, child: CustomPaint(painter: _WaveIndicator())),
             ),
           ],
         ),

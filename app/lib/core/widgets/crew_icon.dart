@@ -44,6 +44,5 @@ class ConfluoLogo extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) =>
-      SvgPicture.asset('assets/icons/logo.svg', width: size, height: size);
+  Widget build(BuildContext context) => SvgPicture.asset('assets/icons/logo.svg', width: size, height: size);
 }

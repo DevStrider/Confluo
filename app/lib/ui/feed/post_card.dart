@@ -17,9 +17,8 @@ class PostCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => PostDetailScreen(post: post)),
-        ),
+        onTap:
+            () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PostDetailScreen(post: post))),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -120,13 +119,13 @@ class PostMediaView extends StatelessWidget {
           Image.network(
             media.displayUrl,
             fit: BoxFit.cover,
-            loadingBuilder: (_, child, progress) => progress == null
-                ? child
-                : const ColoredBox(color: AppColors.foam),
-            errorBuilder: (_, __, ___) => const ColoredBox(
-              color: AppColors.foam,
-              child: Icon(Icons.image_not_supported_outlined, color: AppColors.shallows),
-            ),
+            loadingBuilder:
+                (_, child, progress) => progress == null ? child : const ColoredBox(color: AppColors.foam),
+            errorBuilder:
+                (_, __, ___) => const ColoredBox(
+                  color: AppColors.foam,
+                  child: Icon(Icons.image_not_supported_outlined, color: AppColors.shallows),
+                ),
           ),
           if (media.type == MediaType.video)
             const Center(
@@ -150,22 +149,22 @@ class PostMetrics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget metric(IconData icon, int? n) => Padding(
-          padding: const EdgeInsets.only(right: 18),
-          child: Row(
-            children: [
-              Icon(icon, size: 18, color: AppColors.slate),
-              const SizedBox(width: 5),
-              Text(n == null ? '-' : compactCount(n),
-                  style: const TextStyle(color: AppColors.slate, fontSize: 13)),
-            ],
+      padding: const EdgeInsets.only(right: 18),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: AppColors.slate),
+          const SizedBox(width: 5),
+          Text(
+            n == null ? '-' : compactCount(n),
+            style: const TextStyle(color: AppColors.slate, fontSize: 13),
           ),
-        );
+        ],
+      ),
+    );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.divider)),
-      ),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
       child: Row(
         children: [
           metric(Icons.favorite_border_rounded, post.likeCount),

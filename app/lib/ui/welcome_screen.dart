@@ -44,10 +44,7 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: 6),
-                        Text(
-                          'Every sea, one voyage.',
-                          style: TextStyle(color: AppColors.foam, fontSize: 16),
-                        ),
+                        Text('Every sea, one voyage.', style: TextStyle(color: AppColors.foam, fontSize: 16)),
                       ],
                     ),
                     const Positioned(
@@ -68,36 +65,39 @@ class WelcomeScreen extends StatelessWidget {
             flex: 5,
             child: SafeArea(
               top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const _Feature(
-                      icon: CrewIcons.shipWheel,
-                      text: 'Facebook, Instagram, X, Mastodon and Bluesky in one timeline',
+              // Scrolls on short screens, fills the space on tall ones.
+              child: LayoutBuilder(
+                builder:
+                    (context, constraints) => SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: constraints.maxHeight - 28),
+                        child: IntrinsicHeight(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const _Feature(
+                                icon: CrewIcons.shipWheel,
+                                text: 'Facebook, Instagram, X, Mastodon and Bluesky in one timeline',
+                              ),
+                              const _Feature(
+                                icon: CrewIcons.kunai,
+                                text: 'Filter by date, author or account',
+                              ),
+                              const _Feature(icon: CrewIcons.strawHat, text: 'Tokens stay on your device'),
+                              const Spacer(),
+                              FilledButton(onPressed: onConnect, child: const Text('Connect my accounts')),
+                              const SizedBox(height: 10),
+                              OutlinedButton.icon(
+                                icon: const CrewIcon(CrewIcons.leafSwirl, size: 20, color: AppColors.deepSea),
+                                label: const Text('Try the demo crew'),
+                                onPressed: () => context.read<AccountsController>().setDemoMode(true),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    const _Feature(
-                      icon: CrewIcons.kunai,
-                      text: 'Filter by date, author or account',
-                    ),
-                    const _Feature(
-                      icon: CrewIcons.strawHat,
-                      text: 'Tokens stay on your device',
-                    ),
-                    const Spacer(),
-                    FilledButton(
-                      onPressed: onConnect,
-                      child: const Text('Connect my accounts'),
-                    ),
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      icon: const CrewIcon(CrewIcons.leafSwirl, size: 20, color: AppColors.deepSea),
-                      label: const Text('Try the demo crew'),
-                      onPressed: () => context.read<AccountsController>().setDemoMode(true),
-                    ),
-                  ],
-                ),
               ),
             ),
           ),
