@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/theme/app_colors.dart';
+import '../core/widgets/crew_icon.dart';
+import '../core/widgets/waves.dart';
+import '../state/accounts_controller.dart';
+
+/// First screen when nothing is connected.
+class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key, required this.onConnect});
+
+  /// Called when the user wants to connect real accounts.
+  final VoidCallback onConnect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.white,
+      body: Column(
+        children: [
+          Expanded(
+            flex: 6,
+            child: Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(gradient: AppColors.seaGradient),
+              child: SafeArea(
+                bottom: false,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ConfluoLogo(size: 132),
+                        SizedBox(height: 18),
+                        Text(
+                          'Confluo',
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 40,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          'Every sea, one voyage.',
+                          style: TextStyle(color: AppColors.foam, fontSize: 16),
+                        ),
+                      ],
+                    ),
+                    const Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: AnimatedSea(
+                        height: 70,
+                        colors: [Color(0x55FFFFFF), Color(0x99EAF7FD), AppColors.white],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 5,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _Feature(
+                      icon: CrewIcons.shipWheel,
+                      text: 'Facebook, Instagram, X, Mastodon and Bluesky in one timeline',
+                    ),
+                    const _Feature(
+                      icon: CrewIcons.kunai,
+                      text: 'Filter by date, author or account',
+                    ),
+                    const _Feature(
+                      icon: CrewIcons.strawHat,
+                      text: 'Tokens stay on your device',
+                    ),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: onConnect,
+                      child: const Text('Connect my accounts'),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      icon: const CrewIcon(CrewIcons.leafSwirl, size: 20, color: AppColors.deepSea),
+                      label: const Text('Try the demo crew'),
+                      onPressed: () => context.read<AccountsController>().setDemoMode(true),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Feature extends StatelessWidget {
+  const _Feature({required this.icon, required this.text});
+
+  final CrewIcons icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 7),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(color: AppColors.foam, shape: BoxShape.circle),
+            child: CrewIcon(icon, size: 20, color: AppColors.sea),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 15))),
+        ],
+      ),
+    );
+  }
+}
