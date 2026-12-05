@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Leaf with a swirl (Naruto inspired) -->
+  <g fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20 C4 10 10 3.5 20.5 3.5 C20.5 14 14 20 4 20 Z"/>
+    <path d="M12.6 11.6 m-1.2 0 a1.2 1.2 0 1 1 2.4 0 a2.4 2.4 0 1 1 -4.8 0 a3.6 3.6 0 1 1 7.2 0"/>
+    <path d="M4 20 L8.6 15.4"/>
+  </g>
+</svg>
