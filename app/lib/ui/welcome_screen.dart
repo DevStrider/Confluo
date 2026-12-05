@@ -44,7 +44,10 @@ class WelcomeScreen extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: 6),
-                        Text('Every sea, one voyage.', style: TextStyle(color: AppColors.foam, fontSize: 16)),
+                        Text(
+                          'Every sea, every village. Believe it!',
+                          style: TextStyle(color: AppColors.foam, fontSize: 16),
+                        ),
                       ],
                     ),
                     const Positioned(
@@ -85,8 +88,12 @@ class WelcomeScreen extends StatelessWidget {
                                 text: 'Filter by date, author or account',
                               ),
                               const _Feature(icon: CrewIcons.strawHat, text: 'Tokens stay on your device'),
+                              const _Feature(
+                                icon: CrewIcons.headband,
+                                text: 'No shadow clones: every post shows up once',
+                              ),
                               const Spacer(),
-                              FilledButton(onPressed: onConnect, child: const Text('Connect my accounts')),
+                              _HeadbandButton(onPressed: onConnect, label: 'Connect my accounts'),
                               const SizedBox(height: 10),
                               OutlinedButton.icon(
                                 icon: const CrewIcon(CrewIcons.leafSwirl, size: 20, color: AppColors.deepSea),
@@ -103,6 +110,38 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Primary button with a thin orange stripe along the bottom, like the
+/// cloth of a ninja headband.
+class _HeadbandButton extends StatelessWidget {
+  const _HeadbandButton({required this.onPressed, required this.label});
+
+  final VoidCallback onPressed;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        SizedBox(width: double.infinity, child: FilledButton(onPressed: onPressed, child: Text(label))),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: IgnorePointer(
+            child: Container(
+              height: 4,
+              decoration: const BoxDecoration(
+                color: AppColors.ninjaOrange,
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(14)),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

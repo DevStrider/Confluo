@@ -7,6 +7,7 @@ import 'package:confluo/services/api_client.dart';
 import 'package:confluo/services/feed_aggregator.dart';
 import 'package:confluo/services/sources/demo_source.dart';
 import 'package:confluo/services/sources/social_source.dart';
+import 'package:confluo/state/feed_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -99,6 +100,21 @@ void main() {
     expect(r.posts.map((p) => p.key), ['mastodon:2', 'x:1']);
     expect(r.errors.single.account.platform, SocialPlatform.facebook);
     expect(r.errors.single.needsReconnect, isTrue);
+    expect(r.duplicatesRemoved, 1);
+  });
+
+  test('network errors read as a lost chakra connection, others as a failed jutsu', () {
+    final a = acct(SocialPlatform.x);
+    expect(
+      AccountError(a, ApiException(ApiErrorKind.network, 'offline')).message,
+      'Chakra connection lost: could not reach X. Check your connection.',
+    );
+    expect(AccountError(a, ApiException(ApiErrorKind.server, 'boom')).message, 'Jutsu failed on X: boom');
+  });
+
+  test('refresh summary counts shadow clones', () {
+    expect(const RefreshSummary(newPosts: 12, clones: 0).message, '12 new posts · no shadow clones');
+    expect(const RefreshSummary(newPosts: 1, clones: 3).message, '1 new post · 3 shadow clones dispelled');
   });
 
   testWidgets('welcome screen, then demo crew fills the feed', (tester) async {
@@ -113,6 +129,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Try the demo crew'), findsOneWidget);
+    // The welcome screen scrolls on short screens like the 800x600 test view.
+    await tester.ensureVisible(find.text('Try the demo crew'));
+    await tester.pump();
     await tester.tap(find.text('Try the demo crew'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));

@@ -12,6 +12,7 @@ import '../../state/feed_controller.dart';
 import '../home_shell.dart';
 import '../widgets/common.dart';
 import '../widgets/sea_app_bar.dart';
+import '../widgets/shuriken_refresh.dart';
 import 'filter_sheet.dart';
 import 'post_card.dart';
 
@@ -25,85 +26,89 @@ class FeedScreen extends StatelessWidget {
     final accounts = context.watch<AccountsController>();
     final posts = feed.posts;
 
-    return RefreshIndicator(
-      color: AppColors.sea,
-      onRefresh: feed.refresh,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SeaSliverAppBar(
-            title: 'Confluo',
-            icon: CrewIcons.shipWheel,
-            subtitle: _subtitle(feed, accounts),
-            actions: [
-              IconButton(
-                tooltip: 'Refresh',
-                onPressed: feed.loading ? null : feed.refresh,
-                icon:
-                    feed.loading
-                        ? const ShurikenLoader(size: 20, color: AppColors.white)
-                        : const CrewIcon(CrewIcons.shuriken, size: 22, color: AppColors.white),
-              ),
-              IconButton(
-                tooltip: 'Filter',
-                onPressed: () => showFilterSheet(context),
-                icon: Badge(
-                  isLabelVisible: !feed.filter.isEmpty,
-                  label: Text('${feed.filter.activeCount}'),
-                  backgroundColor: AppColors.strawHat,
-                  textColor: AppColors.abyss,
-                  child: const CrewIcon(CrewIcons.kunai, size: 22, color: AppColors.white),
-                ),
-              ),
-            ],
-          ),
-          if (!feed.filter.isEmpty) SliverToBoxAdapter(child: _ActiveFilters(filter: feed.filter)),
-          for (final e in feed.errors) SliverToBoxAdapter(child: _ErrorBanner(error: e)),
-          if (!accounts.hasAnyFeed)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: CrewIcons.strawHat,
-                title: 'No crew aboard yet',
-                message:
-                    'Connect your Facebook, Instagram, X, Mastodon or Bluesky accounts, '
-                    'or turn on the demo crew to see how the merged feed works.',
-                action: FilledButton(
-                  onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
-                  child: const Text('Connect accounts'),
-                ),
-              ),
-            )
-          else if (feed.loading && feed.allPosts.isEmpty)
-            const SliverFillRemaining(hasScrollBody: false, child: Center(child: ShurikenLoader(size: 44)))
-          else if (posts.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: CrewIcons.waves,
-                title: feed.filter.isEmpty ? 'Quiet seas' : 'No posts match',
-                message:
-                    feed.filter.isEmpty
-                        ? 'Nothing in your feeds yet. Pull down to refresh.'
-                        : 'Try widening the date range or clearing some filters.',
-                action:
-                    feed.filter.isEmpty
-                        ? null
-                        : OutlinedButton(onPressed: feed.clearFilter, child: const Text('Clear filters')),
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.only(bottom: 16),
-              sliver: SliverList.builder(
-                itemCount: posts.length,
-                itemBuilder:
-                    (context, i) =>
-                        PostCard(post: posts[i], onAuthorTap: () => feed.showOnlyAuthor(posts[i].authorKey)),
+    Future<void> refresh() async {
+      final summary = await feed.refresh();
+      if (summary != null && context.mounted) {
+        showSnack(context, summary.message, icon: CrewIcons.chakraSpiral);
+      }
+    }
+
+    return CustomScrollView(
+      physics: shurikenScrollPhysics,
+      slivers: [
+        SeaSliverAppBar(
+          title: 'Confluo',
+          icon: CrewIcons.shipWheel,
+          subtitle: _subtitle(feed, accounts),
+          actions: [
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: feed.loading ? null : refresh,
+              icon:
+                  feed.loading
+                      ? const ShurikenLoader(size: 20, color: AppColors.white)
+                      : const CrewIcon(CrewIcons.shuriken, size: 22, color: AppColors.white),
+            ),
+            IconButton(
+              tooltip: 'Filter',
+              onPressed: () => showFilterSheet(context),
+              icon: Badge(
+                isLabelVisible: !feed.filter.isEmpty,
+                label: Text('${feed.filter.activeCount}'),
+                backgroundColor: AppColors.ninjaOrange,
+                textColor: AppColors.white,
+                child: const CrewIcon(CrewIcons.kunai, size: 22, color: AppColors.white),
               ),
             ),
-        ],
-      ),
+          ],
+        ),
+        ShurikenRefreshControl(onRefresh: refresh),
+        if (!feed.filter.isEmpty) SliverToBoxAdapter(child: _ActiveFilters(filter: feed.filter)),
+        for (final e in feed.errors) SliverToBoxAdapter(child: _ErrorBanner(error: e)),
+        if (!accounts.hasAnyFeed)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: EmptyState(
+              icon: CrewIcons.strawHat,
+              title: 'No crew aboard yet',
+              message:
+                  'Connect your Facebook, Instagram, X, Mastodon or Bluesky accounts, '
+                  'or turn on the demo crew to see how the merged feed works.',
+              action: FilledButton(
+                onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
+                child: const Text('Connect accounts'),
+              ),
+            ),
+          )
+        else if (feed.loading && feed.allPosts.isEmpty)
+          const SliverFillRemaining(hasScrollBody: false, child: Center(child: ShurikenLoader(size: 44)))
+        else if (posts.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: EmptyState(
+              icon: feed.filter.isEmpty ? CrewIcons.ramen : CrewIcons.waves,
+              title: feed.filter.isEmpty ? 'Nothing here yet' : 'No posts match',
+              message:
+                  feed.filter.isEmpty
+                      ? 'Grab some ramen and pull to refresh.'
+                      : 'Try widening the date range or clearing some filters.',
+              action:
+                  feed.filter.isEmpty
+                      ? null
+                      : OutlinedButton(onPressed: feed.clearFilter, child: const Text('Clear filters')),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 16),
+            sliver: SliverList.builder(
+              itemCount: posts.length,
+              itemBuilder:
+                  (context, i) =>
+                      PostCard(post: posts[i], onAuthorTap: () => feed.showOnlyAuthor(posts[i].authorKey)),
+            ),
+          ),
+      ],
     );
   }
 

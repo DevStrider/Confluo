@@ -11,7 +11,10 @@ enum CrewIcons {
   kunai('kunai'),
   shuriken('shuriken'),
   scroll('scroll'),
-  leafSwirl('leaf_swirl');
+  leafSwirl('leaf_swirl'),
+  headband('headband'),
+  ramen('ramen'),
+  chakraSpiral('chakra_spiral');
 
   const CrewIcons(this.file);
   final String file;

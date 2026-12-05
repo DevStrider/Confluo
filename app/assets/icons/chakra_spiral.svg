@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Spinning chakra orb (Naruto inspired) -->
+  <g fill="none" stroke="#000" stroke-linecap="round">
+    <circle cx="12" cy="12" r="9.5" stroke-width="1.5"/>
+    <path stroke-width="1.4" d="M12 12 m-1 0 a1 1 0 1 1 2 0 a2 2 0 1 1 -4 0 a3 3 0 1 1 6 0 a4 4 0 1 1 -8 0 a5 5 0 1 1 10 0"/>
+    <path stroke-width="1.2" d="M4.2 5.5 L2.6 4 M19.8 5.5 L21.4 4 M19.8 18.5 L21.4 20 M4.2 18.5 L2.6 20"/>
+  </g>
+</svg>

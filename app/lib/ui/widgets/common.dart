@@ -123,8 +123,20 @@ String timeAgo(DateTime t, {DateTime? now}) {
 
 String compactCount(int n) => NumberFormat.compact().format(n);
 
-void showSnack(BuildContext context, String message) {
+void showSnack(BuildContext context, String message, {CrewIcons? icon}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            if (icon != null) ...[
+              CrewIcon(icon, size: 22, color: AppColors.ninjaOrange),
+              const SizedBox(width: 12),
+            ],
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
 }

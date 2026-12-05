@@ -2,7 +2,7 @@
 
 All SVGs in this folder were drawn for Confluo. They are *inspired by* One
 Piece (straw hat, ship's wheel, log pose, waves) and Naruto (kunai, shuriken,
-scroll, leaf swirl). They are not copied from either series, so they can be
+scroll, leaf swirl, headband, ramen, chakra orb). They are not copied from either series, so they can be
 published in the repo and shipped in the app.
 
 | File | Inspired by | Used for |
@@ -14,6 +14,9 @@ published in the repo and shipped in the app.
 | `shuriken.svg` | Shuriken | Loading spinner, refresh |
 | `kunai.svg` | Kunai | Filter button |
 | `leaf_swirl.svg` | Leaf with swirl | Empty states, demo mode |
+| `headband.svg` | Ninja headband | Welcome screen ("no shadow clones") |
+| `ramen.svg` | Ramen bowl | Empty feed |
+| `chakra_spiral.svg` | Spinning chakra orb | Refresh result message |
 | `waves.svg` | Sea waves | Decorations |
 | `logo.svg` | Straw hat over the sea | App logo and launcher icon |
 

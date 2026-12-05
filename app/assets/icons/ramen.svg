@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Ramen bowl with chopsticks, steam and a swirl fish cake (Naruto inspired) -->
+  <g fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.5 11.5 H21.5 C21.5 16.3 17.3 19.5 12 19.5 C6.7 19.5 2.5 16.3 2.5 11.5 Z"/>
+    <path d="M8.8 19.5 L9.3 21.5 H14.7 L15.2 19.5"/>
+    <path d="M13.5 9.5 L21 3 M16 10 L22.3 5.2"/>
+    <path d="M6 9 C5 7.6 7 6.4 6 5 M9.5 9 C8.5 7.6 10.5 6.4 9.5 5"/>
+    <circle cx="12" cy="15.2" r="2.6" stroke-width="1.2"/>
+    <path stroke-width="1" d="M12 15.2 m-0.5 0 a0.5 0.5 0 1 1 1 0 a1 1 0 1 1 -2 0 a1.5 1.5 0 1 1 3 0"/>
+  </g>
+</svg>

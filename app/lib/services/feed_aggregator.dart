@@ -49,12 +49,12 @@ class AccountError {
         ApiErrorKind.unauthorized => 'Login expired. Reconnect ${account.platform.label}.',
         ApiErrorKind.rateLimited => '${account.platform.label} rate limit reached. Try again later.',
         ApiErrorKind.paymentRequired => '${account.platform.label} needs a paid API plan for this.',
-        ApiErrorKind.timeout ||
-        ApiErrorKind.network => 'Could not reach ${account.platform.label}. Check your connection.',
-        _ => '${account.platform.label}: ${e.message}',
+        ApiErrorKind.timeout || ApiErrorKind.network =>
+          'Chakra connection lost: could not reach ${account.platform.label}. Check your connection.',
+        _ => 'Jutsu failed on ${account.platform.label}: ${e.message}',
       };
     }
-    return '${account.platform.label}: $e';
+    return 'Jutsu failed on ${account.platform.label}: $e';
   }
 }
 
@@ -64,6 +64,7 @@ class AggregateResult {
     required this.errors,
     required this.updatedAccounts,
     required this.fetchedAt,
+    this.duplicatesRemoved = 0,
   });
 
   /// Merged, de-duplicated, newest first.
@@ -71,6 +72,9 @@ class AggregateResult {
   final List<AccountError> errors;
   final List<SocialAccount> updatedAccounts;
   final DateTime fetchedAt;
+
+  /// Posts that came back more than once in this fetch and were merged.
+  final int duplicatesRemoved;
 }
 
 /// Fetches every account's feed in parallel and merges them by time.
@@ -104,11 +108,13 @@ class FeedAggregator {
         if (result.updatedAccount != null) updated.add(result.updatedAccount!);
       }
     }
+    final merged = merge(posts);
     return AggregateResult(
-      posts: merge(posts),
+      posts: merged,
       errors: errors,
       updatedAccounts: updated,
       fetchedAt: DateTime.now(),
+      duplicatesRemoved: posts.length - merged.length,
     );
   }
 

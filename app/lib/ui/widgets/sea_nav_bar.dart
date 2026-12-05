@@ -132,7 +132,7 @@ class _TopWaveLine extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Small wave under the active tab icon.
+/// Small wave under the active tab icon, in Naruto orange.
 class _WaveIndicator extends CustomPainter {
   const _WaveIndicator();
 
@@ -148,7 +148,7 @@ class _WaveIndicator extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.4
         ..strokeCap = StrokeCap.round
-        ..color = AppColors.sea,
+        ..color = AppColors.ninjaOrange,
     );
   }
 

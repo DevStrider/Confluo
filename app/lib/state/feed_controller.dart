@@ -27,6 +27,22 @@ class AuthorSummary {
   final DateTime latest;
 }
 
+/// What one refresh brought in. Posts that were already in the feed (or
+/// came back twice) are "shadow clones": they are skipped, never doubled.
+class RefreshSummary {
+  const RefreshSummary({required this.newPosts, required this.clones});
+
+  final int newPosts;
+  final int clones;
+
+  String get message {
+    final posts = '$newPosts new post${newPosts == 1 ? '' : 's'}';
+    final clonesText =
+        clones == 0 ? 'no shadow clones' : '$clones shadow clone${clones == 1 ? '' : 's'} dispelled';
+    return '$posts · $clonesText';
+  }
+}
+
 /// The merged feed plus the filter applied to it.
 class FeedController extends ChangeNotifier {
   FeedController(this._aggregator, this._accounts) {
@@ -53,17 +69,27 @@ class FeedController extends ChangeNotifier {
   /// Posts after the filter, in the chosen date order.
   List<Post> get posts => _filter.apply(_all);
 
-  Future<void> refresh() async {
-    if (_loading) return;
+  /// Reloads every account. Returns null when a refresh was already running
+  /// or no account could be fetched.
+  Future<RefreshSummary?> refresh() async {
+    if (_loading) return null;
     _loading = true;
     notifyListeners();
     try {
-      final result = await _aggregator.fetchAll(_accounts.active);
+      final active = _accounts.active;
+      final before = _all.map((p) => p.key).toSet();
+      final result = await _aggregator.fetchAll(active);
+      final newPosts = result.posts.where((p) => !before.contains(p.key)).length;
       _all = result.posts;
       _errors = result.errors;
       _fetchedAt = result.fetchedAt;
       await _accounts.applyUpdates(result.updatedAccounts);
       _dropStaleSelections();
+      if (result.errors.length >= active.length) return null;
+      return RefreshSummary(
+        newPosts: newPosts,
+        clones: result.duplicatesRemoved + result.posts.length - newPosts,
+      );
     } finally {
       _loading = false;
       notifyListeners();
