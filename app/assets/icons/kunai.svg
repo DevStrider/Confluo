@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Kunai (Naruto inspired) -->
+  <g transform="rotate(45 12 12)">
+    <path d="M12 0.8 L14.7 8.6 L12 12.6 L9.3 8.6 Z" fill="#000"/>
+    <rect x="11.1" y="13.2" width="1.8" height="6" rx="0.3" fill="#000"/>
+    <circle cx="12" cy="21.3" r="1.7" fill="none" stroke="#000" stroke-width="1.2"/>
+  </g>
+</svg>

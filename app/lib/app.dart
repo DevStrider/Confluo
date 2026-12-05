@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'core/theme/app_colors.dart';
+import 'core/theme/app_theme.dart';
+import 'core/widgets/crew_icon.dart';
+import 'core/widgets/waves.dart';
+import 'services/account_store.dart';
+import 'services/api_client.dart';
+import 'services/feed_aggregator.dart';
+import 'state/accounts_controller.dart';
+import 'state/feed_controller.dart';
+import 'ui/home_shell.dart';
+import 'ui/welcome_screen.dart';
+
+class ConfluoApp extends StatelessWidget {
+  const ConfluoApp({super.key, this.registry, this.store});
+
+  /// Overridable for tests.
+  final SourceRegistry? registry;
+  final AccountStore? store;
+
+  @override
+  Widget build(BuildContext context) {
+    final registry = this.registry ?? SourceRegistry(ApiClient());
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AccountsController(store ?? AccountStore(), registry)..load()),
+        ChangeNotifierProvider(
+          create: (ctx) => FeedController(FeedAggregator(registry), ctx.read<AccountsController>()),
+        ),
+        ChangeNotifierProvider(create: (_) => HomeTabs()),
+      ],
+      child: MaterialApp(
+        title: 'Confluo',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        home: const _Root(),
+      ),
+    );
+  }
+}
+
+/// Splash while accounts load, then Welcome (nothing connected) or Home.
+class _Root extends StatefulWidget {
+  const _Root();
+
+  @override
+  State<_Root> createState() => _RootState();
+}
+
+class _RootState extends State<_Root> {
+  bool _skipWelcome = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final accounts = context.watch<AccountsController>();
+    final Widget child;
+    if (!accounts.loaded) {
+      child = const _Splash();
+    } else if (!accounts.hasAnyFeed && !_skipWelcome) {
+      child = WelcomeScreen(
+        onConnect: () {
+          context.read<HomeTabs>().value = HomeTabs.accounts;
+          setState(() => _skipWelcome = true);
+        },
+      );
+    } else {
+      child = const HomeShell();
+    }
+    return AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: child);
+  }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      backgroundColor: AppColors.white,
+      body: Stack(
+        children: [
+          Center(child: ConfluoLogo(size: 120)),
+          Positioned(left: 0, right: 0, bottom: 0, child: AnimatedSea(height: 120)),
+        ],
+      ),
+    );
+  }
+}

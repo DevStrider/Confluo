@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- Straw hat (One Piece inspired) -->
+  <path d="M6.8 10.4 C6.8 6.9 8.8 4.8 12 4.8 C15.2 4.8 17.2 6.9 17.2 10.4 Z" fill="#000"/>
+  <rect x="6.6" y="11.1" width="10.8" height="1.7" rx="0.4" fill="#000"/>
+  <path d="M1 15.6 C1 13.9 4.6 13.4 12 13.4 C19.4 13.4 23 13.9 23 15.6 C23 17.6 18 18.8 12 18.8 C6 18.8 1 17.6 1 15.6 Z" fill="#000"/>
+</svg>
