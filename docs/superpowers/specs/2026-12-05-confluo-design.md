@@ -2,6 +2,7 @@
 
 **Course:** NETW903 Winter 2026, Project #1 "A (Social) Media Integrator"
 **Due:** Wednesday 9 December 2026 (source code + report/presentation + screen-recorded demo)
+**Revised:** 6 Dec 2026, after merging Amr's demo app (theme decided, filtering in the app)
 **Team:** 4–5 students
 
 ## 1. Intent
@@ -17,7 +18,7 @@ requirement below must be visibly demonstrable in the demo video and explainable
 | R1 | Login with your social accounts (both platforms) | PDF |
 | R2 | Combine feeds from both sources in one page, **ordered by date/time** | PDF + extra 1 |
 | R3 | Clear visual distinction per platform (colour + platform logo) | extra 1 |
-| R4 | Filter posts by **date**, **author**, **account/platform** | PDF |
+| R4 | Filter posts by **date**, **author**, **account/platform** (done in the app on the posts loaded from the DB) | PDF |
 | R5 | Refresh the feed to get updated posts. **Our choice: latest posts (chronological)**, stated in README and report | extra 2 |
 | R6 | No API keys / secrets in source code (optional but we do it) | extra 3 |
 | R7 | Structured, organised code (not spaghetti) | extra 4 |
@@ -40,7 +41,7 @@ requirement below must be visibly demonstrable in the demo video and explainable
 
 | Approach | Verdict |
 |----------|---------|
-| **A. Flutter app → own Node.js backend → Twitch/Tumblr APIs, SQLite on the backend** | **Chosen.** Secrets stay on the server (R6), the "backend ↔ DB" story the graders ask for (R9, R11) is real, and dedup/filters are plain SQL. |
+| **A. Flutter app → own Node.js backend → Twitch/Tumblr APIs, SQLite on the backend** | **Chosen.** Secrets stay on the server (R6), the "backend ↔ DB" story the graders ask for (R9, R11) is real, and dedup is a plain SQL upsert. |
 | B. Flutter-only, calling APIs directly, local SQLite (sqflite) | Rejected: client secrets would ship inside the app (fails R6), and there is no backend to explain (R9/R11 wording). |
 | C. Firebase (Auth + Firestore + Cloud Functions) | Rejected: Twitch/Tumblr are not built-in Firebase providers, so custom OAuth in Functions is needed anyway. More setup, harder to explain in 4 days. |
 
@@ -49,7 +50,7 @@ requirement below must be visibly demonstrable in the demo video and explainable
 ```
 ┌────────────────┐  HTTPS/JSON   ┌───────────────────────────┐   OAuth2 + REST   ┌─────────────┐
 │ Flutter app    │ ────────────▶ │ Node.js + Express server  │ ────────────────▶ │ Twitch Helix│
-│ (iOS/Android)  │ ◀──────────── │  routes → services →      │ ────────────────▶ │ Tumblr v2   │
+│ (app/ folder)  │ ◀──────────── │  routes → services →      │ ────────────────▶ │ Tumblr v2   │
 │ session token  │               │  platform clients/mappers │                   └─────────────┘
 │ in secure      │               │        │                  │
 │ storage        │               │        ▼                  │
@@ -66,7 +67,7 @@ requirement below must be visibly demonstrable in the demo video and explainable
 - **Refresh (R5)**: `POST /api/feed/refresh` → for each linked account: refresh token if expired → fetch latest posts →
   map to one `NormalizedPost` shape → **upsert** on `UNIQUE(platform, platform_post_id)` (R9) → link to user.
   Platforms are fetched independently, so one failing does not block the other (R10).
-- **Read (R2, R4)**: `GET /api/feed?platform=&author=&from=&to=&before=&limit=` → SQL `WHERE … ORDER BY created_at DESC`.
+- **Read (R2)**: `GET /api/feed?limit=300` → SQL `… ORDER BY created_at DESC`. **Filters (R4)** run in the app (`FeedFilter.apply`) on those posts: instant, and they keep working on what is loaded when offline.
 
 ### Database (SQLite)
 
@@ -96,32 +97,27 @@ user_posts(user_id → users, post_id → posts, PRIMARY KEY(user_id, post_id))
 | Image/video URL dead, post deleted | Placeholder "Media unavailable" + "Open original" button; the card still renders |
 | Twitch embed refuses to play | Fall back to opening the VOD/clip URL externally |
 
-## 7. Theme: One Piece × Naruto (decision pending)
+## 7. Theme: One Piece × Naruto (decided)
 
-The team wants One Piece and Naruto in the theme but hasn't picked a direction. The code keeps **all** theme values
-in `lib/theme/` so the choice only changes values in one place. **Platform colours (Twitch purple, Tumblr navy) and
-logos stay fixed regardless of theme**, because R3 depends on them.
+The app started from Amr's demo (`app/`, merged 5 Dec 2026), which already set the look:
 
-| Option | Idea | Trade-off |
-|--------|------|-----------|
-| **A. Theme switcher (recommended)** | Toggle in the app bar between **"Grand Line"** (One Piece: ocean navy, straw-hat yellow, red, parchment-cream cards, "wanted poster" card border, *Pirata One* headings) and **"Hidden Leaf"** (Naruto: orange, black, leaf green, scroll-beige cards, *Bangers* headings). | Both anime get equal weight; the switcher is a visible extra feature in the demo; costs one more small widget. |
-| B. Anime per platform | Twitch cards styled Naruto, Tumblr cards styled One Piece | Very visible, but fights R3 (Twitch's brand is purple, not orange) and muddles "which platform is this?". |
-| C. Single blended theme | One palette mixing both (e.g. orange + navy), anime flavour only in copy and empty states | Least work, least character. |
+- **Palette:** white surfaces and Grand-Line sea blues (`#1E9BD7`, `#0B5FA5`, `#083B6B`) with straw-hat yellow, hat-band red and Naruto orange (`#F7941D`) as accents (`app/lib/core/theme/app_colors.dart`).
+- **Original SVG icons** *inspired by* both series (`app/assets/icons/`): ship's wheel (Feed), log pose (Explore), straw hat (Crew), scroll (Settings), kunai (filter), shuriken (loader), leaf swirl, waves, logo. They were drawn for the project, so they can ship; official artwork is not used.
+- **Naruto additions (5 Dec):** headband, ramen bowl and chakra-orb icons. Pull-to-refresh with a spinning orange shuriken. After each refresh, a snackbar says *"12 new posts · 3 shadow clones dispelled"*, which shows the no-duplicates rule (R9) in the demo. Naruto-flavoured messages ("Jutsu failed on Tumblr: …", "Chakra connection lost: …", empty feed "Grab some ramen and pull to refresh."). The welcome tagline is *"Every sea, every village. Believe it!"*, with a headband-striped Connect button and an orange active-tab wave.
 
-Flavour copy for either option (empty state, loading, errors), e.g. empty feed "No posts yet, set sail! Pull to
-refresh." / "Believe it! Pull to refresh." Images: only artwork the team supplies goes in `assets/theme/`. The
-platform logos come from `font_awesome_flutter` brand icons, so no logo image files are needed.
+**Platform colours (Twitch `#9146FF`, Tumblr `#001935`) stay fixed** and are used only for the badge and card stripe, because R3 depends on them. The earlier theme-switcher idea is dropped.
 
 ## 8. Non-goals
 
-Posting, liking, commenting; push notifications; web/desktop builds; deploying the server publicly (it runs on a
+Posting, liking, commenting; push notifications; web/desktop builds (the `app/web` and `app/windows` folders stay but are not tested); deploying the server publicly (it runs on a
 laptop for the demo); Twitch live streams (stretch only); offline storage on the phone beyond what is on screen.
 
 ## 9. Constraints
 
 - Node.js ≥ 22.13 (built-in `node:sqlite`, `fetch`, `--env-file`, `node:test`). Machine has Node 26.
-- Flutter 3.50 stable, Dart ≥ 3.14. **Material widgets are imported from `package:material_ui/material_ui.dart`**
-  (Flutter 3.50 split Material out; the template already does this).
+- Flutter 3.50 stable, Dart ≥ 3.14. The app lives in **`app/`**; the root template project is removed. **Material widgets are
+  imported from `package:material_ui/material_ui.dart`** (Flutter 3.50 split Material out; Amr's demo still uses the
+  old import and is migrated in plan Task 9).
 - OAuth redirect must reach the laptop server: Twitch only allows `http://localhost` or HTTPS. Demo on the
   **iOS Simulator** (shares the Mac's `localhost`) or expose the server through an ngrok HTTPS URL
   (`PUBLIC_BASE_URL`).
