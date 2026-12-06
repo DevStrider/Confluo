@@ -1,0 +1,24 @@
+{
+  "total": 3,
+  "data": [
+    {
+      "broadcaster_id": "37402112",
+      "broadcaster_login": "shroud",
+      "broadcaster_name": "shroud",
+      "followed_at": "2026-11-20T18:02:11Z"
+    },
+    {
+      "broadcaster_id": "44445592",
+      "broadcaster_login": "pokimane",
+      "broadcaster_name": "pokimane",
+      "followed_at": "2026-11-18T09:40:00Z"
+    },
+    {
+      "broadcaster_id": "141981764",
+      "broadcaster_login": "twitchdev",
+      "broadcaster_name": "TwitchDev",
+      "followed_at": "2026-11-02T12:00:00Z"
+    }
+  ],
+  "pagination": {}
+}
