@@ -1,0 +1,1845 @@
+{
+  "meta": {
+    "status": 200,
+    "msg": "OK"
+  },
+  "response": {
+    "posts": [
+      {
+        "type": "blocks",
+        "original_type": "regular",
+        "is_blocks_post_format": true,
+        "blog_name": "nasa",
+        "blog": {
+          "name": "nasa",
+          "title": "NASA",
+          "description": "Explore the universe and discover our home planet with the official NASA Tumblr account",
+          "url": "https://nasa.tumblr.com/",
+          "uuid": "t:UFcrB_DpY1hYQssYTNl5fw",
+          "updated": 1796406053,
+          "avatar": [
+            {
+              "width": 512,
+              "height": 512,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_512.png",
+              "accessories": []
+            },
+            {
+              "width": 128,
+              "height": 128,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_128.png",
+              "accessories": []
+            },
+            {
+              "width": 96,
+              "height": 96,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_96.png",
+              "accessories": []
+            },
+            {
+              "width": 64,
+              "height": 64,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_64.png",
+              "accessories": []
+            }
+          ],
+          "tumblrmart_accessories": {},
+          "can_show_badges": true
+        },
+        "id": 834994301447684100,
+        "id_string": "834994301447684096",
+        "is_blazed": false,
+        "is_blaze_pending": false,
+        "can_blaze": false,
+        "post_url": "https://nasa.tumblr.com/post/834994301447684096/why-is-a-spacecraft-headed-for-jupiter-coming-back",
+        "slug": "why-is-a-spacecraft-headed-for-jupiter-coming-back",
+        "date": "2026-12-03 15:43:39 GMT",
+        "timestamp": 1796312619,
+        "state": "published",
+        "reblog_key": "By8ktjRh",
+        "tags": [
+          "NASA",
+          "Europa Clipper",
+          "Jupiter",
+          "spacecraft",
+          "flyby",
+          "space",
+          "Earth",
+          "Europa"
+        ],
+        "short_url": "https://tmblr.co/Zz_UqjkMVkIdGy00",
+        "summary": "Why is a Spacecraft Headed for Jupiter Coming Back to Earth? 🛰️🌍",
+        "should_open_in_legacy": false,
+        "recommended_source": null,
+        "recommended_color": null,
+        "note_count": 1443,
+        "content": [
+          {
+            "type": "text",
+            "text": "Why is a Spacecraft Headed for Jupiter Coming Back to Earth? 🛰️🌍",
+            "subtype": "heading1"
+          },
+          {
+            "type": "image",
+            "media": [
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 1554,
+                "height": 1321,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s2048x3072/6376da7492401145bc65c2a91375c891ea7ba44e.png",
+                "has_original_dimensions": true
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 1280,
+                "height": 1088,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s1280x1920/061f486eacbfba45a492fb14476460aa12c66caa.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 640,
+                "height": 544,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s640x960/b6bb9007eef8ab69dbd12c689896553d23d7efef.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 540,
+                "height": 459,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s540x810/6c679d63858843fe2702e01e245469edc53f2ad7.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 500,
+                "height": 425,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s500x750/1f07c7a38e1be92121bb29e095b164c309c787af.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 400,
+                "height": 340,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s400x600/6b09acc3e860e62b6f20d230fae51a671c86fd70.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 250,
+                "height": 213,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s250x400/65a20d1bb2427189aec1fb2125f6eb4b5415c44a.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 100,
+                "height": 85,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s100x200/b29c88df52bc3f71222baf9e3186387d6be44da7.png"
+              },
+              {
+                "media_key": "c7fa08a629f0d99a7a84a519ac21699e:73a6ceca043da1ef-c4",
+                "type": "image/png",
+                "width": 75,
+                "height": 75,
+                "url": "https://64.media.tumblr.com/c7fa08a629f0d99a7a84a519ac21699e/73a6ceca043da1ef-c4/s75x75_c1/2dccf32f781b86eb5cfec52fd45c9cceb887c7e6.png",
+                "cropped": true
+              }
+            ],
+            "colors": {
+              "c0": "000000",
+              "c1": "3a425c",
+              "c2": "242c45",
+              "c3": "364a87",
+              "c4": "97aade"
+            },
+            "alt_text": "A simulated view of the robotic Europa Clipper spacecraft, with its wings of solar arrays, passing near Earth as the planet floats in the darkness of space. The continent of South America is visible on the Earth’s surface. Credit: NASA/JPL-Caltech"
+          },
+          {
+            "type": "text",
+            "text": "On Dec. 3 at 3:14 p.m. EST, Europa Clipper will buzz by our planet at about 2,000 miles (3,200 km) above Africa."
+          },
+          {
+            "type": "text",
+            "text": "The spacecraft isn’t lost in space – it’s just using Earth’s gravity as a massive slingshot to the outer solar system! This maneuver is called a gravity assist. It will change Europa Clipper’s path and increase its speed, all without burning any fuel, which saves room on the spacecraft for more cameras and other science instruments."
+          },
+          {
+            "type": "text",
+            "text": "The spacecraft made a similar pass at Mars on March 1, 2025, flying 550 miles (884 kilometers) above the surface. Together, these two flybys give the spacecraft the energy it needs to arrive at the Jupiter system in 2030. Once there, Europa Clipper will explore one of the solar system’s most compelling destinations: the mysterious ocean moon Europa, which hides a global ocean of water beneath its icy surface."
+          },
+          {
+            "type": "text",
+            "text": "Dive into the flyby details.",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 0,
+                "end": 27,
+                "url": "https://science.nasa.gov/mission/europa-clipper/earth-flyby/"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "You can also follow along with Europa Clipper in real time using our “Eyes on the Solar System” experience, which simulates a 3D view of the planets and spacecraft using actual NASA data.",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 69,
+                "end": 95,
+                "url": "https://eyes.nasa.gov/apps/solar-system/"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Make sure to follow us on Tumblr for your regular dose of space!",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 0,
+                "end": 13
+              },
+              {
+                "type": "italic",
+                "start": 13,
+                "end": 32
+              },
+              {
+                "type": "bold",
+                "start": 13,
+                "end": 32
+              },
+              {
+                "type": "link",
+                "start": 13,
+                "end": 32,
+                "url": "http://nasa.tumblr.com/"
+              },
+              {
+                "type": "italic",
+                "start": 32,
+                "end": 63
+              }
+            ]
+          }
+        ],
+        "layout": [],
+        "trail": [],
+        "can_like": false,
+        "interactability_reblog": "everyone",
+        "can_reblog": false,
+        "interactability_blaze": "noone",
+        "can_send_in_message": true,
+        "can_reply": false,
+        "display_avatar": true
+      },
+      {
+        "type": "blocks",
+        "original_type": "regular",
+        "is_blocks_post_format": true,
+        "blog_name": "nasa",
+        "blog": {
+          "name": "nasa",
+          "title": "NASA",
+          "description": "Explore the universe and discover our home planet with the official NASA Tumblr account",
+          "url": "https://nasa.tumblr.com/",
+          "uuid": "t:UFcrB_DpY1hYQssYTNl5fw",
+          "updated": 1796406053,
+          "avatar": [
+            {
+              "width": 512,
+              "height": 512,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_512.png",
+              "accessories": []
+            },
+            {
+              "width": 128,
+              "height": 128,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_128.png",
+              "accessories": []
+            },
+            {
+              "width": 96,
+              "height": 96,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_96.png",
+              "accessories": []
+            },
+            {
+              "width": 64,
+              "height": 64,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_64.png",
+              "accessories": []
+            }
+          ],
+          "tumblrmart_accessories": {},
+          "can_show_badges": true
+        },
+        "id": 834726497019379700,
+        "id_string": "834726497019379712",
+        "is_blazed": false,
+        "is_blaze_pending": false,
+        "can_blaze": false,
+        "post_url": "https://nasa.tumblr.com/post/834726497019379712/why-do-roman-images-have-a-space-invader-shape",
+        "slug": "why-do-roman-images-have-a-space-invader-shape",
+        "date": "2026-11-30 16:47:01 GMT",
+        "timestamp": 1796057221,
+        "state": "published",
+        "reblog_key": "ce8wmZcG",
+        "tags": [
+          "NASA",
+          "astronomy",
+          "telescope",
+          "space",
+          "science",
+          "STEM",
+          "stars",
+          "universe",
+          "Milky Way",
+          "Roman Space Telescope",
+          "astrophysics"
+        ],
+        "short_url": "https://tmblr.co/Zz_UqjkLYrEJSa00",
+        "summary": "Why Do Roman Images Have a Space Invader Shape?",
+        "should_open_in_legacy": false,
+        "recommended_source": null,
+        "recommended_color": null,
+        "note_count": 1228,
+        "content": [
+          {
+            "type": "text",
+            "text": "Why Do Roman Images Have a Space Invader Shape?",
+            "subtype": "heading1"
+          },
+          {
+            "type": "text",
+            "text": "Each individual image from our Nancy Grace Roman Space Telescope is a set of 18 squares stacked in three rows that slightly arch like a rainbow. It looks like a space invader from the old school arcade game! 👾 Roman owes this signature shape to the way it focuses light."
+          },
+          {
+            "type": "image",
+            "media": [
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 1356,
+                "height": 1088,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s2048x3072/508c887df31b7d34545b877990e07d90c8a47e4d.png",
+                "has_original_dimensions": true
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 1280,
+                "height": 1027,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s1280x1920/30c23b3ce13fe937a16f8693d947304546702d11.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 640,
+                "height": 514,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s640x960/143c9ec8210f7c5dcdd2d16090c37a4f8ffe3afe.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 540,
+                "height": 433,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s540x810/0c10882e6db3a97ee0c1abaff3a846fcb1fd737f.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 500,
+                "height": 401,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s500x750/2b0182ed9bdc12d4b3dcd15cb43fc31b599a42b3.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 400,
+                "height": 321,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s400x600/96e2a3b02ae2d121b91611b4feac9b08eb2d16d4.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 250,
+                "height": 201,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s250x400/402c1efd1dcc43b3f2530bbf338d0c27f468399a.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 100,
+                "height": 80,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s100x200/ba1f5f706baf26e276f6ace8e8e17adfc7e32273.png"
+              },
+              {
+                "media_key": "f1d7506987bde7f28dfb883a021e7646:565d4ec742e0c5e9-8d",
+                "type": "image/png",
+                "width": 75,
+                "height": 75,
+                "url": "https://64.media.tumblr.com/f1d7506987bde7f28dfb883a021e7646/565d4ec742e0c5e9-8d/s75x75_c1/6eb19ac1ffa675ca4f474c9038406ac2fd2359bd.png",
+                "cropped": true
+              }
+            ],
+            "colors": {
+              "c0": "050615",
+              "c1": "07091a",
+              "c2": "03030a",
+              "c3": "020206",
+              "c4": "0b0f2c"
+            },
+            "alt_text": "Countless tiny bluish white dots cover a black background, giving it a mottled appearance. A grid of 18 yellow square outlines arranged in three stacked rows of six, all curved slightly downward like a rainbow, are overlaid on top. They are labeled Roman. Text in the corner of the frame says “simulated image.” Credit: NASA’s Goddard Space Flight Center/A. Yung"
+          },
+          {
+            "type": "text",
+            "text": "This simulated view of the deep cosmos, in which each dot represents a galaxy, shows the shape of the Roman Space Telescope’s field of view. Roman will use a process called dithering to fill in the gaps between the squares.",
+            "subtype": "indented",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 0,
+                "end": 223
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Many telescopes are designed to focus incoming light toward a central point, so their view is sharpest in the middle. Because of Roman’s optical design, it sees the most detail instead in a ring around the center.",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 195,
+                "end": 201
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "The detectors in Roman’s primary instrument, the Wide Field Instrument, are laid out in an arch shape to sit along part of that ring.",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 49,
+                "end": 70,
+                "url": "https://science.nasa.gov/mission/roman-space-telescope/wide-field-instrument/"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "media": [
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 1024,
+                "height": 611,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s1280x1920/a4ebf4cf5614f97dc503dd8388b022384ae37f23.jpg",
+                "has_original_dimensions": true
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 640,
+                "height": 382,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s640x960/e9250a1d0e9300d8b004645eef4a2850ac2d897c.jpg"
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 540,
+                "height": 322,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s540x810/37679fd2ab83f2458cde5e0192f0cc617f25480b.jpg"
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 500,
+                "height": 298,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s500x750/538b7d5dc8318e30d05b6bbfeedcc8e76273f124.jpg"
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 400,
+                "height": 239,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s400x600/3a60d3d6398aeb96921030bceee58ecbc80c2676.jpg"
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 250,
+                "height": 149,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s250x400/9f61e2723d13da33948c9c5cc9d6b1ba8634fc23.jpg"
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 100,
+                "height": 60,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s100x200/703444b7dfd7110e54aaf3f5338e9e863284722a.jpg"
+              },
+              {
+                "media_key": "1c16cadd42010c9d8b6cd889398cb47c:565d4ec742e0c5e9-88",
+                "type": "image/jpeg",
+                "width": 75,
+                "height": 75,
+                "url": "https://64.media.tumblr.com/1c16cadd42010c9d8b6cd889398cb47c/565d4ec742e0c5e9-88/s75x75_c1/1d57fc68d99938c80a1a7185f5eb17854d672b4d.jpg",
+                "cropped": true
+              }
+            ],
+            "colors": {
+              "c0": "00c0de",
+              "c1": "30d7ff",
+              "c2": "052033",
+              "c3": "0075ed",
+              "c4": "686465"
+            },
+            "alt_text": "A grid of squares with three rows and six columns, all arching in a slightly rainbow shape. These square detectors are various shades of blue-green. They’re encased in silver hardware. Credit: NASA/Chris Gunn",
+            "exif": {
+              "Time": "1795462493"
+            }
+          },
+          {
+            "type": "text",
+            "text": "The detector array in Roman’s Wide Field Instrument has 18 saltine cracker-sized detectors. Each has about 16.8 million tiny pixels for a total of 300 million, providing the mission with exquisite image resolution.",
+            "subtype": "indented",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 0,
+                "end": 214
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "This design helps Roman capture a much wider area with equally sharp imaging. It also allowed the Roman team to place another instrument, called the Coronagraph Instrument, on another part of the ring. They can use them both at the same time!",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 149,
+                "end": 171,
+                "url": "https://science.nasa.gov/mission/roman-space-telescope/coronagraph/"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "That means anytime the Coronagraph Instrument is staring at a nearby star system, slowly cancelling out the star’s glare to reveal much fainter planets and dusty disks around it, we’ll get bonus Wide Field Instrument observations of a random patch of sky. (This technically works in the reverse too, but it’s highly unlikely that the Coronagraph Instrument will happen to land on a nearby star while the Wide Field Instrument is observing.)",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 124,
+                "end": 151,
+                "url": "https://www.nasa.gov/missions/roman-space-telescope/nasas-roman-mission-could-snap-first-image-of-a-jupiter-like-world/"
+              },
+              {
+                "type": "link",
+                "start": 156,
+                "end": 167,
+                "url": "https://www.nasa.gov/missions/roman-space-telescope/how-nasas-roman-could-help-find-other-earths-by-surveying-space-dust/"
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "provider": "tumblr",
+            "url": "https://64.media.tumblr.com/332c34a0c0259aeea77e02aa7785fa41/565d4ec742e0c5e9-6d/219f69faffc06988d622148ad5375779f5f9efe2.mov",
+            "media": {
+              "media_key": "332c34a0c0259aeea77e02aa7785fa41:565d4ec742e0c5e9-6d",
+              "type": "video/mp4",
+              "width": 1920,
+              "height": 1080,
+              "url": "https://64.media.tumblr.com/332c34a0c0259aeea77e02aa7785fa41/565d4ec742e0c5e9-6d/s720/a6869b34f5716922b5eb656bb44ea743e04e0254.mov"
+            },
+            "poster": [
+              {
+                "type": "image/jpeg",
+                "width": 1920,
+                "height": 1080,
+                "url": "https://44.media.tumblr.com/332c34a0c0259aeea77e02aa7785fa41/565d4ec742e0c5e9-6d/s1920x1080_f1/05b82dea51fa533a4739c4bcc4e307d1c26a0933.jpg"
+              }
+            ],
+            "filmstrip": {
+              "url": "https://44.media.tumblr.com/332c34a0c0259aeea77e02aa7785fa41/565d4ec742e0c5e9-6d/s2000x113_filmstrip/ded30ae09d831c7e2dec98a494f2813985c9a092.jpg",
+              "type": "image/jpeg",
+              "width": 2000,
+              "height": 113
+            },
+            "duration": 22
+          },
+          {
+            "type": "text",
+            "text": "Roman has outstanding stability and image quality. Roman's two instruments, the Wide Field Instrument and the Coronagraph, observe adjacent portions of the sky at the same time. The wide field detectors are arranged in an arch to match the area of best image quality provided by the optics. Due to this design, Roman can observe an area larger than the full moon with its Wide Field Instrument while the Coronagraph focuses on individual stars and their planets.",
+            "subtype": "indented",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 0,
+                "end": 462
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "NASA is set to release the first science images from the Nancy Grace Roman Space Telescope in just one week, on December 7! What do you hope they’ll contain? Check out nasa.gov/roman next week to see!",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 168,
+                "end": 182,
+                "url": "http://nasa.gov/roman"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Make sure to follow us on Tumblr for your regular dose of space!",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 0,
+                "end": 13
+              },
+              {
+                "type": "link",
+                "start": 13,
+                "end": 32,
+                "url": "http://nasa.tumblr.com/"
+              },
+              {
+                "type": "bold",
+                "start": 13,
+                "end": 32
+              },
+              {
+                "type": "italic",
+                "start": 13,
+                "end": 32
+              },
+              {
+                "type": "italic",
+                "start": 32,
+                "end": 63
+              }
+            ]
+          }
+        ],
+        "layout": [
+          {
+            "type": "rows",
+            "display": [
+              {
+                "blocks": [
+                  0
+                ]
+              },
+              {
+                "blocks": [
+                  1
+                ]
+              },
+              {
+                "blocks": [
+                  2
+                ]
+              },
+              {
+                "blocks": [
+                  3
+                ]
+              },
+              {
+                "blocks": [
+                  4
+                ]
+              },
+              {
+                "blocks": [
+                  5
+                ]
+              },
+              {
+                "blocks": [
+                  6
+                ]
+              },
+              {
+                "blocks": [
+                  7
+                ]
+              },
+              {
+                "blocks": [
+                  8
+                ]
+              },
+              {
+                "blocks": [
+                  9
+                ]
+              },
+              {
+                "blocks": [
+                  10
+                ]
+              },
+              {
+                "blocks": [
+                  11
+                ]
+              },
+              {
+                "blocks": [
+                  12
+                ]
+              },
+              {
+                "blocks": [
+                  13
+                ]
+              }
+            ],
+            "truncate_after": 3
+          }
+        ],
+        "trail": [],
+        "can_like": false,
+        "interactability_reblog": "everyone",
+        "can_reblog": false,
+        "interactability_blaze": "noone",
+        "can_send_in_message": true,
+        "can_reply": false,
+        "display_avatar": true
+      },
+      {
+        "type": "blocks",
+        "original_type": "regular",
+        "is_blocks_post_format": true,
+        "blog_name": "nasa",
+        "blog": {
+          "name": "nasa",
+          "title": "NASA",
+          "description": "Explore the universe and discover our home planet with the official NASA Tumblr account",
+          "url": "https://nasa.tumblr.com/",
+          "uuid": "t:UFcrB_DpY1hYQssYTNl5fw",
+          "updated": 1796406053,
+          "avatar": [
+            {
+              "width": 512,
+              "height": 512,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_512.png",
+              "accessories": []
+            },
+            {
+              "width": 128,
+              "height": 128,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_128.png",
+              "accessories": []
+            },
+            {
+              "width": 96,
+              "height": 96,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_96.png",
+              "accessories": []
+            },
+            {
+              "width": 64,
+              "height": 64,
+              "url": "https://64.media.tumblr.com/avatar_5cc5a234f58a_64.png",
+              "accessories": []
+            }
+          ],
+          "tumblrmart_accessories": {},
+          "can_show_badges": true
+        },
+        "id": 828110959105245200,
+        "id_string": "828110959105245184",
+        "is_blazed": false,
+        "is_blaze_pending": false,
+        "can_blaze": false,
+        "post_url": "https://nasa.tumblr.com/post/828110959105245184/youre-invited-international-observe-the-moon",
+        "slug": "youre-invited-international-observe-the-moon",
+        "date": "2026-09-18 16:15:52 GMT",
+        "timestamp": 1789748152,
+        "state": "published",
+        "reblog_key": "kSs6zKJf",
+        "tags": [
+          "NASA",
+          "Moon",
+          "Earth",
+          "astronomy",
+          "space",
+          "Youtube"
+        ],
+        "short_url": "https://tmblr.co/Zz_Uqjj_2eUW4u00",
+        "summary": "You're Invited! International Observe the Moon Night 2026",
+        "should_open_in_legacy": false,
+        "recommended_source": null,
+        "recommended_color": null,
+        "note_count": 1266,
+        "content": [
+          {
+            "type": "text",
+            "text": "You're Invited! International Observe the Moon Night 2026",
+            "subtype": "heading1"
+          },
+          {
+            "type": "video",
+            "provider": "youtube",
+            "url": "https://www.youtube.com/watch?v=H-ZGfW1EAXk",
+            "embed_html": "<iframe width=\"356\" height=\"200\"  id=\"youtube_iframe\" src=\"https://www.youtube.com/embed/H-ZGfW1EAXk?feature=oembed&amp;enablejsapi=1&amp;origin=https://safe.txmblr.com&amp;wmode=opaque\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen title=\"International Observe the Moon Night 2026 Trailer\"></iframe>",
+            "poster": [
+              {
+                "media_key": "a3e790c9c9b15e568d9279c592cfef37:1b6c1c4982f1e545-37",
+                "type": "image/jpeg",
+                "width": 480,
+                "height": 360,
+                "url": "https://64.media.tumblr.com/a3e790c9c9b15e568d9279c592cfef37/1b6c1c4982f1e545-37/s500x750/99ac43d69b34f8649d1966f7edca8c9981cf589e.jpg"
+              }
+            ],
+            "embed_iframe": {
+              "url": "https://safe.txmblr.com/svc/embed/inline/https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DH-ZGfW1EAXk#embed-6b15301a7ad0d204856478",
+              "width": 356,
+              "height": 200
+            },
+            "metadata": {
+              "id": "H-ZGfW1EAXk"
+            },
+            "attribution": {
+              "type": "app",
+              "app_name": "YouTube",
+              "url": "https://www.youtube.com/watch?v=H-ZGfW1EAXk",
+              "display_text": "NASA Goddard - International Observe the Moon Night 2026 Trailer"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Every year, observers around the world come together to celebrate our Moon in different ways: Direct observations, hands-on activities, lunar-themed music, artwork, readings, and more. You can join in the celebration no matter where you are."
+          },
+          {
+            "type": "text",
+            "text": "Get more information.",
+            "formatting": [
+              {
+                "type": "link",
+                "start": 0,
+                "end": 21,
+                "url": "https://science.nasa.gov/moon/observe-the-moon-night/"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Make sure to follow us on Tumblr for your regular dose of space!",
+            "formatting": [
+              {
+                "type": "italic",
+                "start": 0,
+                "end": 63
+              },
+              {
+                "type": "bold",
+                "start": 13,
+                "end": 32
+              },
+              {
+                "type": "link",
+                "start": 13,
+                "end": 32,
+                "url": "http://nasa.tumblr.com/"
+              }
+            ]
+          }
+        ],
+        "layout": [],
+        "trail": [],
+        "can_like": false,
+        "interactability_reblog": "everyone",
+        "can_reblog": false,
+        "interactability_blaze": "noone",
+        "can_send_in_message": true,
+        "can_reply": false,
+        "display_avatar": true
+      },
+      {
+        "type": "blocks",
+        "original_type": "regular",
+        "is_blocks_post_format": true,
+        "blog_name": "staff",
+        "blog": {
+          "name": "staff",
+          "title": "Tumblr Staff",
+          "description": "",
+          "url": "https://staff.tumblr.com/",
+          "uuid": "t:0aY0xL2Fi1OFJg4YxpmegQ",
+          "updated": 1794509909,
+          "avatar": [
+            {
+              "width": 512,
+              "height": 512,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s512x512u_c1/81e5a61444bd4691042dff4f16c1240cb65d4642.png",
+              "accessories": []
+            },
+            {
+              "width": 200,
+              "height": 200,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s200x200u_c1/9a9e1788b2b9dea80348c37fd494e908a5c180d5.png",
+              "accessories": []
+            },
+            {
+              "width": 128,
+              "height": 128,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s128x128u_c1/1e6bace6bd746e6d475ae494b9acff6329240bae.png",
+              "accessories": []
+            },
+            {
+              "width": 96,
+              "height": 96,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s96x96u_c1/6b1ad04e43e39488e96a714e697ffa23b4f689f1.png",
+              "accessories": []
+            },
+            {
+              "width": 64,
+              "height": 64,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s64x64u_c1/07e3ab69e3d9c49b56066640b7f48284317eca4b.png",
+              "accessories": []
+            }
+          ],
+          "tumblrmart_accessories": {
+            "badges": [
+              {
+                "product_group": "staff-member-badge",
+                "urls": [
+                  "https://assets.tumblr.com/images/tumblrmart/badges/staff-member-badge/1.png?_v=739c51c1902ada48890dcc817ad998a6"
+                ],
+                "destination_url": "https://tumblr.com/tumblrmart/staff-member-badge"
+              }
+            ],
+            "blue_checkmark_count": 0,
+            "interaction_badge_icon_limit": 1
+          },
+          "can_show_badges": true
+        },
+        "id": 832577330595643400,
+        "id_string": "832577330595643392",
+        "is_blazed": false,
+        "is_blaze_pending": false,
+        "can_blaze": false,
+        "post_url": "https://staff.tumblr.com/post/832577330595643392",
+        "parent_post_url": "https://safety.tumblr.com/post/832558375726366720/ao3-is-down-a-few-safety-tips",
+        "slug": "",
+        "date": "2026-11-06 23:26:56 GMT",
+        "timestamp": 1794007616,
+        "state": "published",
+        "reblog_key": "9kWChBTY",
+        "tags": [
+          "tumblr"
+        ],
+        "short_url": "https://tmblr.co/ZE5FbykDwAl6Ca00",
+        "summary": "AO3 is down: a few safety tips",
+        "should_open_in_legacy": false,
+        "recommended_source": null,
+        "recommended_color": null,
+        "note_count": 27473,
+        "content": [],
+        "layout": [],
+        "trail": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "AO3 is down: a few safety tips ",
+                "subtype": "heading1",
+                "formatting": [
+                  {
+                    "type": "bold",
+                    "start": 0,
+                    "end": 31
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "AO3 is down for now, and we know a lot of fanfic writers here are worried about their work. We see you, and we’re with you.  💛",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 0,
+                    "end": 124
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "A few safety tips to always keep in mind:",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 0,
+                    "end": 41
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "• Be careful with blogs or links claiming to be AO3, an “AO3 mirror,” or an official replacement. Check AO3’s official blog and follow @ao3org for updates.",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 0,
+                    "end": 129
+                  },
+                  {
+                    "type": "mention",
+                    "start": 135,
+                    "end": 142,
+                    "blog": {
+                      "name": "ao3org",
+                      "url": "https://www.tumblr.com/blog/view/ao3org/",
+                      "uuid": "t:sVeKZPKKjUtIC-T53N24Ow"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "• Never share your AO3 (or Tumblr) password, and don’t download files or “backup tools” from anyone claiming they can recover your works.",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 0,
+                    "end": 45
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "• If you see a blog impersonating AO3 or pushing any suspicious activities, please report it. We’re keeping an eye out.",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 1,
+                    "end": 119
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Fandom has always been and will be at the heart of Tumblr, and fanfic writers are a huge part of what makes this place what it is.",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 0,
+                    "end": 130
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "— Tumblr Safety Team",
+                "formatting": [
+                  {
+                    "type": "italic",
+                    "start": 0,
+                    "end": 20
+                  }
+                ]
+              }
+            ],
+            "layout": [],
+            "post": {
+              "id": "832558375726366720"
+            },
+            "blog": {
+              "name": "safety",
+              "title": "Safety",
+              "description": "safety news, policy updates, and tips for keeping your corner of Tumblr safely yours",
+              "url": "https://safety.tumblr.com/",
+              "uuid": "t:jhacnm-k5Xa00s7QCf17WQ",
+              "updated": 1794510601,
+              "avatar": [
+                {
+                  "width": 512,
+                  "height": 512,
+                  "url": "https://64.media.tumblr.com/f61ced3f3a9fc145da48fbe6902e1ed9/a61bae33cd728218-7e/s512x512u_c1/9e7ce882e9bce4376213dcf0560868b79742c384.png",
+                  "accessories": []
+                },
+                {
+                  "width": 200,
+                  "height": 200,
+                  "url": "https://64.media.tumblr.com/f61ced3f3a9fc145da48fbe6902e1ed9/a61bae33cd728218-7e/s200x200u_c1/4bc43bbb53b303ae9c85ee8824a21b14bacfe230.png",
+                  "accessories": []
+                },
+                {
+                  "width": 128,
+                  "height": 128,
+                  "url": "https://64.media.tumblr.com/f61ced3f3a9fc145da48fbe6902e1ed9/a61bae33cd728218-7e/s128x128u_c1/16ea07411cc752e8fad30b70ed0696967b2aa833.png",
+                  "accessories": []
+                },
+                {
+                  "width": 96,
+                  "height": 96,
+                  "url": "https://64.media.tumblr.com/f61ced3f3a9fc145da48fbe6902e1ed9/a61bae33cd728218-7e/s96x96u_c1/77f7e4704b5607481f2e5d566542ca4593561408.png",
+                  "accessories": []
+                },
+                {
+                  "width": 64,
+                  "height": 64,
+                  "url": "https://64.media.tumblr.com/f61ced3f3a9fc145da48fbe6902e1ed9/a61bae33cd728218-7e/s64x64u_c1/2f0c99b0d482590a00a85732f03f1b4299b50779.png",
+                  "accessories": []
+                }
+              ],
+              "tumblrmart_accessories": {
+                "badges": [
+                  {
+                    "product_group": "staff-member-badge",
+                    "urls": [
+                      "https://assets.tumblr.com/images/tumblrmart/badges/staff-member-badge/1.png?_v=739c51c1902ada48890dcc817ad998a6"
+                    ],
+                    "destination_url": "https://tumblr.com/tumblrmart/staff-member-badge"
+                  }
+                ],
+                "blue_checkmark_count": 0,
+                "interaction_badge_icon_limit": 1
+              },
+              "can_show_badges": true,
+              "active": true,
+              "show_follow_action": true
+            }
+          }
+        ],
+        "can_like": false,
+        "interactability_reblog": "everyone",
+        "can_reblog": false,
+        "interactability_blaze": "noone",
+        "can_send_in_message": true,
+        "can_reply": false,
+        "display_avatar": true
+      },
+      {
+        "type": "blocks",
+        "original_type": "regular",
+        "is_blocks_post_format": true,
+        "blog_name": "staff",
+        "blog": {
+          "name": "staff",
+          "title": "Tumblr Staff",
+          "description": "",
+          "url": "https://staff.tumblr.com/",
+          "uuid": "t:0aY0xL2Fi1OFJg4YxpmegQ",
+          "updated": 1794509909,
+          "avatar": [
+            {
+              "width": 512,
+              "height": 512,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s512x512u_c1/81e5a61444bd4691042dff4f16c1240cb65d4642.png",
+              "accessories": []
+            },
+            {
+              "width": 200,
+              "height": 200,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s200x200u_c1/9a9e1788b2b9dea80348c37fd494e908a5c180d5.png",
+              "accessories": []
+            },
+            {
+              "width": 128,
+              "height": 128,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s128x128u_c1/1e6bace6bd746e6d475ae494b9acff6329240bae.png",
+              "accessories": []
+            },
+            {
+              "width": 96,
+              "height": 96,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s96x96u_c1/6b1ad04e43e39488e96a714e697ffa23b4f689f1.png",
+              "accessories": []
+            },
+            {
+              "width": 64,
+              "height": 64,
+              "url": "https://64.media.tumblr.com/dbc619ed53b0b1f9da04189686cb10e7/e72ec0c8ebd4ace0-49/s64x64u_c1/07e3ab69e3d9c49b56066640b7f48284317eca4b.png",
+              "accessories": []
+            }
+          ],
+          "tumblrmart_accessories": {
+            "badges": [
+              {
+                "product_group": "staff-member-badge",
+                "urls": [
+                  "https://assets.tumblr.com/images/tumblrmart/badges/staff-member-badge/1.png?_v=739c51c1902ada48890dcc817ad998a6"
+                ],
+                "destination_url": "https://tumblr.com/tumblrmart/staff-member-badge"
+              }
+            ],
+            "blue_checkmark_count": 0,
+            "interaction_badge_icon_limit": 1
+          },
+          "can_show_badges": true
+        },
+        "id": 818408523445731300,
+        "id_string": "818408523445731328",
+        "is_blazed": false,
+        "is_blaze_pending": false,
+        "can_blaze": false,
+        "post_url": "https://staff.tumblr.com/post/818408523445731328",
+        "parent_post_url": "https://engineering.tumblr.com/post/818227557915901952/launch-day",
+        "slug": "",
+        "date": "2026-06-03 13:59:49 GMT",
+        "timestamp": 1780495189,
+        "state": "published",
+        "reblog_key": "1oEkp0NQ",
+        "tags": [
+          "radical speed month",
+          "rsm",
+          "radicalspeedmonth",
+          "tumblr update",
+          "tumblr replies"
+        ],
+        "short_url": "https://tmblr.co/ZE5FbyjRaZT98e00",
+        "summary": "Where's that comment?",
+        "should_open_in_legacy": false,
+        "recommended_source": null,
+        "recommended_color": null,
+        "note_count": 7597,
+        "content": [],
+        "layout": [],
+        "trail": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "Where's that comment?",
+                "subtype": "heading1"
+              },
+              {
+                "type": "text",
+                "text": "Hello Tumblr! "
+              },
+              {
+                "type": "text",
+                "text": "@jubs here, today, to tell you about a feature we're building: Comments by author!",
+                "formatting": [
+                  {
+                    "type": "bold",
+                    "start": 63,
+                    "end": 81
+                  },
+                  {
+                    "type": "mention",
+                    "start": 0,
+                    "end": 5,
+                    "blog": {
+                      "name": "jubs",
+                      "url": "https://www.tumblr.com/blog/view/jubs/",
+                      "uuid": "t:7_IOCCxSW7j2VNcxGSgl2Q"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "Comments (or replies) have been around for a while, but they have always been tucked away from your regular feed, and so we're working on a few ways to integrate them into the rest of our experience."
+              },
+              {
+                "type": "text",
+                "text": "Soon, blogs will have a Comments tab alongside Posts, Likes, and Following. There, you will be able to see posts other people have been commenting on, and, more importantly, find your own comments! This was not possible before, except through notifications if someone engaged with your comment.",
+                "formatting": [
+                  {
+                    "type": "bold",
+                    "start": 24,
+                    "end": 32
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "We're also working on a way to surface posts commented on by people you follow in your feeds. You will be able to find those in the For You tab, and later, alongside chronological posts in the Following tab."
+              },
+              {
+                "type": "text",
+                "text": "So, how do you identify those posts in the feeds? "
+              },
+              {
+                "type": "text",
+                "text": "Replied posts will show a small preview right there in your dashboard, before you click anything. "
+              },
+              {
+                "type": "image",
+                "media": [
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 1030,
+                    "height": 1506,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s1280x1920/bde5fcc74d6cbed9f11ef7118606884423d43ac1.png",
+                    "has_original_dimensions": true
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 640,
+                    "height": 936,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s640x960/90039a62dfb3c54bf3efc7f22b072a9211196fb0.png"
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 540,
+                    "height": 790,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s540x810/87e530afb43ecf50a10e6765339df258c7c9adb8.png"
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 500,
+                    "height": 731,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s500x750/5ae93cf43e4c719e1bdd85aa5bac4f53632d3c89.png"
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 400,
+                    "height": 585,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s400x600/bf5f970d056848236a8e771b1c9366ddcea3275f.png"
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 250,
+                    "height": 366,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s250x400/0c4e797481343fcd15583f0c9b6fc4ea8897357d.png"
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 100,
+                    "height": 146,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s100x200/df52eda7a1d41a21276b28df13963dd22f257424.png"
+                  },
+                  {
+                    "media_key": "b70baed40b8a42f2647f1e9727980326:bc08fda5fd4aaa10-94",
+                    "type": "image/png",
+                    "width": 75,
+                    "height": 75,
+                    "url": "https://64.media.tumblr.com/b70baed40b8a42f2647f1e9727980326/bc08fda5fd4aaa10-94/s75x75_c1/054570e5e91d14f347603f6aba4079a27cad1866.png",
+                    "cropped": true
+                  }
+                ],
+                "colors": {
+                  "c0": "ceecfb",
+                  "c1": "030304",
+                  "c2": "a6a6a6",
+                  "c3": "384654",
+                  "c4": "ffa69c"
+                }
+              },
+              {
+                "type": "image",
+                "media": [
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 602,
+                    "height": 1047,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s1280x1920/58c455711260d7dceb148657a8e8f8faea2d6b9b.png",
+                    "has_original_dimensions": true
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 552,
+                    "height": 960,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s640x960/d5303ad0839d889c1474bf2b498151e4f678ca1d.png"
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 466,
+                    "height": 810,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s540x810/d4bb448d8359b54645d47ed36d09ab2c7ee209fb.png"
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 431,
+                    "height": 750,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s500x750/52f3d6d51d3e343a00630361b5c6e56d259e5135.png"
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 345,
+                    "height": 600,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s400x600/42b767e6b41cdb52a4ebf2575df44389290c58d5.png"
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 230,
+                    "height": 400,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s250x400/b0980d5d1f6c5ac7bb18feb3177c1890d3af79c8.png"
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 100,
+                    "height": 174,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s100x200/a28d7a9e7d515a020afd49af16bb7dcc009bd2de.png"
+                  },
+                  {
+                    "media_key": "1b0af89e8b0e820c96223492c467801e:bc08fda5fd4aaa10-f1",
+                    "type": "image/png",
+                    "width": 75,
+                    "height": 75,
+                    "url": "https://64.media.tumblr.com/1b0af89e8b0e820c96223492c467801e/bc08fda5fd4aaa10-f1/s75x75_c1/5f2d988043d53a670fd754e3007822d22fe06aa6.png",
+                    "cropped": true
+                  }
+                ],
+                "colors": {
+                  "c0": "ffffff",
+                  "c1": "cdf6ff",
+                  "c2": "0079ff",
+                  "c3": "c9ced4",
+                  "c4": "a2c5d7"
+                }
+              },
+              {
+                "type": "text",
+                "text": "This is not out yet, but soon! In the meantime, tell us what you think and expect from this! ☺︎"
+              }
+            ],
+            "layout": [
+              {
+                "type": "rows",
+                "display": [
+                  {
+                    "blocks": [
+                      0
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      1
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      2
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      3
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      4
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      5
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      6
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      7
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      8,
+                      9
+                    ]
+                  },
+                  {
+                    "blocks": [
+                      10
+                    ]
+                  }
+                ]
+              }
+            ],
+            "post": {
+              "id": "817615391218155520"
+            },
+            "blog": {
+              "name": "engineering",
+              "title": "Tumblr Engineering",
+              "description": "We, y'know, build Tumblr and stuff.",
+              "url": "https://engineering.tumblr.com/",
+              "uuid": "t:CwoihvyyOxn8Mk5TUS0KDg",
+              "updated": 1795460185,
+              "avatar": [
+                {
+                  "width": 512,
+                  "height": 512,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s512x512u_c1/4f0efb70bb9d8e318903ae3eadb6fedc2eb31793.png",
+                  "accessories": []
+                },
+                {
+                  "width": 200,
+                  "height": 200,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s200x200u_c1/1a84c04fe955f3e2a69cfc5fd67e3dfb3d7a2dc5.png",
+                  "accessories": []
+                },
+                {
+                  "width": 128,
+                  "height": 128,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s128x128u_c1/8b3e059dc8d66cccb78061ca8d9e7ddb06b2b0a3.png",
+                  "accessories": []
+                },
+                {
+                  "width": 96,
+                  "height": 96,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s96x96u_c1/5c882950876353be1abeeb51ba49182f58b8de99.png",
+                  "accessories": []
+                },
+                {
+                  "width": 64,
+                  "height": 64,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s64x64u_c1/950ed96135bb5a79834be03441cebf74c2e579d2.png",
+                  "accessories": []
+                }
+              ],
+              "tumblrmart_accessories": {
+                "badges": [
+                  {
+                    "product_group": "staff-member-badge",
+                    "urls": [
+                      "https://assets.tumblr.com/images/tumblrmart/badges/staff-member-badge/1.png?_v=739c51c1902ada48890dcc817ad998a6"
+                    ],
+                    "destination_url": "https://tumblr.com/tumblrmart/staff-member-badge"
+                  }
+                ],
+                "blue_checkmark_count": 0,
+                "interaction_badge_icon_limit": 1
+              },
+              "can_show_badges": true,
+              "active": true,
+              "show_follow_action": true
+            }
+          },
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "Launch Day",
+                "subtype": "heading2"
+              },
+              {
+                "type": "text",
+                "text": "@jubs again!",
+                "formatting": [
+                  {
+                    "type": "mention",
+                    "start": 0,
+                    "end": 5,
+                    "blog": {
+                      "name": "jubs",
+                      "url": "https://www.tumblr.com/blog/view/jubs/",
+                      "uuid": "t:7_IOCCxSW7j2VNcxGSgl2Q"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "First of all, thank you all for the feedback in the original post!"
+              },
+              {
+                "type": "text",
+                "text": "Today, we're launching the new \"Comments\" tab for Blog pages, and we'll be testing a For You recommendation based on comments from people you follow. The posts will have a preview of the reply, so you know why you're seeing that post.",
+                "formatting": [
+                  {
+                    "type": "bold",
+                    "start": 32,
+                    "end": 40
+                  },
+                  {
+                    "type": "color",
+                    "start": 32,
+                    "end": 40,
+                    "hex": "#00b8ff"
+                  },
+                  {
+                    "type": "bold",
+                    "start": 85,
+                    "end": 107
+                  },
+                  {
+                    "type": "color",
+                    "start": 85,
+                    "end": 107,
+                    "hex": "#7c5cff"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "You will be able to control the new tab visibility, and whether we should include your comments in your follower's feeds, through a new setting:",
+                "formatting": [
+                  {
+                    "type": "bold",
+                    "start": 4,
+                    "end": 27
+                  }
+                ]
+              },
+              {
+                "type": "image",
+                "media": [
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 712,
+                    "height": 256,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s1280x1920/0155a6809e97ee7113e089a13986d0fdd98bc8ac.png",
+                    "has_original_dimensions": true
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 640,
+                    "height": 230,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s640x960/1b983d1477d8b7478cd3129005c362ecb7b175d2.png"
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 540,
+                    "height": 194,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s540x810/ff3542a1ab003d352843d84174848a0da29c68be.png"
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 500,
+                    "height": 180,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s500x750/46c30b84bfcd82750173d7d017ce27193184d03d.png"
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 400,
+                    "height": 144,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s400x600/909e3d5a1638af4036ea972e19f8c7fa8692e4ce.png"
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 250,
+                    "height": 90,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s250x400/11cc41234ade4c9d7117ebd13fa91ea3fe017a63.png"
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 100,
+                    "height": 36,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s100x200/5238241eabae68d9ad83364d853b55dda2cf53a9.png"
+                  },
+                  {
+                    "media_key": "bd5d92dc4ca0657b07706a8b37644e01:d633fec0a0ddd954-a0",
+                    "type": "image/png",
+                    "width": 75,
+                    "height": 75,
+                    "url": "https://64.media.tumblr.com/bd5d92dc4ca0657b07706a8b37644e01/d633fec0a0ddd954-a0/s75x75_c1/20acac92f6d109ca76b478c35723fa4bb90347b7.png",
+                    "cropped": true
+                  }
+                ],
+                "colors": {
+                  "c0": "ffffff",
+                  "c1": "e2e2e2",
+                  "c2": "a1a9b3",
+                  "c3": "8a94a0",
+                  "c4": "595959"
+                }
+              },
+              {
+                "type": "text",
+                "text": "The toggle can be found on https://www.tumblr.com/settings/blog/YOUR_BLOG or in the General Settings > Replies section, on Mobile. If you have already disabled the \"Share posts you like\" setting, the setting will default to disabled.",
+                "formatting": [
+                  {
+                    "type": "link",
+                    "start": 27,
+                    "end": 73,
+                    "url": "https://www.tumblr.com/settings/blog/YOUR_BLOG"
+                  },
+                  {
+                    "type": "bold",
+                    "start": 84,
+                    "end": 110
+                  },
+                  {
+                    "type": "color",
+                    "start": 84,
+                    "end": 110,
+                    "hex": "#00cf35"
+                  }
+                ]
+              },
+              {
+                "type": "text",
+                "text": "The new tab is only available on Web and iOS (44.8+) for now, but the toggle is available to everyone (including on Android), so you can control what other people see on your blogs, even if you don't have the new feature yet. Don't worry, we have plans to implement the tab and posts on Android, soon!"
+              },
+              {
+                "type": "text",
+                "text": "---"
+              },
+              {
+                "type": "text",
+                "text": "We want to later include these replied posts to the Following feed as well, and we're planning on adapting the current \"Include posts liked by the blogs you follow\" toggle to also consider comments, in case you don't want to see shared comments from people you follow."
+              },
+              {
+                "type": "image",
+                "media": [
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 628,
+                    "height": 174,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s640x960/6b3f98923cf94c48ef6219835249438900c5321d.png",
+                    "has_original_dimensions": true
+                  },
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 540,
+                    "height": 150,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s540x810/a3285b65c025eb59eb71283303a10a7631448dea.png"
+                  },
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 500,
+                    "height": 139,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s500x750/cde22fe70fad529ac71fc22f0f15979525f0dc17.png"
+                  },
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 400,
+                    "height": 111,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s400x600/fbb2f703783135701ff078cbb4e83b249859ec1e.png"
+                  },
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 250,
+                    "height": 69,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s250x400/b5b37bdf832556354bfba58b43d306af758e06e1.png"
+                  },
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 100,
+                    "height": 28,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s100x200/b0fcdaaa19e555d2f2b4adb1fb52e7143b14c4e5.png"
+                  },
+                  {
+                    "media_key": "0da9b7cb30bd013f16962a08037f3fb5:d633fec0a0ddd954-73",
+                    "type": "image/png",
+                    "width": 75,
+                    "height": 75,
+                    "url": "https://64.media.tumblr.com/0da9b7cb30bd013f16962a08037f3fb5/d633fec0a0ddd954-73/s75x75_c1/f7b7e2208dc07d4b477fa833f294fc07d61ea2b1.png",
+                    "cropped": true
+                  }
+                ],
+                "colors": {
+                  "c0": "ffffff",
+                  "c1": "c3c8cf",
+                  "c2": "e8eaed",
+                  "c3": "a1a1a1",
+                  "c4": "5b5b5b"
+                }
+              },
+              {
+                "type": "text",
+                "text": "What do you think? As always, we appreciate your thoughts, keep 'em coming!"
+              }
+            ],
+            "layout": [],
+            "post": {
+              "id": "818227557915901952"
+            },
+            "blog": {
+              "name": "engineering",
+              "title": "Tumblr Engineering",
+              "description": "We, y'know, build Tumblr and stuff.",
+              "url": "https://engineering.tumblr.com/",
+              "uuid": "t:CwoihvyyOxn8Mk5TUS0KDg",
+              "updated": 1795460185,
+              "avatar": [
+                {
+                  "width": 512,
+                  "height": 512,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s512x512u_c1/4f0efb70bb9d8e318903ae3eadb6fedc2eb31793.png",
+                  "accessories": []
+                },
+                {
+                  "width": 200,
+                  "height": 200,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s200x200u_c1/1a84c04fe955f3e2a69cfc5fd67e3dfb3d7a2dc5.png",
+                  "accessories": []
+                },
+                {
+                  "width": 128,
+                  "height": 128,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s128x128u_c1/8b3e059dc8d66cccb78061ca8d9e7ddb06b2b0a3.png",
+                  "accessories": []
+                },
+                {
+                  "width": 96,
+                  "height": 96,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s96x96u_c1/5c882950876353be1abeeb51ba49182f58b8de99.png",
+                  "accessories": []
+                },
+                {
+                  "width": 64,
+                  "height": 64,
+                  "url": "https://64.media.tumblr.com/6739c7ae038e9ff935a86a86cd89a27c/26bb002b0950f666-f6/s64x64u_c1/950ed96135bb5a79834be03441cebf74c2e579d2.png",
+                  "accessories": []
+                }
+              ],
+              "tumblrmart_accessories": {
+                "badges": [
+                  {
+                    "product_group": "staff-member-badge",
+                    "urls": [
+                      "https://assets.tumblr.com/images/tumblrmart/badges/staff-member-badge/1.png?_v=739c51c1902ada48890dcc817ad998a6"
+                    ],
+                    "destination_url": "https://tumblr.com/tumblrmart/staff-member-badge"
+                  }
+                ],
+                "blue_checkmark_count": 0,
+                "interaction_badge_icon_limit": 1
+              },
+              "can_show_badges": true,
+              "active": true,
+              "show_follow_action": false
+            }
+          }
+        ],
+        "can_like": false,
+        "interactability_reblog": "everyone",
+        "can_reblog": false,
+        "interactability_blaze": "noone",
+        "can_send_in_message": true,
+        "can_reply": false,
+        "display_avatar": true
+      }
+    ]
+  }
+}

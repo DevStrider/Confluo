@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "status": 200,
+    "msg": "OK"
+  },
+  "response": {
+    "user": {
+      "name": "confluo",
+      "likes": 0,
+      "following": 12,
+      "default_post_format": "html",
+      "blogs": [
+        {
+          "name": "confluo",
+          "title": "Confluo",
+          "url": "https://confluo.tumblr.com/",
+          "primary": true
+        }
+      ]
+    }
+  }
+}

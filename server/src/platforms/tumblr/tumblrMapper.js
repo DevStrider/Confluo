@@ -1,0 +1,53 @@
+// Turns a Tumblr NPF post into the shared NormalizedPost shape.
+// NPF = "Neue Post Format": a post is a list of content blocks (text, image,
+// video, link, ...). A reblog keeps the original post's blocks in `trail`.
+
+function mediaFromBlock(block) {
+  if (block.type === 'image' && block.media?.[0]?.url) {
+    const best = block.media[0]; // Tumblr lists the largest size first
+    return { type: 'image', url: best.url, thumbnailUrl: null, width: best.width ?? null, height: best.height ?? null };
+  }
+  if (block.type === 'video') {
+    const poster = block.poster?.[0]?.url ?? null;
+    if (block.media?.url) {
+      // Hosted by Tumblr: a direct MP4 the app can play itself.
+      return { type: 'video', url: block.media.url, thumbnailUrl: poster, width: block.media.width ?? null, height: block.media.height ?? null };
+    }
+    if (block.url) {
+      // External (YouTube, Vimeo, ...): the app opens it instead of playing it.
+      return { type: 'embed', url: block.url, thumbnailUrl: poster, width: null, height: null };
+    }
+  }
+  return null;
+}
+
+/**
+ * @returns {import('../normalizedPost.js').NormalizedPost}
+ * @throws {Error} when the post lacks its id, blog or timestamp
+ */
+export function mapTumblrPost(post) {
+  if (!post?.id_string || !post.blog_name || typeof post.timestamp !== 'number') {
+    throw new Error(`Unusable Tumblr post ${post?.id_string ?? '(no id)'}`);
+  }
+
+  // Original (trail) blocks first, then whatever the reblogger added.
+  const blocks = [...(post.trail ?? []).flatMap((t) => t.content ?? []), ...(post.content ?? [])];
+
+  const texts = blocks.filter((b) => b.type === 'text' && b.text?.trim()).map((b) => b.text);
+  const media = blocks.map(mediaFromBlock).filter(Boolean);
+  const kind = media.some((m) => m.type !== 'image') ? 'video' : media.length > 0 ? 'photo' : 'text';
+
+  return {
+    platform: 'tumblr',
+    platformPostId: post.id_string,
+    kind,
+    authorId: post.blog?.uuid ?? post.blog_name,
+    authorName: post.blog_name,
+    authorAvatarUrl: `https://api.tumblr.com/v2/blog/${post.blog_name}/avatar/64`,
+    title: null,
+    text: texts.length > 0 ? texts.join('\n\n') : null,
+    postUrl: post.post_url,
+    createdAt: new Date(post.timestamp * 1000).toISOString(),
+    media,
+  };
+}
