@@ -5,8 +5,7 @@ import { ensureFreshToken } from '../auth/tokenService.js';
 import { getAccounts } from '../db/accountsRepo.js';
 import { upsertPosts } from '../db/postsRepo.js';
 import { ApiError } from '../http/fetchJson.js';
-
-const LABELS = { twitch: 'Twitch', tumblr: 'Tumblr' };
+import { LABELS } from '../platforms/platforms.js';
 
 async function fetchPosts({ db, account, source, provider, fetchFn }) {
   const token = await ensureFreshToken({ db, account, provider, fetchFn });
@@ -47,7 +46,11 @@ export async function refreshFeed({ db, userId, sources, providers, fetchFn }) {
     accounts.map(async (account) => {
       const { platform } = account;
       const posts = await fetchPosts({ db, account, source: sources[platform], provider: providers[platform], fetchFn });
-      return upsertPosts(db, userId, posts);
+      // Disconnected (or switched to another account) while we were fetching?
+      const stillLinked = getAccounts(db, userId).some(
+        (a) => a.platform === platform && a.platformUserId === account.platformUserId,
+      );
+      return upsertPosts(db, userId, stillLinked ? posts : []);
     }),
   );
 

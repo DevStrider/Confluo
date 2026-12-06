@@ -1,7 +1,11 @@
 // Entry point: `npm start` (reads server/.env).
 import { createApp } from './app.js';
+import { createProviders } from './auth/providers.js';
+import { createStateStore } from './auth/stateStore.js';
 import { loadConfig } from './config.js';
 import { openDatabase } from './db/database.js';
+import { createTumblrSource } from './platforms/tumblr/tumblrSource.js';
+import { createTwitchSource } from './platforms/twitch/twitchSource.js';
 
 let config;
 try {
@@ -11,11 +15,23 @@ try {
   process.exit(1);
 }
 
-const db = openDatabase(config.dbPath);
+const app = createApp({
+  config,
+  db: openDatabase(config.dbPath),
+  fetchFn: fetch,
+  providers: createProviders(config),
+  stateStore: createStateStore(),
+  sources: {
+    twitch: createTwitchSource({ clientId: config.twitch.clientId, fetchFn: fetch }),
+    tumblr: createTumblrSource({ fetchFn: fetch }),
+  },
+});
 
-// The Twitch/Tumblr clients are wired in with the routes (Task 8).
-const app = createApp({ config, db });
-
-app.listen(config.port, () => {
+app.listen(config.port, (err) => {
+  if (err) {
+    const inUse = err.code === 'EADDRINUSE';
+    console.error(inUse ? `Port ${config.port} is already in use. Is the server already running?` : err.message);
+    process.exit(1);
+  }
   console.log(`Confluo server on http://localhost:${config.port}`);
 });

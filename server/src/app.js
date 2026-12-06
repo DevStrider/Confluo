@@ -1,22 +1,26 @@
 import express from 'express';
 
-import { errorHandler } from './middleware/errorHandler.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
+import { authRoutes } from './routes/authRoutes.js';
+import { feedRoutes } from './routes/feedRoutes.js';
+import { sessionRoutes } from './routes/sessionRoutes.js';
 
 /**
  * Builds the Express app. Dependencies are passed in (not imported) so tests
  * can swap the database and the platform clients for fakes.
  *
- * @param {{ db?, config?, sources?, providers?, fetchFn?, stateStore? }} deps
+ * @param {{ db, config, sources, providers, fetchFn, stateStore }} deps
  */
-// eslint-disable-next-line no-unused-vars
 export function createApp(deps) {
   const app = express();
   app.use(express.json());
 
   app.get('/health', (req, res) => res.json({ ok: true }));
+  app.use(sessionRoutes(deps));
+  app.use(authRoutes(deps));
+  app.use(feedRoutes(deps));
 
-  // Routers for sessions, OAuth and the feed are mounted here in Task 8.
-
+  app.use(notFound);
   app.use(errorHandler);
   return app;
 }
