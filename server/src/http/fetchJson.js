@@ -46,7 +46,13 @@ export async function fetchJson(fetchFn, url, { platform, method = 'GET', header
     throw new ApiError(platform, 0, `Could not reach ${platform}`);
   }
 
-  const raw = await res.text();
+  let raw;
+  try {
+    raw = await res.text();
+  } catch {
+    // The connection dropped or the timeout fired while the body was downloading.
+    throw new ApiError(platform, 0, `Could not reach ${platform}`);
+  }
   let parsed = null;
   try {
     parsed = raw ? JSON.parse(raw) : null;

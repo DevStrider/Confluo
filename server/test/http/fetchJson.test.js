@@ -71,6 +71,22 @@ test('timeout becomes ApiError status 0', async () => {
   );
 });
 
+test('body that fails mid-download becomes ApiError status 0', async () => {
+  const broken = async () =>
+    new Response(
+      new ReadableStream({
+        start(c) {
+          c.error(new TypeError('terminated'));
+        },
+      }),
+      { status: 200 },
+    );
+  await assert.rejects(
+    fetchJson(broken, 'https://flaky/', { platform: 'tumblr' }),
+    (e) => e instanceof ApiError && e.status === 0 && /Could not reach tumblr/.test(e.message),
+  );
+});
+
 test('ApiError keeps platform, status and name', () => {
   const e = new ApiError('tumblr', 500, 'boom');
   assert.equal(e.platform, 'tumblr');
