@@ -99,3 +99,7 @@ test('no text, no media → null text, kind text; blog without uuid falls back t
   assert.deepEqual(p.media, []);
   assert.equal(p.authorId, 'nasa');
 });
+
+test('a post without its link is rejected (the database requires it)', () => {
+  assert.throws(() => mapTumblrPost({ ...photo, post_url: undefined }), /Unusable Tumblr post/);
+});

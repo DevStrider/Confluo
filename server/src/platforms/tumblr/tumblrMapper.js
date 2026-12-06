@@ -23,10 +23,10 @@ function mediaFromBlock(block) {
 
 /**
  * @returns {import('../normalizedPost.js').NormalizedPost}
- * @throws {Error} when the post lacks its id, blog or timestamp
+ * @throws {Error} when the post lacks its id, blog, link or timestamp
  */
 export function mapTumblrPost(post) {
-  if (!post?.id_string || !post.blog_name || typeof post.timestamp !== 'number') {
+  if (!post?.id_string || !post.blog_name || !post.post_url || typeof post.timestamp !== 'number') {
     throw new Error(`Unusable Tumblr post ${post?.id_string ?? '(no id)'}`);
   }
 
