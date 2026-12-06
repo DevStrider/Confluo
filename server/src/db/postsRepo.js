@@ -10,7 +10,8 @@ const MAX_LIMIT = 500;
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {number} userId
  * @param {import('../platforms/normalizedPost.js').NormalizedPost[]} posts
- * @returns {{ inserted: number, updated: number }}
+ * @returns {{ inserted: number, updated: number, added: number }}
+ *   inserted/updated = rows in the database; added = posts new to this user's feed
  */
 export function upsertPosts(db, userId, posts, now = new Date()) {
   const fetchedAt = now.toISOString();
@@ -35,6 +36,7 @@ export function upsertPosts(db, userId, posts, now = new Date()) {
   return inTransaction(db, () => {
     let inserted = 0;
     let updated = 0;
+    let added = 0;
     for (const p of posts) {
       // One format for every stored date, so "created_at < before" compares correctly.
       const createdAt = new Date(p.createdAt).toISOString();
@@ -63,9 +65,9 @@ export function upsertPosts(db, userId, posts, now = new Date()) {
       (p.media ?? []).forEach((m, position) => {
         insertMedia.run(postId, position, m.type, m.url, m.thumbnailUrl ?? null, m.width ?? null, m.height ?? null);
       });
-      linkUser.run(userId, postId);
+      added += Number(linkUser.run(userId, postId).changes); // 0 if it was already in their feed
     }
-    return { inserted, updated };
+    return { inserted, updated, added };
   });
 }
 

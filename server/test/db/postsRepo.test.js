@@ -25,10 +25,11 @@ const count = (db, table) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).ge
 test('upsert twice keeps one row', () => {
   const db = openDatabase(':memory:');
   const uid = userId(db);
-  assert.deepEqual(upsertPosts(db, uid, [post('1', '2026-12-01T00:00:00.000Z')]), { inserted: 1, updated: 0 });
+  assert.deepEqual(upsertPosts(db, uid, [post('1', '2026-12-01T00:00:00.000Z')]), { inserted: 1, updated: 0, added: 1 });
   assert.deepEqual(upsertPosts(db, uid, [post('1', '2026-12-01T00:00:00.000Z', { text: 'edited' })]), {
     inserted: 0,
     updated: 1,
+    added: 0,
   });
   assert.equal(count(db, 'posts'), 1);
   assert.equal(count(db, 'media'), 1);
@@ -119,7 +120,8 @@ test('same post fetched by two users is stored once and linked twice', () => {
   const a = userId(db);
   const b = userId(db);
   upsertPosts(db, a, [post('1', '2026-12-01T00:00:00.000Z')]);
-  assert.deepEqual(upsertPosts(db, b, [post('1', '2026-12-01T00:00:00.000Z')]), { inserted: 0, updated: 1 });
+  // Already in the database (updated), but new to b's feed (added).
+  assert.deepEqual(upsertPosts(db, b, [post('1', '2026-12-01T00:00:00.000Z')]), { inserted: 0, updated: 1, added: 1 });
   assert.equal(count(db, 'posts'), 1);
   assert.equal(queryFeed(db, b, {}).length, 1);
 });
