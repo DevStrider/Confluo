@@ -12,9 +12,16 @@ import '../../state/feed_controller.dart';
 import '../home_shell.dart';
 import '../widgets/common.dart';
 import '../widgets/sea_app_bar.dart';
+import '../widgets/fade_slide_in.dart';
 import '../widgets/shuriken_refresh.dart';
 import 'filter_sheet.dart';
 import 'post_card.dart';
+
+/// Which posts already eased in (shared across rebuilds of the feed).
+final _entrances = EntranceMemory();
+
+/// Only the first screenful animates; further down, posts appear instantly.
+const _animatedPosts = 8;
 
 /// The merged timeline from every connected account, newest first.
 class FeedScreen extends StatelessWidget {
@@ -103,9 +110,18 @@ class FeedScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 16),
             sliver: SliverList.builder(
               itemCount: posts.length,
-              itemBuilder:
-                  (context, i) =>
-                      PostCard(post: posts[i], onAuthorTap: () => feed.showOnlyAuthor(posts[i].authorKey)),
+              itemBuilder: (context, i) {
+                final post = posts[i];
+                // A new load or a new filter object starts a new "generation" of entrances.
+                final generation =
+                    '${feed.fetchedAt?.microsecondsSinceEpoch}|${identityHashCode(feed.filter)}';
+                return FadeSlideIn(
+                  key: ValueKey(post.key),
+                  animate: i < _animatedPosts && _entrances.firstTime(generation, post.key),
+                  delay: Duration(milliseconds: 40 * i.clamp(0, _animatedPosts)),
+                  child: PostCard(post: post, onAuthorTap: () => feed.showOnlyAuthor(post.authorKey)),
+                );
+              },
             ),
           ),
       ],

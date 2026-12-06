@@ -76,27 +76,30 @@ class _AnimatedSeaState extends State<AnimatedSea> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      width: double.infinity,
-      child: AnimatedBuilder(
-        animation: _c,
-        builder:
-            (context, _) => Stack(
-              fit: StackFit.expand,
-              children: [
-                for (var i = 0; i < widget.colors.length; i++)
-                  CustomPaint(
-                    painter: WavePainter(
-                      color: widget.colors[i],
-                      phase: (i.isEven ? _c.value : -_c.value) + i * 0.33,
-                      amplitude: 7.0 - i,
-                      wavelength: 140.0 + i * 40,
-                      baseline: 0.35 + i * 0.2,
+    // Own layer: the waves repaint every frame, the rest of the screen doesn't have to.
+    return RepaintBoundary(
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder:
+              (context, _) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  for (var i = 0; i < widget.colors.length; i++)
+                    CustomPaint(
+                      painter: WavePainter(
+                        color: widget.colors[i],
+                        phase: (i.isEven ? _c.value : -_c.value) + i * 0.33,
+                        amplitude: 7.0 - i,
+                        wavelength: 140.0 + i * 40,
+                        baseline: 0.35 + i * 0.2,
+                      ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+        ),
       ),
     );
   }

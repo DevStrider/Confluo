@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -23,6 +24,13 @@ class AppTheme {
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.mist,
+      // iOS: the native slide with swipe-back. Android: a soft fade + slide.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       textTheme: base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.abyss),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.white,

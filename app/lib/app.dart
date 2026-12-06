@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/motion.dart';
 import 'core/widgets/crew_icon.dart';
 import 'core/widgets/waves.dart';
 import 'services/account_store.dart';
@@ -68,7 +69,17 @@ class _RootState extends State<_Root> {
     } else {
       child = const HomeShell();
     }
-    return AnimatedSwitcher(duration: const Duration(milliseconds: 350), child: child);
+    return AnimatedSwitcher(
+      duration: Motion.medium,
+      switchInCurve: Motion.enter,
+      switchOutCurve: Motion.exit,
+      transitionBuilder:
+          (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(scale: Tween(begin: 0.98, end: 1.0).animate(animation), child: child),
+          ),
+      child: child,
+    );
   }
 }
 

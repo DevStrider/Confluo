@@ -1,9 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/motion.dart';
 import '../../core/widgets/crew_icon.dart';
+
+const _indicatorWidth = 28.0;
+
+/// Gap between the orange wave and the bottom of the bar.
+const _indicatorBottom = 4.0;
 
 class SeaNavItem {
   const SeaNavItem({required this.icon, required this.label, this.badge = 0});
@@ -17,11 +24,22 @@ class SeaNavItem {
 /// an indicator for the active tab, but drawn as a small sea wave and with
 /// a rolling wave line along the top edge.
 class SeaNavBar extends StatelessWidget {
-  const SeaNavBar({super.key, required this.items, required this.currentIndex, required this.onTap});
+  const SeaNavBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    this.position,
+  });
 
   final List<SeaNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
+
+  /// Live page position (e.g. 1.5 = between tab 1 and 2). The orange wave
+  /// follows it, so it glides along with a swipe or a tap. Without it the
+  /// wave sits under [currentIndex].
+  final ValueListenable<double>? position;
 
   @override
   Widget build(BuildContext context) {
@@ -37,13 +55,46 @@ class SeaNavBar extends StatelessWidget {
             const SizedBox(height: 6, width: double.infinity, child: CustomPaint(painter: _TopWaveLine())),
             SizedBox(
               height: 58,
-              child: Row(
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Expanded(
-                      child: _NavButton(item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
-                    ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final itemWidth = box.maxWidth / items.length;
+                  return Stack(
+                    children: [
+                      Row(
+                        children: [
+                          for (var i = 0; i < items.length; i++)
+                            Expanded(
+                              child: _NavButton(
+                                item: items[i],
+                                selected: i == currentIndex,
+                                onTap: () => onTap(i),
+                              ),
+                            ),
+                        ],
+                      ),
+                      ValueListenableBuilder<double>(
+                        valueListenable: position ?? ValueNotifier(currentIndex.toDouble()),
+                        builder: (context, page, _) {
+                          // Stretches a little mid-way between two tabs, like a wave in motion.
+                          final between = page - page.floorToDouble();
+                          final width = _indicatorWidth * (1 + 0.6 * math.sin(math.pi * between));
+                          return Positioned(
+                            left: (page + 0.5) * itemWidth - width / 2,
+                            bottom: _indicatorBottom,
+                            child: IgnorePointer(
+                              child: SizedBox(
+                                key: const ValueKey('tab-indicator'),
+                                width: width,
+                                height: 5,
+                                child: const CustomPaint(painter: _WaveIndicator()),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -73,7 +124,7 @@ class _NavButton extends StatelessWidget {
         containedInkWell: true,
         splashColor: AppColors.foam,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Badge(
               isLabelVisible: item.badge > 0,
@@ -81,7 +132,8 @@ class _NavButton extends StatelessWidget {
               backgroundColor: AppColors.hatBand,
               child: AnimatedScale(
                 scale: selected ? 1.12 : 1,
-                duration: const Duration(milliseconds: 180),
+                duration: Motion.quick,
+                curve: Motion.enter,
                 child: CrewIcon(item.icon, size: 24, color: color),
               ),
             ),
@@ -95,11 +147,9 @@ class _NavButton extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            AnimatedOpacity(
-              opacity: selected ? 1 : 0,
-              duration: const Duration(milliseconds: 180),
-              child: const SizedBox(width: 28, height: 5, child: CustomPaint(painter: _WaveIndicator())),
-            ),
+            // Room for the shared orange wave, drawn by SeaNavBar on top.
+            const SizedBox(height: 5),
+            const SizedBox(height: _indicatorBottom),
           ],
         ),
       ),
