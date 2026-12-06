@@ -86,7 +86,7 @@ class SeaNavBar extends StatelessWidget {
                                 key: const ValueKey('tab-indicator'),
                                 width: width,
                                 height: 5,
-                                child: const CustomPaint(painter: _WaveIndicator()),
+                                child: CustomPaint(painter: TabWavePainter(page)),
                               ),
                             ),
                           );
@@ -182,15 +182,29 @@ class _TopWaveLine extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Small wave under the active tab icon, in Naruto orange.
-class _WaveIndicator extends CustomPainter {
-  const _WaveIndicator();
+/// The orange wave under the active tab. It ripples as it travels: the
+/// crests run along with [page] (the live tab position) and swell mid-way,
+/// then settle back into the same calm shape on every tab.
+class TabWavePainter extends CustomPainter {
+  const TabWavePainter(this.page);
+
+  final double page;
+
+  /// How many crests roll through on the way from one tab to the next.
+  static const _ripplesPerTab = 2;
+
+  /// Height of the wave at [x], relative to its middle line.
+  double offsetAt(double x, double width) {
+    final swell = 1 + 0.9 * math.sin(math.pi * (page - page.floorToDouble()));
+    return 1.6 * swell * math.sin(2 * math.pi * (2 * x / width - _ripplesPerTab * page));
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final path = Path()..moveTo(0, size.height / 2);
-    for (double x = 0; x <= size.width; x += 1) {
-      path.lineTo(x, size.height / 2 + 1.6 * math.sin(2 * math.pi * x / (size.width / 2)));
+    final middle = size.height / 2;
+    final path = Path()..moveTo(0, middle + offsetAt(0, size.width));
+    for (double x = 1; x <= size.width; x += 1) {
+      path.lineTo(x, middle + offsetAt(x, size.width));
     }
     canvas.drawPath(
       path,
@@ -203,5 +217,5 @@ class _WaveIndicator extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(TabWavePainter old) => old.page != page;
 }

@@ -175,4 +175,56 @@ void main() {
     expect(atExplore - atFeed, moreOrLessEquals(200, epsilon: 1), reason: 'one tab = 400 / 2');
     expect(halfway - atFeed, moreOrLessEquals(100, epsilon: 1));
   });
+
+  test('the sea continues from one tab into the next', () {
+    const width = 393.0; // odd on purpose
+    for (final (wavelength, phase) in [(140.0, 0.1), (180.0, -0.4), (220.0, 0.9)]) {
+      double surface(int page, double x) => WavePainter(
+        color: Colors.white,
+        phase: phase,
+        wavelength: wavelength,
+        page: page,
+      ).surfaceAt(x, const Size(width, 46), 0.37);
+      for (var page = 0; page < 3; page++) {
+        expect(surface(page, width), moreOrLessEquals(surface(page + 1, 0), epsilon: 1e-6));
+      }
+    }
+  });
+
+  testWidgets('both tabs keep their waves rolling while you swipe between them', (t) async {
+    await t.pumpWidget(
+      wrap(
+        TabStack(index: 0, onChanged: (_) {}, children: const [AnimatedSea(), AnimatedSea(), AnimatedSea()]),
+      ),
+    );
+    List<bool> ticking() => [
+      for (final e in find.byType(AnimatedSea).evaluate()) TickerMode.valuesOf(e).enabled,
+    ];
+    List<int> pages() => [
+      for (final p in t.widgetList<CustomPaint>(
+        find.descendant(of: find.byType(AnimatedSea), matching: find.byType(CustomPaint)),
+      ))
+        (p.painter! as WavePainter).page,
+    ];
+    final finger = await t.startGesture(const Offset(600, 300));
+    await finger.moveBy(const Offset(-50, 0));
+    await finger.moveBy(const Offset(-250, 0));
+    await t.pump();
+    expect(ticking(), [true, true]);
+    expect(pages().toSet(), {0, 1}, reason: 'each tab shows its own stretch of the sea');
+    await finger.up();
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  test('the orange wave ripples between tabs and rests in the same shape on each', () {
+    double at(double page, double x) => TabWavePainter(page).offsetAt(x, 28);
+    double tallest(double page) =>
+        [for (var x = 0.0; x <= 28; x += 0.5) at(page, x).abs()].reduce((a, b) => a > b ? a : b);
+    for (var x = 0.0; x <= 28; x += 4) {
+      expect(at(0, x), moreOrLessEquals(at(1, x), epsilon: 1e-6));
+      expect(at(0, x), moreOrLessEquals(at(3, x), epsilon: 1e-6));
+    }
+    expect(at(0.1, 7), isNot(moreOrLessEquals(at(0, 7), epsilon: 0.1)), reason: 'crests travel');
+    expect(tallest(0.5), greaterThan(tallest(0) * 1.5), reason: 'bigger swell mid-way');
+  });
 }

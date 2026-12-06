@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/motion.dart';
-
 import '../core/widgets/crew_icon.dart';
+import '../core/widgets/waves.dart';
 import '../state/feed_controller.dart';
 import 'accounts/accounts_screen.dart';
 import 'explore/explore_screen.dart';
@@ -23,7 +23,8 @@ class HomeTabs extends ValueNotifier<int> {
 
 /// The four tabs side by side: swipe between them, or tap the tab bar and
 /// the page slides there the same way. Every tab keeps its state and scroll
-/// position, and only the visible one runs its animations (the waves).
+/// position. Only tabs on screen run their animations: one at rest, two
+/// during a swipe, whose headers then show one continuous sea.
 /// [position] follows the page live (1.5 = halfway between tab 1 and 2),
 /// which is what moves the orange wave in the tab bar.
 class TabStack extends StatefulWidget {
@@ -47,11 +48,15 @@ class TabStack extends StatefulWidget {
 class _TabStackState extends State<TabStack> {
   late final PageController _pages = PageController(initialPage: widget.index)..addListener(_publish);
 
+  late final ValueNotifier<double> _page = ValueNotifier(widget.index.toDouble());
+
   /// Set while sliding to a tapped tab, so the tabs passed on the way aren't reported.
   int? _slidingTo;
 
   void _publish() {
-    if (_pages.hasClients && _pages.page != null) widget.position?.value = _pages.page!;
+    if (!_pages.hasClients || _pages.page == null) return;
+    _page.value = _pages.page!;
+    widget.position?.value = _pages.page!;
   }
 
   @override
@@ -77,6 +82,7 @@ class _TabStackState extends State<TabStack> {
   @override
   void dispose() {
     _pages.dispose();
+    _page.dispose();
     super.dispose();
   }
 
@@ -89,7 +95,14 @@ class _TabStackState extends State<TabStack> {
       },
       children: [
         for (var i = 0; i < widget.children.length; i++)
-          _KeepAlive(child: TickerMode(enabled: i == widget.index, child: widget.children[i])),
+          _KeepAlive(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _page,
+              // Just under 1, so rounding at rest can't leave a neighbour running.
+              builder: (context, page, child) => TickerMode(enabled: (page - i).abs() < 0.999, child: child!),
+              child: SeaPage(page: i, child: widget.children[i]),
+            ),
+          ),
       ],
     );
   }
