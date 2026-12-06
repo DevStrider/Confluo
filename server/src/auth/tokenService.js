@@ -25,6 +25,6 @@ export async function ensureFreshToken({ db, account, provider, fetchFn, now = D
     }
     throw err;
   }
-  updateTokens(db, account.id, tokens);
+  updateTokens(db, account, tokens);
   return tokens.accessToken;
 }

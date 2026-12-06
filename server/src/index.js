@@ -27,7 +27,9 @@ const app = createApp({
   },
 });
 
-app.listen(config.port, (err) => {
+// Only this computer can connect (simulators and ngrok count as local), not
+// everyone on the same Wi-Fi.
+app.listen(config.port, '127.0.0.1', (err) => {
   if (err) {
     const inUse = err.code === 'EADDRINUSE';
     console.error(inUse ? `Port ${config.port} is already in use. Is the server already running?` : err.message);

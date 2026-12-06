@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ensureFreshToken } from '../../src/auth/tokenService.js';
 import { createProviders } from '../../src/auth/providers.js';
 import { openDatabase } from '../../src/db/database.js';
-import { createSession, getAccounts, getUserIdBySession, saveAccount } from '../../src/db/accountsRepo.js';
+import { createSession, deleteAccount, getAccounts, getUserIdBySession, saveAccount } from '../../src/db/accountsRepo.js';
 import { ApiError } from '../../src/http/fetchJson.js';
 import { fakeFetch } from '../helpers/fakeFetch.js';
 
@@ -66,4 +66,21 @@ test('being offline or rate limited, or a platform outage, is not a login proble
     const f = fakeFetch({ [TOKEN_URL]: { status, body: {} } });
     await assert.rejects(run(setup({ expiresAt: NOW - 1 }), f), (e) => e.status === status);
   }
+});
+
+test('renewing a token never overwrites an account linked in the meantime', async () => {
+  const s = setup({ expiresAt: NOW - 1 });
+  const other = getUserIdBySession(s.db, createSession(s.db));
+  const f = fakeFetch({
+    [TOKEN_URL]: () => {
+      // While Twitch answers, zoro disconnects and someone else links an account (SQLite reuses the row id).
+      deleteAccount(s.db, 1, 'twitch');
+      saveAccount(s.db, other, { platform: 'twitch', platformUserId: '7', username: 'nami', accessToken: 'NAMI', refreshToken: 'NAMI-R' });
+      return { body: { access_token: 'ZORO-NEW', refresh_token: 'R2', expires_in: 100 } };
+    },
+  });
+  await run(s, f);
+  const [nami] = getAccounts(s.db, other);
+  assert.equal(nami.id, s.account.id, 'same row id, or this test proves nothing');
+  assert.equal(nami.accessToken, 'NAMI');
 });

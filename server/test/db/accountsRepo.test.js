@@ -52,7 +52,7 @@ test('updateTokens changes only the tokens', () => {
   const uid = getUserIdBySession(db, createSession(db));
   saveAccount(db, uid, twitch);
   const [acc] = getAccounts(db, uid);
-  updateTokens(db, acc.id, { accessToken: 'NEW', refreshToken: 'R2', expiresAt: 5000 });
+  updateTokens(db, acc, { accessToken: 'NEW', refreshToken: 'R2', expiresAt: 5000 });
   const [after] = getAccounts(db, uid);
   assert.equal(after.accessToken, 'NEW');
   assert.equal(after.refreshToken, 'R2');

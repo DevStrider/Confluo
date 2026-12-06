@@ -52,13 +52,16 @@ export function getAccounts(db, userId) {
     .map(toAccount);
 }
 
-export function updateTokens(db, accountId, { accessToken, refreshToken, expiresAt }) {
-  db.prepare('UPDATE accounts SET access_token = ?, refresh_token = ?, expires_at = ? WHERE id = ?').run(
-    accessToken,
-    refreshToken ?? null,
-    expiresAt ?? null,
-    accountId,
-  );
+/**
+ * Saves renewed tokens, but only if the row still holds the login they were
+ * renewed from. It may have been disconnected meanwhile, and SQLite can reuse
+ * its id for someone else's account.
+ * @param {{ id: number, accessToken: string }} account as read before renewing
+ */
+export function updateTokens(db, account, { accessToken, refreshToken, expiresAt }) {
+  db.prepare(
+    'UPDATE accounts SET access_token = ?, refresh_token = ?, expires_at = ? WHERE id = ? AND access_token = ?',
+  ).run(accessToken, refreshToken ?? null, expiresAt ?? null, account.id, account.accessToken);
 }
 
 /** Unlinks a platform and removes that platform's posts from the user's feed. */
