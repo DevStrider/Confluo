@@ -75,6 +75,7 @@ class FeedScreen extends StatelessWidget {
             child: _Banner(
               icon: const CrewIcon(CrewIcons.chakraSpiral, color: AppColors.ninjaOrange),
               message: message,
+              action: TextButton(onPressed: feed.loading ? null : refresh, child: const Text('Retry')),
             ),
           ),
         for (final e in feed.errors)
@@ -82,7 +83,13 @@ class FeedScreen extends StatelessWidget {
             child: _Banner(
               icon: const Icon(Icons.warning_amber_rounded, color: AppColors.ninjaOrange),
               message: e.message,
-              showReconnect: e.needsReconnect,
+              action:
+                  e.needsReconnect
+                      ? TextButton(
+                        onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
+                        child: const Text('Reconnect'),
+                      )
+                      : null,
             ),
           ),
         if (!accounts.hasAnyFeed && accounts.offlineAtStart)
@@ -214,11 +221,11 @@ class _ActiveFilters extends StatelessWidget {
 }
 
 class _Banner extends StatelessWidget {
-  const _Banner({required this.icon, required this.message, this.showReconnect = false});
+  const _Banner({required this.icon, required this.message, this.action});
 
   final Widget icon;
   final String message;
-  final bool showReconnect;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -235,11 +242,7 @@ class _Banner extends StatelessWidget {
           icon,
           const SizedBox(width: 10),
           Expanded(child: Text(message, style: const TextStyle(fontSize: 13.5))),
-          if (showReconnect)
-            TextButton(
-              onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
-              child: const Text('Reconnect'),
-            ),
+          if (action != null) action!,
         ],
       ),
     );

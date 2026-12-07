@@ -91,4 +91,27 @@ void main() {
     expect(svg.colorFilter, const ColorFilter.mode(Color(0xFF9146FF), BlendMode.srcIn));
     expect(find.bySemanticsLabel(RegExp('Twitch')), findsWidgets);
   });
+
+  testWidgets('a post with nothing to show says where to see it', (t) async {
+    Widget blank(String text) => MaterialApp(
+      home: Scaffold(
+        body: PostCard(
+          post: Post(
+            id: '1',
+            platform: SocialPlatform.tumblr,
+            accountId: 'tumblr:me',
+            authorName: 'luffy',
+            authorHandle: 'luffy',
+            text: text,
+            createdAt: DateTime(2026, 12, 6),
+          ),
+        ),
+      ),
+    );
+    final hint = find.text('This post can only be seen on Tumblr. Tap the arrow to open it.');
+    await t.pumpWidget(blank(''));
+    expect(hint, findsOneWidget);
+    await t.pumpWidget(blank('Set sail'));
+    expect(hint, findsNothing);
+  });
 }

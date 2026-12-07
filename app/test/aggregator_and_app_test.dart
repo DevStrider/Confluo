@@ -309,6 +309,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.textContaining('Chakra connection lost'), findsOneWidget);
     expect(find.text('post 3'), findsOneWidget);
+
+    backend.errors.clear();
+    await tester.tap(find.text('Retry'));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.textContaining('Chakra connection lost'), findsNothing);
   });
 
   testWidgets('in the feed, swiping photos keeps the tab and scrolling never starts a video', (tester) async {

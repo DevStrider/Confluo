@@ -112,6 +112,9 @@ class Post {
   /// Reblogs / shares.
   final int? shareCount;
 
+  /// Nothing the app can show, e.g. a Tumblr post type it doesn't render.
+  bool get isBlank => text.trim().isEmpty && (title ?? '').trim().isEmpty && media.isEmpty;
+
   /// Unique across platforms.
   String get key => '${platform.name}:$id';
 

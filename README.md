@@ -1,5 +1,10 @@
 # Confluo
-A unified social media aggregator that seamlessly integrates multiple platforms into a single, chronological, and customizable feed.
+A unified social media aggregator: log in with **Twitch** and **Tumblr** and see both feeds merged into one chronological, filterable timeline.
+
+```
+Flutter app (app/)  ──JSON──▶  Node.js server (server/)  ──OAuth2 + REST──▶  Twitch Helix, Tumblr v2
+   session token only            tokens, SQLite database
+```
 
 ## Running the server
 
@@ -17,10 +22,14 @@ Refresh fetches the **latest** posts (chronological), not the most popular.
 
 ## Flutter app
 
-The client lives in [`app/`](app/README.md): Twitch and Tumblr in one feed, ordered by date/time, with filters by date, author, account and platform.
+The client lives in [`app/`](app/README.md) and needs Flutter 3.50 or newer. It shows Twitch VODs and clips and your Tumblr dashboard in one feed, ordered by date/time, with filters by date, platform, account and author.
 
 ```bash
-cd app && flutter pub get && flutter run
+cd app
+flutter pub get
+flutter run          # server on http://localhost:3000
 ```
 
-No server or login yet? Tap **Try the demo crew** to see the app with sample posts.
+**Android emulator:** run `adb reverse tcp:3000 tcp:3000` once after the emulator starts. The emulator's `localhost:3000` then reaches the laptop, which the Twitch/Tumblr login redirect (`http://localhost:3000/auth/.../callback`) needs as well.
+
+No server? Tap **Try the demo crew** on the welcome screen to see the whole app with sample data.
