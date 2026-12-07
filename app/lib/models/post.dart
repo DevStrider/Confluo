@@ -17,7 +17,8 @@ class PostMedia {
   String get displayUrl => previewUrl ?? url;
 
   /// Width / height when the server knows both, else null.
-  double? get aspectRatio => width != null && height != null && width! > 0 && height! > 0 ? width! / height! : null;
+  double? get aspectRatio =>
+      width != null && height != null && width! > 0 && height! > 0 ? width! / height! : null;
 
   factory PostMedia.fromJson(Map<String, dynamic> json) => PostMedia(
     url: json['url'] as String,

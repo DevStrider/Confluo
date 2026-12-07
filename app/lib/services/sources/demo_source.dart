@@ -113,7 +113,10 @@ class DemoSource {
       authorName: channel,
       authorHandle: channel,
       kind: isClip ? 'clip' : 'vod',
-      title: isClip ? _clipTitles[rnd.nextInt(_clipTitles.length)] : _streamTitles[rnd.nextInt(_streamTitles.length)],
+      title:
+          isClip
+              ? _clipTitles[rnd.nextInt(_clipTitles.length)]
+              : _streamTitles[rnd.nextInt(_streamTitles.length)],
       text: isClip ? 'Clipped by confluo_crew' : '',
       media: [thumb],
       createdAt: at,

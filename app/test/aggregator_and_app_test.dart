@@ -2,7 +2,6 @@ import 'package:confluo/app.dart';
 import 'package:confluo/models/post.dart';
 import 'package:confluo/models/social_account.dart';
 import 'package:confluo/models/social_platform.dart';
-import 'package:confluo/services/account_store.dart';
 import 'package:confluo/services/api_client.dart';
 import 'package:confluo/services/feed_aggregator.dart';
 import 'package:confluo/services/sources/demo_source.dart';
@@ -10,29 +9,7 @@ import 'package:confluo/state/feed_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// In-memory store so tests don't touch the keychain.
-class MemoryStore extends AccountStore {
-  MemoryStore({this.demo = false});
-
-  bool demo;
-  List<SocialAccount> accounts = [];
-
-  @override
-  Future<List<SocialAccount>> load() async => accounts;
-  @override
-  Future<void> save(List<SocialAccount> a) async => accounts = [...a];
-  @override
-  Future<void> deleteSecrets(String accountId) async {}
-  @override
-  Future<bool> loadDemoMode() async => demo;
-  @override
-  Future<void> saveDemoMode(bool value) async => demo = value;
-  @override
-  Future<void> clearAll() async {
-    accounts = [];
-    demo = false;
-  }
-}
+import 'fakes/memory_store.dart';
 
 SocialAccount acct(SocialPlatform p) => SocialAccount(
   id: '${p.name}:1',
@@ -76,7 +53,10 @@ void main() {
       AccountError(a, ApiException(ApiErrorKind.network, 'offline')).message,
       'Chakra connection lost: could not reach Twitch. Check your connection.',
     );
-    expect(AccountError(a, ApiException(ApiErrorKind.server, 'boom')).message, 'Jutsu failed on Twitch: boom');
+    expect(
+      AccountError(a, ApiException(ApiErrorKind.server, 'boom')).message,
+      'Jutsu failed on Twitch: boom',
+    );
   });
 
   test('refresh summary counts shadow clones', () {
@@ -87,10 +67,7 @@ void main() {
   testWidgets('welcome screen, then demo crew fills the feed', (tester) async {
     final store = MemoryStore();
     await tester.pumpWidget(
-      ConfluoApp(
-        store: store,
-        registry: SourceRegistry(demo: DemoSource(latency: Duration.zero)),
-      ),
+      ConfluoApp(store: store, registry: SourceRegistry(demo: DemoSource(latency: Duration.zero))),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

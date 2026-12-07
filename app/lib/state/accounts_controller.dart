@@ -32,7 +32,6 @@ class AccountsController extends ChangeNotifier {
 
   Future<void> load() async {
     try {
-      _accounts = await _store.load();
       _demoMode = await _store.loadDemoMode();
     } catch (e) {
       debugPrint('Could not load accounts: $e');
@@ -43,8 +42,6 @@ class AccountsController extends ChangeNotifier {
 
   Future<void> disconnect(SocialAccount account) async {
     _accounts.removeWhere((a) => a.id == account.id);
-    await _store.deleteSecrets(account.id);
-    await _store.save(_accounts);
     notifyListeners();
   }
 

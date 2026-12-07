@@ -26,13 +26,7 @@ void main() {
     post('1', DateTime(2026, 12, 1, 10), author: '@luffy'),
     post('2', DateTime(2026, 12, 3, 9), author: '@zoro', p: SocialPlatform.tumblr, account: 'tumblr:1'),
     post('3', DateTime(2026, 12, 3, 23, 59), author: '@nami', text: 'Weather report'),
-    post(
-      '4',
-      DateTime(2026, 12, 5, 8),
-      author: '@luffy',
-      p: SocialPlatform.tumblr,
-      account: 'tumblr:2',
-    ),
+    post('4', DateTime(2026, 12, 5, 8), author: '@luffy', p: SocialPlatform.tumblr, account: 'tumblr:2'),
   ];
 
   test('empty filter keeps everything, newest first', () {
