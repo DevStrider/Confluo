@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/crew_icon.dart';
@@ -139,4 +140,10 @@ void showSnack(BuildContext context, String message, {CrewIcons? icon}) {
         ),
       ),
     );
+}
+
+/// Opens [url] outside the app (browser, or the Twitch / Tumblr app).
+Future<void> openUrl(BuildContext context, String url) async {
+  final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) showSnack(context, 'Could not open the link.');
 }
