@@ -82,6 +82,25 @@ class Post {
   /// Used by the author filter; handles are unique per platform.
   String get authorKey => '${platform.name}:${authorHandle.toLowerCase()}';
 
+  /// The same post, credited to another linked account.
+  Post withAccountId(String accountId) => Post(
+    id: id,
+    platform: platform,
+    accountId: accountId,
+    authorName: authorName,
+    authorHandle: authorHandle,
+    authorAvatarUrl: authorAvatarUrl,
+    kind: kind,
+    title: title,
+    text: text,
+    media: media,
+    createdAt: createdAt,
+    permalink: permalink,
+    likeCount: likeCount,
+    commentCount: commentCount,
+    shareCount: shareCount,
+  );
+
   bool get hasMetrics => likeCount != null || commentCount != null || shareCount != null;
 
   /// Parses one `FeedPost` from the Confluo server (`GET /api/feed`).

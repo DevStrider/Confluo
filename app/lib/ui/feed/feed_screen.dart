@@ -6,7 +6,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/crew_icon.dart';
 import '../../core/widgets/shuriken_loader.dart';
 import '../../models/feed_filter.dart';
-import '../../services/feed_aggregator.dart';
 import '../../state/accounts_controller.dart';
 import '../../state/feed_controller.dart';
 import '../home_shell.dart';
@@ -71,7 +70,28 @@ class FeedScreen extends StatelessWidget {
         ),
         ShurikenRefreshControl(onRefresh: refresh),
         if (!feed.filter.isEmpty) SliverToBoxAdapter(child: _ActiveFilters(filter: feed.filter)),
-        for (final e in feed.errors) SliverToBoxAdapter(child: _ErrorBanner(error: e)),
+        if (feed.offline)
+          SliverToBoxAdapter(
+            child: _Banner(
+              icon: const CrewIcon(CrewIcons.chakraSpiral, size: 24, color: AppColors.ninjaOrange),
+              message: feed.offlineMessage!,
+              action: TextButton(onPressed: feed.loading ? null : refresh, child: const Text('Retry')),
+            ),
+          ),
+        for (final e in feed.errors)
+          SliverToBoxAdapter(
+            child: _Banner(
+              icon: const Icon(Icons.warning_amber_rounded, color: AppColors.ninjaOrange),
+              message: e.message,
+              action:
+                  e.needsReconnect
+                      ? TextButton(
+                        onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
+                        child: const Text('Reconnect'),
+                      )
+                      : null,
+            ),
+          ),
         if (!accounts.hasAnyFeed)
           SliverFillRemaining(
             hasScrollBody: false,
@@ -191,10 +211,13 @@ class _ActiveFilters extends StatelessWidget {
   }
 }
 
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.error});
+/// A warning strip above the feed: the server is offline, or one platform failed.
+class _Banner extends StatelessWidget {
+  const _Banner({required this.icon, required this.message, this.action});
 
-  final AccountError error;
+  final Widget icon;
+  final String message;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -208,14 +231,10 @@ class _ErrorBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.ninjaOrange),
+          icon,
           const SizedBox(width: 10),
-          Expanded(child: Text(error.message, style: const TextStyle(fontSize: 13.5))),
-          if (error.needsReconnect)
-            TextButton(
-              onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,
-              child: const Text('Reconnect'),
-            ),
+          Expanded(child: Text(message, style: const TextStyle(fontSize: 13.5))),
+          if (action != null) action!,
         ],
       ),
     );

@@ -59,12 +59,18 @@ class FeedController extends ChangeNotifier {
   bool _loading = false;
   DateTime? _fetchedAt;
   Set<String> _lastAccountIds = {};
+  String? _offlineMessage;
 
   bool get loading => _loading;
   List<AccountError> get errors => List.unmodifiable(_errors);
   FeedFilter get filter => _filter;
   DateTime? get fetchedAt => _fetchedAt;
   List<Post> get allPosts => List.unmodifiable(_all);
+
+  /// True when the last refresh could not reach the Confluo server. The
+  /// posts already loaded stay on screen.
+  bool get offline => _offlineMessage != null;
+  String? get offlineMessage => _offlineMessage;
 
   /// Posts after the filter, in the chosen date order.
   List<Post> get posts => _filter.apply(_all);
@@ -78,16 +84,33 @@ class FeedController extends ChangeNotifier {
     try {
       final active = _accounts.active;
       final before = _all.map((p) => p.key).toSet();
-      final result = await _aggregator.fetchAll(active);
-      final newPosts = result.posts.where((p) => !before.contains(p.key)).length;
+      final AggregateResult result;
+      try {
+        result = await _aggregator.fetchAll(active);
+      } on BackendUnavailable {
+        _offlineMessage = offlineText;
+        return null;
+      }
+      _offlineMessage = null;
       _all = result.posts;
       _errors = result.errors;
       _fetchedAt = result.fetchedAt;
       _dropStaleSelections();
       if (result.errors.length >= active.length) return null;
+
+      // Server posts: the server knows what is new to this user. Demo posts
+      // are counted here by comparing keys.
+      final demo = result.posts.where(_isDemo).toList();
+      final demoNew = demo.where((p) => !before.contains(p.key)).length;
       return RefreshSummary(
-        newPosts: newPosts,
-        clones: result.duplicatesRemoved + result.posts.length - newPosts,
+        newPosts: result.added + demoNew,
+        clones:
+            result.inserted +
+            result.updated -
+            result.added +
+            result.duplicatesRemoved +
+            demo.length -
+            demoNew,
       );
     } finally {
       _loading = false;
@@ -138,6 +161,10 @@ class FeedController extends ChangeNotifier {
     }
     return m;
   }
+
+  static const offlineText = 'Chakra connection lost: Confluo server unreachable. Showing saved posts.';
+
+  bool _isDemo(Post p) => _accounts.active.any((a) => a.isDemo && a.id == p.accountId);
 
   Set<String> _accountIds() => _accounts.active.map((a) => a.id).toSet();
 
