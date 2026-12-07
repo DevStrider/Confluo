@@ -60,17 +60,17 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   const ListTile(
                     leading: Icon(Icons.lock_outline_rounded, color: AppColors.sea),
-                    title: Text('Tokens stay on this device'),
+                    title: Text('Logins stay on the Confluo server'),
                     subtitle: Text(
-                      'Stored in the system keychain / keystore and sent only to the '
-                      'platform they belong to.',
+                      'Twitch and Tumblr tokens never reach this phone. It keeps only a '
+                      'session key, in the system keychain / keystore.',
                     ),
                   ),
                   const Divider(indent: 16, endIndent: 16),
                   ListTile(
                     leading: const Icon(Icons.delete_outline_rounded, color: AppColors.hatBand),
                     title: const Text('Disconnect everything', style: TextStyle(color: AppColors.hatBand)),
-                    subtitle: const Text('Removes all accounts and tokens'),
+                    subtitle: const Text('Unlinks Twitch and Tumblr and forgets this session'),
                     onTap: () => _confirmWipe(context, accounts),
                   ),
                 ],
@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                     leading: ConfluoLogo(size: 40),
                     title: Text('Confluo 1.0.0'),
                     subtitle: Text(
-                      'Facebook, Instagram, X, Mastodon and Bluesky in one feed. '
+                      'Twitch and Tumblr in one feed. '
                       'NETW903 Project #1, Winter 2026.',
                     ),
                   ),
@@ -113,7 +113,9 @@ class SettingsScreen extends StatelessWidget {
       builder:
           (ctx) => AlertDialog(
             title: const Text('Disconnect everything?'),
-            content: const Text('All accounts and their tokens will be removed from this device.'),
+            content: const Text(
+              'Twitch and Tumblr will be unlinked and the Confluo server will forget their logins.',
+            ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
               FilledButton(

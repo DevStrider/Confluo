@@ -99,7 +99,7 @@ class FeedScreen extends StatelessWidget {
               icon: CrewIcons.strawHat,
               title: 'No crew aboard yet',
               message:
-                  'Connect your Facebook, Instagram, X, Mastodon or Bluesky accounts, '
+                  'Log in with Twitch and Tumblr, '
                   'or turn on the demo crew to see how the merged feed works.',
               action: FilledButton(
                 onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,

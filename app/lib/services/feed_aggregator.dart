@@ -19,7 +19,6 @@ class AccountError {
       return switch (e.kind) {
         ApiErrorKind.unauthorized => 'Login expired. Reconnect ${account.platform.label}.',
         ApiErrorKind.rateLimited => '${account.platform.label} rate limit reached. Try again later.',
-        ApiErrorKind.paymentRequired => '${account.platform.label} needs a paid API plan for this.',
         ApiErrorKind.timeout || ApiErrorKind.network =>
           'Chakra connection lost: could not reach ${account.platform.label}. Check your connection.',
         _ => 'Jutsu failed on ${account.platform.label}: ${e.message}',
