@@ -3,10 +3,15 @@ import 'dart:math';
 import '../../models/post.dart';
 import '../../models/social_account.dart';
 import '../../models/social_platform.dart';
-import 'social_source.dart';
 
-/// Offline sample data so the whole app (merge, sort, filters) can be shown
-/// without API keys. One demo account per platform.
+class FeedResult {
+  const FeedResult(this.posts);
+
+  final List<Post> posts;
+}
+
+/// Offline sample data so the whole app (merge, sort, filters, media) can be
+/// shown without the server. One demo account per platform.
 class DemoSource {
   DemoSource({this.latency = const Duration(milliseconds: 600)});
 
@@ -18,11 +23,8 @@ class DemoSource {
         id: SocialAccount.makeId(p, 'demo'),
         platform: p,
         handle: switch (p) {
-          SocialPlatform.facebook => 'Confluo Crew',
-          SocialPlatform.instagram => '@confluo.crew',
-          SocialPlatform.x => '@confluo_crew',
-          SocialPlatform.mastodon => '@crew@mastodon.social',
-          SocialPlatform.bluesky => '@confluo.bsky.social',
+          SocialPlatform.twitch => '@confluo_crew',
+          SocialPlatform.tumblr => 'confluo',
         },
         displayName: 'Confluo Crew',
         isDemo: true,
@@ -30,62 +32,133 @@ class DemoSource {
       ),
   ];
 
-  static const _authors = [
-    ('Grand Line Gazette', 'grandline_gazette'),
-    ('Sea Chef Daily', 'seachef'),
-    ('Thousand Waves Travel', 'thousandwaves'),
-    ('Compass & Map Co.', 'compassmap'),
-    ('Leaf Village Ramen', 'leaframen'),
-    ('Shinobi Study Group', 'shinobi_study'),
-    ('Kunai Coding Club', 'kunaicode'),
-    ('Harbor Town News', 'harbortown'),
-    ('Storm Watch', 'stormwatch'),
-    ('Treasure Hunters Guild', 'treasureguild'),
+  static const _channels = [
+    'GrandLineGazette',
+    'SeaChefDaily',
+    'KunaiCodingClub',
+    'StormWatchLive',
+    'TreasureHuntersGuild',
+  ];
+
+  static const _streamTitles = [
+    'Charting the eastern currents, live from the crow\'s nest',
+    'Cooking sea king skewers for the whole crew',
+    'Coding a tide tracker in Flutter (part 3)',
+    'Storm chasing: the eastern sea lanes tonight',
+    'Treasure map speedrun, any% no log pose',
+  ];
+
+  static const _clipTitles = [
+    'He actually caught the kunai',
+    'Ramen broth reveal',
+    'Wave hits the camera',
+    'Shadow clone jutsu fail',
+  ];
+
+  static const _blogs = [
+    'leaf-village-ramen',
+    'thousand-waves-travel',
+    'compass-and-map-co',
+    'shinobi-study-group',
+    'harbor-town-news',
   ];
 
   static const _texts = [
     'Calm seas this morning. Perfect day to set sail for the next island.',
-    'New recipe: grilled sea king skewers with citrus glaze. Crew approved!',
     'Our navigator mapped three new currents this week. Charts are up on the site.',
     'Reminder: networks lab report is due Tuesday. Bring your packet captures!',
-    'Training arc update: 1,000 kunai throws done, 9,000 to go.',
     'Ramen tasting night was a success. The miso broth won by a landslide.',
-    'Storm warning for the eastern sea lanes this evening. Stay in port.',
     'Found an old log pose at the market. It still points somewhere...',
-    'Group study session tonight: OAuth 2.0, PKCE and why tokens never go in URLs.',
+    'Group study session tonight: OAuth 2.0 and why tokens never leave the server.',
     'Sunset from the crow\'s nest. No filter needed.',
-    'We just shipped dark-water mode for our tide tracker app.',
     'Throwback to the festival fireworks over the harbor.',
     'Hot take: the best feed is the one that merges all your feeds.',
-    'Wave height 2.3 m, wind NE 14 kn. Surf\'s up, sailors.',
     'Scroll of the day: rules matter, but never leave a crewmate behind.',
   ];
+
+  /// A short public sample clip, so the demo can show inline playback.
+  static const _sampleVideo = 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4';
 
   Future<FeedResult> fetchFeed(SocialAccount account, {int limit = 30}) async {
     await Future<void>.delayed(latency);
     final rnd = Random(account.platform.index * 7919 + DateTime.now().day);
     final now = DateTime.now();
-    final count = min(limit, 8 + rnd.nextInt(6));
+    final count = min(limit, 10 + rnd.nextInt(5));
+    DateTime when() => now.subtract(Duration(minutes: rnd.nextInt(60 * 24 * 14)));
 
     final posts = List.generate(count, (i) {
-      final (name, user) = _authors[rnd.nextInt(_authors.length)];
-      final handle = account.platform == SocialPlatform.facebook ? name : '@$user';
-      final hasImage = rnd.nextDouble() < 0.4;
       final seed = '${account.platform.name}-$i-${now.day}';
-      return Post(
-        id: 'demo-$seed',
-        platform: account.platform,
-        accountId: account.id,
-        authorName: name,
-        authorHandle: handle,
-        text: _texts[rnd.nextInt(_texts.length)],
-        media: [if (hasImage) PostMedia(url: 'https://picsum.photos/seed/$seed/800/500')],
-        createdAt: now.subtract(Duration(minutes: rnd.nextInt(60 * 24 * 14))),
-        likeCount: rnd.nextInt(900),
-        commentCount: rnd.nextInt(120),
-        shareCount: rnd.nextInt(60),
-      );
+      return switch (account.platform) {
+        SocialPlatform.twitch => _twitch(account, i, seed, rnd, when()),
+        SocialPlatform.tumblr => _tumblr(account, i, seed, rnd, when()),
+      };
     });
     return FeedResult(posts);
+  }
+
+  Post _twitch(SocialAccount account, int i, String seed, Random rnd, DateTime at) {
+    final channel = _channels[rnd.nextInt(_channels.length)];
+    final isClip = i.isOdd;
+    final thumb = PostMedia(
+      url: isClip ? 'https://clips.twitch.tv/embed?clip=demo-$seed' : 'https://player.twitch.tv/?video=v$i',
+      type: MediaType.embed,
+      previewUrl: 'https://picsum.photos/seed/$seed/640/360',
+      width: 640,
+      height: 360,
+    );
+    return Post(
+      id: '${isClip ? 'clip' : 'vod'}:demo-$seed',
+      platform: SocialPlatform.twitch,
+      accountId: account.id,
+      authorName: channel,
+      authorHandle: channel,
+      kind: isClip ? 'clip' : 'vod',
+      title: isClip ? _clipTitles[rnd.nextInt(_clipTitles.length)] : _streamTitles[rnd.nextInt(_streamTitles.length)],
+      text: isClip ? 'Clipped by confluo_crew' : '',
+      media: [thumb],
+      createdAt: at,
+      permalink: 'https://www.twitch.tv/${channel.toLowerCase()}',
+      likeCount: rnd.nextInt(900),
+      commentCount: rnd.nextInt(120),
+      shareCount: rnd.nextInt(60),
+    );
+  }
+
+  Post _tumblr(SocialAccount account, int i, String seed, Random rnd, DateTime at) {
+    final blog = _blogs[rnd.nextInt(_blogs.length)];
+    PostMedia photo(int n) =>
+        PostMedia(url: 'https://picsum.photos/seed/$seed-$n/800/600', width: 800, height: 600);
+    final (kind, media) = switch (i % 4) {
+      0 => ('photo', [photo(0)]),
+      1 => ('photo', [photo(0), photo(1), photo(2)]),
+      2 => (
+        'video',
+        [
+          PostMedia(
+            url: _sampleVideo,
+            type: MediaType.video,
+            previewUrl: 'https://picsum.photos/seed/$seed-poster/640/360',
+            width: 640,
+            height: 360,
+          ),
+        ],
+      ),
+      _ => ('text', const <PostMedia>[]),
+    };
+    return Post(
+      id: 'demo-$seed',
+      platform: SocialPlatform.tumblr,
+      accountId: account.id,
+      authorName: blog,
+      authorHandle: blog,
+      kind: kind,
+      text: _texts[rnd.nextInt(_texts.length)],
+      media: media,
+      createdAt: at,
+      permalink: 'https://www.tumblr.com/$blog',
+      likeCount: rnd.nextInt(900),
+      commentCount: rnd.nextInt(120),
+      shareCount: rnd.nextInt(60),
+    );
   }
 }

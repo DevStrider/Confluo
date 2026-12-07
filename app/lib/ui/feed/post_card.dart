@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -34,7 +34,7 @@ class PostCard extends StatelessWidget {
                 ),
               ),
             if (post.media.isNotEmpty) PostMediaView(media: post.media.first),
-            PostMetrics(post: post),
+            if (post.hasMetrics) PostMetrics(post: post),
           ],
         ),
       ),

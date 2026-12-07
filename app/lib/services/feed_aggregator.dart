@@ -1,36 +1,14 @@
 import '../models/post.dart';
 import '../models/social_account.dart';
-import '../models/social_platform.dart';
 import 'api_client.dart';
-import 'sources/bluesky_source.dart';
 import 'sources/demo_source.dart';
-import 'sources/facebook_source.dart';
-import 'sources/instagram_source.dart';
-import 'sources/mastodon_source.dart';
-import 'sources/social_source.dart';
-import 'sources/x_source.dart';
 
-/// Holds one [SocialSource] per platform.
+/// Where posts come from. Until the app talks to the Confluo server this is
+/// only the offline demo source.
 class SourceRegistry {
-  SourceRegistry(ApiClient api, {DemoSource? demo})
-    : demo = demo ?? DemoSource(),
-      _sources = {
-        SocialPlatform.facebook: FacebookSource(api),
-        SocialPlatform.instagram: InstagramSource(api),
-        SocialPlatform.x: XSource(api),
-        SocialPlatform.mastodon: MastodonSource(api),
-        SocialPlatform.bluesky: BlueskySource(api),
-      };
+  SourceRegistry({DemoSource? demo}) : demo = demo ?? DemoSource();
 
-  /// For tests: plug in fake sources.
-  SourceRegistry.custom(Map<SocialPlatform, SocialSource> sources, {DemoSource? demo})
-    : demo = demo ?? DemoSource(latency: Duration.zero),
-      _sources = sources;
-
-  final Map<SocialPlatform, SocialSource> _sources;
   final DemoSource demo;
-
-  SocialSource operator [](SocialPlatform p) => _sources[p]!;
 }
 
 /// A per-account failure that should not break the whole feed.
@@ -62,7 +40,6 @@ class AggregateResult {
   const AggregateResult({
     required this.posts,
     required this.errors,
-    required this.updatedAccounts,
     required this.fetchedAt,
     this.duplicatesRemoved = 0,
   });
@@ -70,7 +47,6 @@ class AggregateResult {
   /// Merged, de-duplicated, newest first.
   final List<Post> posts;
   final List<AccountError> errors;
-  final List<SocialAccount> updatedAccounts;
   final DateTime fetchedAt;
 
   /// Posts that came back more than once in this fetch and were merged.
@@ -87,10 +63,8 @@ class FeedAggregator {
     final results = await Future.wait(
       accounts.map((a) async {
         try {
-          final r =
-              a.isDemo
-                  ? await registry.demo.fetchFeed(a, limit: perAccount)
-                  : await registry[a.platform].fetchFeed(a, limit: perAccount);
+          if (!a.isDemo) throw ApiException(ApiErrorKind.notConfigured, 'Server login is not wired up yet.');
+          final r = await registry.demo.fetchFeed(a, limit: perAccount);
           return (a, r, null);
         } catch (e) {
           return (a, null, AccountError(a, e));
@@ -100,19 +74,14 @@ class FeedAggregator {
 
     final posts = <Post>[];
     final errors = <AccountError>[];
-    final updated = <SocialAccount>[];
     for (final (_, result, error) in results) {
       if (error != null) errors.add(error);
-      if (result != null) {
-        posts.addAll(result.posts);
-        if (result.updatedAccount != null) updated.add(result.updatedAccount!);
-      }
+      if (result != null) posts.addAll(result.posts);
     }
     final merged = merge(posts);
     return AggregateResult(
       posts: merged,
       errors: errors,
-      updatedAccounts: updated,
       fetchedAt: DateTime.now(),
       duplicatesRemoved: posts.length - merged.length,
     );

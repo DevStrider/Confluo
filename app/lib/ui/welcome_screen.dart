@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme/app_colors.dart';
@@ -81,7 +81,7 @@ class WelcomeScreen extends StatelessWidget {
                             children: [
                               const _Feature(
                                 icon: CrewIcons.shipWheel,
-                                text: 'Facebook, Instagram, X, Mastodon and Bluesky in one timeline',
+                                text: 'Twitch and Tumblr in one timeline',
                               ),
                               const _Feature(
                                 icon: CrewIcons.kunai,

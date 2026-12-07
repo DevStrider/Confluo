@@ -1,19 +1,23 @@
 # Confluo – Flutter app
 
-One feed for Facebook, Instagram, X, Mastodon and Bluesky, ordered by date/time and filterable by date, author, account and platform. The theme is white and sea blue, with original One Piece / Naruto inspired icons.
+One feed for Twitch (VODs and clips from channels you follow) and Tumblr (your dashboard), ordered by date/time and filterable by date, platform, account and author. The theme is white and sea blue, with original One Piece / Naruto inspired icons.
+
+The app never sees a Twitch or Tumblr token. It keeps only a Confluo session key; the server in `../server` runs the logins, fetches the posts and stores them in its database.
 
 ## Run
+
+Start the server first (see the main README), then:
 
 ```bash
 cd app
 flutter pub get
-cp config.example.json config.json            # optional: client ids for OAuth login
+cp config.example.json config.json            # optional: server address, Twitch embed parent
 flutter run --dart-define-from-file=config.json
-# web with a fixed port (needed for OAuth redirects):
-flutter run -d chrome --web-port 5000 --dart-define-from-file=config.json
 ```
 
-No keys? Tap **Try the demo crew** on the welcome screen to see the full app with sample data. Mastodon and Bluesky also work without any developer setup.
+On the Android emulator the laptop is `10.0.2.2`, so set `"API_BASE_URL": "http://10.0.2.2:3000"` in `config.json`.
+
+No server? Tap **Try the demo crew** on the welcome screen to see the full app with sample data.
 
 ## Test
 
@@ -28,10 +32,10 @@ flutter test
 lib/
   core/        theme (colors, ThemeData), config (dart-define keys), widgets (waves, icons, loader)
   models/      SocialPlatform, SocialAccount, Post, FeedFilter
-  services/    ApiClient, OAuth (PKCE), AccountStore, FeedAggregator
-    sources/   facebook, instagram, x, mastodon, bluesky, demo
+  services/    BackendClient (every call to the server), AccountStore (session key), FeedAggregator
+    sources/   demo (offline sample data)
   state/       AccountsController, FeedController (provider / ChangeNotifier)
-  ui/          home_shell (bottom nav), feed, explore, accounts, settings, welcome
+  ui/          home_shell (bottom nav), feed (+ media: photos, video, Twitch player), explore, accounts, settings, welcome
 assets/icons/  original SVG icon set + logo (see assets/icons/README.md)
 tool/          render_app_icon.py (launcher icon artwork)
 ```
@@ -40,10 +44,5 @@ tool/          render_app_icon.py (launcher icon artwork)
 |---|---|---|
 | Feed | ship's wheel | Merged timeline, pull to refresh, filter sheet (kunai), post details |
 | Explore | log pose | Search, posts per platform, most active authors |
-| Crew | straw hat | Connect / disconnect accounts, demo crew toggle |
-| Settings | scroll | Refresh, clear filters, wipe tokens, about |
-
-## Docs
-
-- [Linking the APIs](../docs/API_INTEGRATION_GUIDE.md)
-- [Free and paid APIs with prices](../docs/API_PRICING.md)
+| Crew | straw hat | Log in to Twitch / Tumblr, disconnect, demo crew toggle |
+| Settings | scroll | Refresh, clear filters, disconnect everything, about |

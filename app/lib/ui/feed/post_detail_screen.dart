@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -51,7 +51,7 @@ class PostDetailScreen extends StatelessWidget {
                     style: const TextStyle(color: AppColors.slate),
                   ),
                 ),
-                PostMetrics(post: post),
+                if (post.hasMetrics) PostMetrics(post: post),
               ],
             ),
           ),

@@ -6,9 +6,8 @@ import 'package:confluo/services/account_store.dart';
 import 'package:confluo/services/api_client.dart';
 import 'package:confluo/services/feed_aggregator.dart';
 import 'package:confluo/services/sources/demo_source.dart';
-import 'package:confluo/services/sources/social_source.dart';
 import 'package:confluo/state/feed_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// In-memory store so tests don't touch the keychain.
@@ -35,29 +34,6 @@ class MemoryStore extends AccountStore {
   }
 }
 
-class FakeSource implements SocialSource {
-  FakeSource(this.platform, this.result);
-
-  @override
-  final SocialPlatform platform;
-  final Future<FeedResult> Function(SocialAccount) result;
-
-  @override
-  bool get oauthAvailable => false;
-  @override
-  String get oauthHint => '';
-  @override
-  List<CredentialField> get manualFields => const [];
-  @override
-  String get manualHelp => '';
-  @override
-  Future<SocialAccount> connectWithOAuth({String? instanceUrl}) => throw UnimplementedError();
-  @override
-  Future<SocialAccount> connectManually(ManualCredentials credentials) => throw UnimplementedError();
-  @override
-  Future<FeedResult> fetchFeed(SocialAccount account, {int limit = 30}) => result(account);
-}
-
 SocialAccount acct(SocialPlatform p) => SocialAccount(
   id: '${p.name}:1',
   platform: p,
@@ -77,39 +53,30 @@ Post post(SocialPlatform p, String id, int day) => Post(
 );
 
 void main() {
-  test('aggregator merges by time, removes duplicates, isolates failures', () async {
-    final registry = SourceRegistry.custom({
-      SocialPlatform.x: FakeSource(
-        SocialPlatform.x,
-        (_) async => FeedResult([post(SocialPlatform.x, '1', 1), post(SocialPlatform.x, '1', 1)]),
-      ),
-      SocialPlatform.mastodon: FakeSource(
-        SocialPlatform.mastodon,
-        (_) async => FeedResult([post(SocialPlatform.mastodon, '2', 3)]),
-      ),
-      SocialPlatform.facebook: FakeSource(
-        SocialPlatform.facebook,
-        (_) async => throw ApiException(ApiErrorKind.unauthorized, 'expired', statusCode: 401),
-      ),
-    });
+  test('merge removes duplicates and sorts newest first', () {
+    final merged = FeedAggregator.merge([
+      post(SocialPlatform.twitch, '1', 1),
+      post(SocialPlatform.tumblr, '2', 3),
+      post(SocialPlatform.twitch, '1', 1),
+    ]);
+    expect(merged.map((p) => p.key), ['tumblr:2', 'twitch:1']);
+  });
 
+  test('demo accounts load through the aggregator', () async {
     final r = await FeedAggregator(
-      registry,
-    ).fetchAll([acct(SocialPlatform.x), acct(SocialPlatform.mastodon), acct(SocialPlatform.facebook)]);
-
-    expect(r.posts.map((p) => p.key), ['mastodon:2', 'x:1']);
-    expect(r.errors.single.account.platform, SocialPlatform.facebook);
-    expect(r.errors.single.needsReconnect, isTrue);
-    expect(r.duplicatesRemoved, 1);
+      SourceRegistry(demo: DemoSource(latency: Duration.zero)),
+    ).fetchAll(DemoSource.demoAccounts());
+    expect(r.errors, isEmpty);
+    expect(r.posts.map((p) => p.platform).toSet(), SocialPlatform.values.toSet());
   });
 
   test('network errors read as a lost chakra connection, others as a failed jutsu', () {
-    final a = acct(SocialPlatform.x);
+    final a = acct(SocialPlatform.twitch);
     expect(
       AccountError(a, ApiException(ApiErrorKind.network, 'offline')).message,
-      'Chakra connection lost: could not reach X. Check your connection.',
+      'Chakra connection lost: could not reach Twitch. Check your connection.',
     );
-    expect(AccountError(a, ApiException(ApiErrorKind.server, 'boom')).message, 'Jutsu failed on X: boom');
+    expect(AccountError(a, ApiException(ApiErrorKind.server, 'boom')).message, 'Jutsu failed on Twitch: boom');
   });
 
   test('refresh summary counts shadow clones', () {
@@ -122,7 +89,7 @@ void main() {
     await tester.pumpWidget(
       ConfluoApp(
         store: store,
-        registry: SourceRegistry.custom(const {}, demo: DemoSource(latency: Duration.zero)),
+        registry: SourceRegistry(demo: DemoSource(latency: Duration.zero)),
       ),
     );
     await tester.pump();

@@ -5,7 +5,6 @@ import '../models/social_platform.dart';
 import '../services/account_store.dart';
 import '../services/feed_aggregator.dart';
 import '../services/sources/demo_source.dart';
-import '../services/sources/social_source.dart';
 
 /// Connected accounts and demo mode.
 class AccountsController extends ChangeNotifier {
@@ -42,33 +41,11 @@ class AccountsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<SocialAccount> connectWithOAuth(SocialPlatform p, {String? instanceUrl}) async {
-    final account = await registry[p].connectWithOAuth(instanceUrl: instanceUrl);
-    await _upsert(account);
-    return account;
-  }
-
-  Future<SocialAccount> connectManually(SocialPlatform p, ManualCredentials c) async {
-    final account = await registry[p].connectManually(c);
-    await _upsert(account);
-    return account;
-  }
-
   Future<void> disconnect(SocialAccount account) async {
     _accounts.removeWhere((a) => a.id == account.id);
     await _store.deleteSecrets(account.id);
     await _store.save(_accounts);
     notifyListeners();
-  }
-
-  /// Saves refreshed tokens returned by a feed fetch.
-  Future<void> applyUpdates(List<SocialAccount> updated) async {
-    if (updated.isEmpty) return;
-    for (final u in updated) {
-      final i = _accounts.indexWhere((a) => a.id == u.id);
-      if (i >= 0) _accounts[i] = u;
-    }
-    await _store.save(_accounts);
   }
 
   Future<void> setDemoMode(bool value) async {
@@ -81,14 +58,6 @@ class AccountsController extends ChangeNotifier {
     _accounts = [];
     _demoMode = false;
     await _store.clearAll();
-    notifyListeners();
-  }
-
-  Future<void> _upsert(SocialAccount account) async {
-    _accounts
-      ..removeWhere((a) => a.id == account.id)
-      ..add(account);
-    await _store.save(_accounts);
     notifyListeners();
   }
 }

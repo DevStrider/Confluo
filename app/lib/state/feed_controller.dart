@@ -83,7 +83,6 @@ class FeedController extends ChangeNotifier {
       _all = result.posts;
       _errors = result.errors;
       _fetchedAt = result.fetchedAt;
-      await _accounts.applyUpdates(result.updatedAccounts);
       _dropStaleSelections();
       if (result.errors.length >= active.length) return null;
       return RefreshSummary(
