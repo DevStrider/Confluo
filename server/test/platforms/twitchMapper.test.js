@@ -34,10 +34,14 @@ test('mapVideo: empty description gives null text, a real one is kept', () => {
   assert.equal(mapVideo({ ...videos.data[0], description: 'gg' }, null).text, 'gg');
 });
 
-test('mapVideo with empty thumbnail gives null thumbnailUrl', () => {
-  const p = mapVideo({ ...videos.data[0], thumbnail_url: '' }, null);
-  assert.equal(p.media[0].thumbnailUrl, null);
-  assert.equal(p.authorAvatarUrl, null);
+test('mapVideo: a stream that is still live shows the live preview', () => {
+  const preview = `https://static-cdn.jtvnw.net/previews-ttv/live_user_${videos.data[0].user_login}-640x360.jpg`;
+  // Twitch sends one of these until the stream has ended.
+  for (const thumbnail_url of ['', 'https://vod-secure.twitch.tv/_404/404_processing_%{width}x%{height}.png']) {
+    const p = mapVideo({ ...videos.data[0], thumbnail_url }, null);
+    assert.equal(p.media[0].thumbnailUrl, preview);
+    assert.equal(p.authorAvatarUrl, null);
+  }
 });
 
 test('mapClip uses broadcaster as author and clip: prefix', () => {

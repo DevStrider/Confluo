@@ -3,9 +3,12 @@
 
 /** @returns {import('../normalizedPost.js').NormalizedPost} */
 export function mapVideo(video, avatarUrl) {
-  const thumbnail = video.thumbnail_url
+  // While a stream is live, its recording has no thumbnail yet (empty, or a
+  // "processing" picture that doesn't load), so show the live preview.
+  const hasThumbnail = video.thumbnail_url && !video.thumbnail_url.includes('/404_processing');
+  const thumbnail = hasThumbnail
     ? video.thumbnail_url.replace('%{width}', '640').replace('%{height}', '360')
-    : null; // empty while a stream is still live / processing
+    : `https://static-cdn.jtvnw.net/previews-ttv/live_user_${video.user_login}-640x360.jpg`;
   return {
     platform: 'twitch',
     platformPostId: `vod:${video.id}`,
