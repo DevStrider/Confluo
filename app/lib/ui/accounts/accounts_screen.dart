@@ -33,6 +33,18 @@ class AccountsScreen extends StatelessWidget {
           subtitle:
               '${accounts.connected.length} account${accounts.connected.length == 1 ? '' : 's'} connected',
         ),
+        if (accounts.serverError != null)
+          SliverToBoxAdapter(
+            child: Card(
+              color: const Color(0xFFFFF4E5),
+              child: ListTile(
+                leading: const CrewIcon(CrewIcons.chakraSpiral, color: AppColors.ninjaOrange, size: 28),
+                title: const Text('Confluo server unreachable'),
+                subtitle: Text(accounts.serverError!),
+                trailing: TextButton(onPressed: accounts.retry, child: const Text('Retry')),
+              ),
+            ),
+          ),
         SliverToBoxAdapter(
           child: Card(
             color: AppColors.foam,
@@ -95,10 +107,13 @@ class _PlatformCard extends StatelessWidget {
               ),
               title: Text(platform.label, style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text(description),
-              trailing: FilledButton.tonal(
-                onPressed: () => showConnectSheet(context, platform),
-                child: Text(accounts.isEmpty ? 'Connect' : 'Add'),
-              ),
+              trailing:
+                  accounts.isEmpty
+                      ? FilledButton.tonal(
+                        onPressed: () => showConnectSheet(context, platform),
+                        child: const Text('Log in'),
+                      )
+                      : null,
             ),
             for (final a in accounts) _AccountRow(account: a, needsReconnect: errorIds.contains(a.id)),
           ],
@@ -149,7 +164,9 @@ class _AccountRow extends StatelessWidget {
       builder:
           (ctx) => AlertDialog(
             title: Text('Disconnect ${account.platform.label}?'),
-            content: Text('${account.handle} will be removed and its token deleted from this device.'),
+            content: Text(
+              '${account.handle} will be removed from your feed and the Confluo server will forget its login.',
+            ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
               FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),

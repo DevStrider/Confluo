@@ -9,6 +9,7 @@ import 'package:confluo/state/feed_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'fakes/fake_backend.dart';
 import 'fakes/memory_store.dart';
 
 SocialAccount acct(SocialPlatform p) => SocialAccount(
@@ -67,7 +68,11 @@ void main() {
   testWidgets('welcome screen, then demo crew fills the feed', (tester) async {
     final store = MemoryStore();
     await tester.pumpWidget(
-      ConfluoApp(store: store, registry: SourceRegistry(demo: DemoSource(latency: Duration.zero))),
+      ConfluoApp(
+        store: store,
+        backend: FakeBackend(),
+        registry: SourceRegistry(demo: DemoSource(latency: Duration.zero)),
+      ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));

@@ -7,6 +7,7 @@ import 'core/theme/motion.dart';
 import 'core/widgets/crew_icon.dart';
 import 'core/widgets/waves.dart';
 import 'services/account_store.dart';
+import 'services/backend_client.dart';
 import 'services/feed_aggregator.dart';
 import 'state/accounts_controller.dart';
 import 'state/feed_controller.dart';
@@ -14,18 +15,21 @@ import 'ui/home_shell.dart';
 import 'ui/welcome_screen.dart';
 
 class ConfluoApp extends StatelessWidget {
-  const ConfluoApp({super.key, this.registry, this.store});
+  const ConfluoApp({super.key, this.registry, this.store, this.backend});
 
   /// Overridable for tests.
   final SourceRegistry? registry;
   final AccountStore? store;
+  final Backend? backend;
 
   @override
   Widget build(BuildContext context) {
     final registry = this.registry ?? SourceRegistry();
+    final store = this.store ?? AccountStore();
+    final backend = this.backend ?? BackendClient(store: store);
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AccountsController(store ?? AccountStore(), registry)..load()),
+        ChangeNotifierProvider(create: (_) => AccountsController(store, backend)..load()),
         ChangeNotifierProvider(
           create: (ctx) => FeedController(FeedAggregator(registry), ctx.read<AccountsController>()),
         ),
