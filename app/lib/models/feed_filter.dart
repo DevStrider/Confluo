@@ -57,6 +57,7 @@ class FeedFilter {
     final q = query.trim().toLowerCase();
     if (q.isNotEmpty &&
         !post.text.toLowerCase().contains(q) &&
+        !(post.title?.toLowerCase().contains(q) ?? false) &&
         !post.authorName.toLowerCase().contains(q) &&
         !post.authorHandle.toLowerCase().contains(q)) {
       return false;
