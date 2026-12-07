@@ -57,6 +57,10 @@ class FeedController extends ChangeNotifier {
   List<AccountError> _errors = [];
   FeedFilter _filter = FeedFilter.empty;
   bool _loading = false;
+  String? _offlineMessage;
+
+  /// Accounts were added or removed while a refresh was running.
+  bool _accountsChanged = false;
   DateTime? _fetchedAt;
   Set<String> _lastAccountIds = {};
 
@@ -69,31 +73,70 @@ class FeedController extends ChangeNotifier {
   /// Posts after the filter, in the chosen date order.
   List<Post> get posts => _filter.apply(_all);
 
+  /// Set when the last refresh could not load from the Confluo server; the
+  /// posts from before are still shown.
+  String? get offlineMessage => _offlineMessage;
+  bool get offline => _offlineMessage != null;
+
   /// Reloads every account. Returns null when a refresh was already running
   /// or no account could be fetched.
-  Future<RefreshSummary?> refresh() async {
+  ///
+  /// If the linked accounts could not be loaded earlier, [retryServer] tries
+  /// that again first.
+  Future<RefreshSummary?> refresh({bool retryServer = true}) async {
     if (_loading) return null;
     _loading = true;
     notifyListeners();
     try {
-      final active = _accounts.active;
-      final before = _all.map((p) => p.key).toSet();
-      final result = await _aggregator.fetchAll(active);
-      final newPosts = result.posts.where((p) => !before.contains(p.key)).length;
-      _all = result.posts;
-      _errors = result.errors;
-      _fetchedAt = result.fetchedAt;
-      await _accounts.applyUpdates(result.updatedAccounts);
-      _dropStaleSelections();
-      if (result.errors.length >= active.length) return null;
-      return RefreshSummary(
-        newPosts: newPosts,
-        clones: result.duplicatesRemoved + result.posts.length - newPosts,
-      );
+      if (retryServer && _accounts.serverError != null) await _accounts.load();
+      RefreshSummary? summary;
+      do {
+        _accountsChanged = false;
+        summary = await _fetch();
+      } while (_accountsChanged);
+      return summary;
     } finally {
       _loading = false;
       notifyListeners();
     }
+  }
+
+  Future<RefreshSummary?> _fetch() async {
+    final active = _accounts.active;
+    final AggregateResult result;
+    try {
+      result = await _aggregator.fetchAll(active);
+    } on BackendUnavailable catch (e) {
+      _offlineMessage = _all.isEmpty ? e.message : '${e.message} Showing saved posts.';
+      // Gets a new session. It has no accounts yet, so this fetches again.
+      if (e.sessionLost) await _accounts.load();
+      return null;
+    }
+    // Someone connected or disconnected meanwhile: refresh() fetches again.
+    if (_accountsChanged) return null;
+
+    // The server counts its own posts; demo posts are compared with the feed.
+    final demoIds = {
+      for (final a in active)
+        if (a.isDemo) a.id,
+    };
+    final before = _all.map((p) => p.key).toSet();
+    final demoPosts = result.posts.where((p) => demoIds.contains(p.accountId)).toList();
+    final newDemoPosts = demoPosts.where((p) => !before.contains(p.key)).length;
+
+    _all = result.posts;
+    _errors = result.errors;
+    _fetchedAt = result.fetchedAt;
+    _offlineMessage = null;
+    _dropStaleSelections();
+    if (result.errors.length >= active.length) return null;
+    return RefreshSummary(
+      newPosts: result.added + newDemoPosts,
+      clones:
+          (result.inserted + result.updated - result.added) +
+          (demoPosts.length - newDemoPosts) +
+          result.duplicatesRemoved,
+    );
   }
 
   void setFilter(FeedFilter filter) {
@@ -150,7 +193,11 @@ class FeedController extends ChangeNotifier {
     _all = _all.where((p) => ids.contains(p.accountId)).toList();
     _dropStaleSelections();
     notifyListeners();
-    if (ids.isNotEmpty) refresh();
+    if (_loading) {
+      _accountsChanged = true;
+    } else if (ids.isNotEmpty) {
+      refresh(retryServer: false);
+    }
   }
 
   /// Keeps the filter from pointing at accounts or authors that are gone.

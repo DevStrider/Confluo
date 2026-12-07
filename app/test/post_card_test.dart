@@ -1,6 +1,8 @@
 import 'package:confluo/models/post.dart';
 import 'package:confluo/models/social_platform.dart';
 import 'package:confluo/ui/feed/post_card.dart';
+import 'package:confluo/ui/widgets/common.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,5 +52,43 @@ void main() {
     expect(play, findsOneWidget);
     await t.pumpWidget(card(media: const [PostMedia(url: image)]));
     expect(play, findsNothing);
+  });
+
+  testWidgets('the line under the name says what the post is and never repeats the name', (t) async {
+    Future<void> expectLine(String kind, String handle, String line) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PostCard(
+              post: Post(
+                id: '1',
+                platform: SocialPlatform.twitch,
+                accountId: 'twitch:me',
+                kind: kind,
+                authorName: 'Luffy',
+                authorHandle: handle,
+                text: '',
+                createdAt: DateTime.now().subtract(const Duration(hours: 5, minutes: 1)),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text(line), findsOneWidget);
+    }
+
+    await expectLine('vod', 'Luffy', 'Stream · 5h');
+    await expectLine('clip', 'luffy', 'Clip · 5h');
+    await expectLine('photo', 'Luffy', '5h');
+    await expectLine('vod', '@strawhat', '@strawhat · Stream · 5h');
+  });
+
+  testWidgets('a post shows its platform logo in the platform colour', (t) async {
+    await t.pumpWidget(card());
+    final logo = t.widget<PlatformLogo>(find.byType(PlatformLogo));
+    expect(logo.platform, SocialPlatform.twitch);
+    final svg = t.widget<SvgPicture>(find.byType(SvgPicture));
+    expect(svg.colorFilter, const ColorFilter.mode(Color(0xFF9146FF), BlendMode.srcIn));
+    expect(find.bySemanticsLabel(RegExp('Twitch')), findsWidgets);
   });
 }

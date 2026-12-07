@@ -7,27 +7,35 @@ import 'core/theme/motion.dart';
 import 'core/widgets/crew_icon.dart';
 import 'core/widgets/waves.dart';
 import 'services/account_store.dart';
+import 'services/backend_client.dart';
 import 'services/feed_aggregator.dart';
+import 'services/sources/demo_source.dart';
 import 'state/accounts_controller.dart';
 import 'state/feed_controller.dart';
 import 'ui/home_shell.dart';
 import 'ui/welcome_screen.dart';
 
 class ConfluoApp extends StatelessWidget {
-  const ConfluoApp({super.key, this.registry, this.store});
+  const ConfluoApp({super.key, this.store, this.backend, this.demo});
 
   /// Overridable for tests.
-  final SourceRegistry? registry;
   final AccountStore? store;
+  final Backend? backend;
+  final DemoSource? demo;
 
   @override
   Widget build(BuildContext context) {
-    final registry = this.registry ?? SourceRegistry();
+    final store = this.store ?? AccountStore();
+    final backend = this.backend ?? BackendClient(store: store);
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AccountsController(store ?? AccountStore())..load()),
+        ChangeNotifierProvider(create: (_) => AccountsController(store, backend)..load()),
         ChangeNotifierProvider(
-          create: (ctx) => FeedController(FeedAggregator(registry), ctx.read<AccountsController>()),
+          create:
+              (ctx) => FeedController(
+                FeedAggregator(backend, demo ?? DemoSource()),
+                ctx.read<AccountsController>(),
+              ),
         ),
         ChangeNotifierProvider(create: (_) => HomeTabs()),
       ],
@@ -58,7 +66,7 @@ class _RootState extends State<_Root> {
     final Widget child;
     if (!accounts.loaded) {
       child = const _Splash();
-    } else if (!accounts.hasAnyFeed && !_skipWelcome) {
+    } else if (!accounts.hasAnyFeed && !accounts.offlineAtStart && !_skipWelcome) {
       child = WelcomeScreen(
         onConnect: () {
           context.read<HomeTabs>().value = HomeTabs.accounts;

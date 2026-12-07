@@ -109,11 +109,14 @@ class _FilterSheetState extends State<FilterSheet> {
             children: [
               const CrewIcon(CrewIcons.kunai, color: AppColors.sea),
               const SizedBox(width: 10),
-              Text(
-                'Filter the feed',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              Expanded(
+                child: Text(
+                  'Filter the feed',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
               ),
-              const Spacer(),
               TextButton(
                 onPressed: () => setState(() => _f = FeedFilter(sort: _f.sort)),
                 child: const Text('Reset'),
@@ -200,7 +203,7 @@ class _FilterSheetState extends State<FilterSheet> {
                   value: _f.accountIds.contains(a.id),
                   onChanged:
                       (_) => setState(() => _f = _f.copyWith(accountIds: _toggle(_f.accountIds, a.id))),
-                  secondary: Avatar(name: a.displayName, url: a.avatarUrl, size: 34),
+                  secondary: Avatar(name: a.displayName, size: 34),
                   title: Text(a.handle, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(a.isDemo ? '${a.platform.label} · demo' : a.platform.label),
                 ),
@@ -242,7 +245,7 @@ class _FilterSheetState extends State<FilterSheet> {
                   secondary: Avatar(name: a.name, url: a.avatarUrl, size: 34),
                   title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
-                    '${a.handle} · ${a.postCount} posts',
+                    detailLine(a.name, a.handle, ['${a.postCount} post${a.postCount == 1 ? '' : 's'}']),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

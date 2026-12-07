@@ -5,13 +5,7 @@ import 'social_platform.dart';
 enum MediaType { image, video, embed }
 
 class PostMedia {
-  const PostMedia({
-    required this.url,
-    this.type = MediaType.image,
-    this.previewUrl,
-    this.width,
-    this.height,
-  });
+  const PostMedia({required this.url, this.type = MediaType.image, this.previewUrl, this.width, this.height});
 
   factory PostMedia.fromJson(Map<String, dynamic> json) => PostMedia(
     url: json['url'] as String,
@@ -71,6 +65,25 @@ class Post {
       permalink: json['postUrl'] as String?,
     );
   }
+
+  /// The same post, as part of [accountId]'s feed.
+  Post withAccount(String accountId) => Post(
+    id: id,
+    platform: platform,
+    accountId: accountId,
+    kind: kind,
+    authorName: authorName,
+    authorHandle: authorHandle,
+    authorAvatarUrl: authorAvatarUrl,
+    title: title,
+    text: text,
+    media: media,
+    createdAt: createdAt,
+    permalink: permalink,
+    likeCount: likeCount,
+    commentCount: commentCount,
+    shareCount: shareCount,
+  );
 
   /// The platform's own post id.
   final String id;

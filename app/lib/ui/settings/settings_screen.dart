@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/crew_icon.dart';
+import '../../services/api_client.dart';
 import '../../state/accounts_controller.dart';
 import '../../state/feed_controller.dart';
 import '../home_shell.dart';
@@ -60,17 +61,17 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   const ListTile(
                     leading: Icon(Icons.lock_outline_rounded, color: AppColors.sea),
-                    title: Text('Tokens stay on this device'),
+                    title: Text('Your passwords stay with Twitch and Tumblr'),
                     subtitle: Text(
-                      'Stored in the system keychain / keystore and sent only to the '
-                      'platform they belong to.',
+                      'You log in on their own pages. The Confluo server keeps the login; '
+                      'this device only keeps a session key.',
                     ),
                   ),
                   const Divider(indent: 16, endIndent: 16),
                   ListTile(
                     leading: const Icon(Icons.delete_outline_rounded, color: AppColors.hatBand),
                     title: const Text('Disconnect everything', style: TextStyle(color: AppColors.hatBand)),
-                    subtitle: const Text('Removes all accounts and tokens'),
+                    subtitle: const Text('Logs out of Twitch and Tumblr'),
                     onTap: () => _confirmWipe(context, accounts),
                   ),
                 ],
@@ -113,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
       builder:
           (ctx) => AlertDialog(
             title: const Text('Disconnect everything?'),
-            content: const Text('All accounts and their tokens will be removed from this device.'),
+            content: const Text('Confluo will log out of Twitch and Tumblr and empty your feed.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
               FilledButton(
@@ -124,7 +125,12 @@ class SettingsScreen extends StatelessWidget {
             ],
           ),
     );
-    if (ok == true) await accounts.signOutEverywhere();
+    if (ok != true) return;
+    try {
+      await accounts.signOutEverywhere();
+    } on ApiException catch (e) {
+      if (context.mounted) showSnack(context, '${e.message} Nothing was disconnected.');
+    }
   }
 }
 

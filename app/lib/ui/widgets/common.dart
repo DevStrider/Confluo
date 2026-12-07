@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/crew_icon.dart';
@@ -48,6 +50,23 @@ class Avatar extends StatelessWidget {
   }
 }
 
+/// The platform's own logo in its brand colour.
+class PlatformLogo extends StatelessWidget {
+  const PlatformLogo(this.platform, {super.key, this.size = 16});
+
+  final SocialPlatform platform;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.asset(
+    'assets/logos/${platform.name}.svg',
+    width: size,
+    height: size,
+    semanticsLabel: platform.label,
+    colorFilter: ColorFilter.mode(platform.brandColor, BlendMode.srcIn),
+  );
+}
+
 /// Small pill showing which network a post or account belongs to.
 class PlatformBadge extends StatelessWidget {
   const PlatformBadge(this.platform, {super.key, this.showLabel = false});
@@ -58,19 +77,28 @@ class PlatformBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: platform.brandColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        showLabel ? platform.label : platform.short,
-        style: TextStyle(
-          color: platform.brandColor,
-          fontWeight: FontWeight.w800,
-          fontSize: 11,
-          letterSpacing: 0.3,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PlatformLogo(platform, size: showLabel ? 12 : 16),
+          if (showLabel) ...[
+            const SizedBox(width: 4),
+            Text(
+              platform.label,
+              style: TextStyle(
+                color: platform.brandColor,
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -121,6 +149,11 @@ String timeAgo(DateTime t, {DateTime? now}) {
   return DateFormat.MMMd().format(t.toLocal());
 }
 
+/// Small print such as "@luffy · Clip · 5h". Leaves the handle out when it
+/// only repeats the name, as with posts from the server.
+String detailLine(String name, String handle, List<String?> details) =>
+    [if (handle.toLowerCase() != name.toLowerCase()) handle, ...details.nonNulls].join(' · ');
+
 String compactCount(int n) => NumberFormat.compact().format(n);
 
 void showSnack(BuildContext context, String message, {CrewIcons? icon}) {
@@ -139,4 +172,9 @@ void showSnack(BuildContext context, String message, {CrewIcons? icon}) {
         ),
       ),
     );
+}
+
+Future<void> openUrl(BuildContext context, String url) async {
+  final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  if (!ok && context.mounted) showSnack(context, 'Could not open the link.');
 }

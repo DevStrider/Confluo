@@ -1,110 +1,126 @@
 import '../models/post.dart';
 import '../models/social_account.dart';
-import '../models/social_platform.dart';
 import 'api_client.dart';
+import 'backend_client.dart';
 import 'sources/demo_source.dart';
-import 'sources/social_source.dart';
-
-/// Where each account's posts come from. Only the demo source exists until
-/// the feed is loaded from the Confluo server (plan Task 12).
-class SourceRegistry {
-  SourceRegistry({DemoSource? demo}) : demo = demo ?? DemoSource(), _sources = const {};
-
-  /// For tests: plug in fake sources.
-  SourceRegistry.custom(Map<SocialPlatform, SocialSource> sources, {DemoSource? demo})
-    : demo = demo ?? DemoSource(latency: Duration.zero),
-      _sources = sources;
-
-  final Map<SocialPlatform, SocialSource> _sources;
-  final DemoSource demo;
-
-  SocialSource operator [](SocialPlatform p) => _sources[p]!;
-}
 
 /// A per-account failure that should not break the whole feed.
 class AccountError {
   const AccountError(this.account, this.error);
 
   final SocialAccount account;
-  final Object error;
+  final ApiException error;
 
-  bool get needsReconnect => error is ApiException && (error as ApiException).needsReconnect;
+  bool get needsReconnect => error.needsReconnect;
 
-  String get message {
-    final e = error;
-    if (e is ApiException) {
-      return switch (e.kind) {
-        ApiErrorKind.unauthorized => 'Login expired. Reconnect ${account.platform.label}.',
-        ApiErrorKind.rateLimited => '${account.platform.label} rate limit reached. Try again later.',
-        ApiErrorKind.paymentRequired => '${account.platform.label} needs a paid API plan for this.',
-        ApiErrorKind.timeout || ApiErrorKind.network =>
-          'Chakra connection lost: could not reach ${account.platform.label}. Check your connection.',
-        _ => 'Jutsu failed on ${account.platform.label}: ${e.message}',
-      };
-    }
-    return 'Jutsu failed on ${account.platform.label}: $e';
-  }
+  String get message => switch (error.kind) {
+    ApiErrorKind.unauthorized => 'Login expired. Reconnect ${account.platform.label}.',
+    ApiErrorKind.timeout || ApiErrorKind.network =>
+      'Chakra connection lost: could not reach ${account.platform.label}. Check your connection.',
+    // The server's message names the platform.
+    _ => 'Jutsu failed: ${error.message}',
+  };
+}
+
+/// The Confluo server itself failed, so nothing could be loaded from it.
+class BackendUnavailable implements Exception {
+  const BackendUnavailable(this.message, {this.sessionLost = false});
+
+  factory BackendUnavailable.from(ApiException e) => switch (e.kind) {
+    ApiErrorKind.network ||
+    ApiErrorKind.timeout => const BackendUnavailable('Chakra connection lost: Confluo server unreachable.'),
+    _ => BackendUnavailable(
+      'Jutsu failed on the Confluo server: ${e.message}',
+      sessionLost: e.kind == ApiErrorKind.unauthorized,
+    ),
+  };
+
+  final String message;
+
+  /// The server doesn't know this app's session (its database was reset).
+  final bool sessionLost;
+
+  @override
+  String toString() => message;
 }
 
 class AggregateResult {
   const AggregateResult({
     required this.posts,
     required this.errors,
-    required this.updatedAccounts,
     required this.fetchedAt,
+    this.inserted = 0,
+    this.updated = 0,
+    this.added = 0,
     this.duplicatesRemoved = 0,
   });
 
   /// Merged, de-duplicated, newest first.
   final List<Post> posts;
   final List<AccountError> errors;
-  final List<SocialAccount> updatedAccounts;
   final DateTime fetchedAt;
+
+  /// The server's counts, see [RefreshResult]; 0 for demo accounts.
+  final int inserted;
+  final int updated;
+  final int added;
 
   /// Posts that came back more than once in this fetch and were merged.
   final int duplicatesRemoved;
 }
 
-/// Fetches every account's feed in parallel and merges them by time.
+/// Loads the posts of real accounts from the Confluo server and those of
+/// demo accounts from [DemoSource], and merges them by time.
 class FeedAggregator {
-  FeedAggregator(this.registry);
+  FeedAggregator(this._backend, this._demo);
 
-  final SourceRegistry registry;
+  final Backend _backend;
+  final DemoSource _demo;
 
-  Future<AggregateResult> fetchAll(List<SocialAccount> accounts, {int perAccount = 30}) async {
-    final results = await Future.wait(
-      accounts.map((a) async {
-        try {
-          final r =
-              a.isDemo
-                  ? await registry.demo.fetchFeed(a, limit: perAccount)
-                  : await registry[a.platform].fetchFeed(a, limit: perAccount);
-          return (a, r, null);
-        } catch (e) {
-          return (a, null, AccountError(a, e));
-        }
-      }),
-    );
-
+  /// Throws [BackendUnavailable] when there are real accounts and the server
+  /// fails. A single failing platform only adds an [AccountError].
+  Future<AggregateResult> fetchAll(List<SocialAccount> accounts) async {
+    // The server keeps one account per platform.
+    final real = {
+      for (final a in accounts)
+        if (!a.isDemo) a.platform: a,
+    };
     final posts = <Post>[];
-    final errors = <AccountError>[];
-    final updated = <SocialAccount>[];
-    for (final (_, result, error) in results) {
-      if (error != null) errors.add(error);
-      if (result != null) {
-        posts.addAll(result.posts);
-        if (result.updatedAccount != null) updated.add(result.updatedAccount!);
+    var refreshed = const RefreshResult(inserted: 0, updated: 0, added: 0);
+
+    if (real.isNotEmpty) {
+      try {
+        refreshed = await _backend.refresh();
+        for (final p in await _backend.feed()) {
+          if (real[p.platform] case final account?) posts.add(p.withAccount(account.id));
+        }
+      } on ApiException catch (e) {
+        throw BackendUnavailable.from(e);
       }
     }
+    final demo = await Future.wait(accounts.where((a) => a.isDemo).map(_demo.fetchFeed));
+    posts.addAll(demo.expand((p) => p));
+
     final merged = merge(posts);
     return AggregateResult(
       posts: merged,
-      errors: errors,
-      updatedAccounts: updated,
+      errors: [
+        for (final e in refreshed.errors)
+          if (real[e.platform] case final account?) AccountError(account, _toException(e)),
+      ],
       fetchedAt: DateTime.now(),
+      inserted: refreshed.inserted,
+      updated: refreshed.updated,
+      added: refreshed.added,
       duplicatesRemoved: posts.length - merged.length,
     );
   }
+
+  static ApiException _toException(PlatformRefreshError e) => ApiException(switch (e.code) {
+    'reconnect' => ApiErrorKind.unauthorized,
+    'network' => ApiErrorKind.network,
+    _ => ApiErrorKind.server,
+  }, e.message);
 
   /// De-duplicates by platform + id and sorts newest first.
   static List<Post> merge(Iterable<Post> posts) {

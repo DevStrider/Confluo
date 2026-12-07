@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/crew_icon.dart';
 import '../../models/social_account.dart';
 import '../../models/social_platform.dart';
+import '../../services/api_client.dart';
 import '../../state/accounts_controller.dart';
 import '../../state/feed_controller.dart';
 import '../widgets/common.dart';
@@ -45,6 +46,17 @@ class AccountsScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (accounts.serverError case final error?)
+          SliverToBoxAdapter(
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.cloud_off_rounded, color: AppColors.ninjaOrange),
+                title: Text(error),
+                subtitle: const Text('Your connected accounts could not be loaded.'),
+                trailing: TextButton(onPressed: accounts.load, child: const Text('Retry')),
+              ),
+            ),
+          ),
         SliverList.list(
           children: [
             for (final p in SocialPlatform.values)
@@ -88,17 +100,18 @@ class _PlatformCard extends StatelessWidget {
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: platform.brandColor.withValues(alpha: 0.12),
-                child: Text(
-                  platform.short,
-                  style: TextStyle(color: platform.brandColor, fontWeight: FontWeight.w900),
-                ),
+                child: PlatformLogo(platform, size: 22),
               ),
               title: Text(platform.label, style: const TextStyle(fontWeight: FontWeight.w800)),
               subtitle: Text(description),
-              trailing: FilledButton.tonal(
-                onPressed: () => showConnectSheet(context, platform),
-                child: Text(accounts.isEmpty ? 'Connect' : 'Add'),
-              ),
+              // The server keeps one account per platform.
+              trailing:
+                  accounts.isEmpty
+                      ? FilledButton.tonal(
+                        onPressed: () => showConnectSheet(context, platform),
+                        child: const Text('Connect'),
+                      )
+                      : null,
             ),
             for (final a in accounts) _AccountRow(account: a, needsReconnect: errorIds.contains(a.id)),
           ],
@@ -118,10 +131,10 @@ class _AccountRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 32, right: 8),
-      leading: Avatar(name: account.displayName, url: account.avatarUrl, size: 36),
+      leading: Avatar(name: account.displayName, size: 36),
       title: Text(account.displayName, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
-        needsReconnect ? 'Login expired, reconnect' : account.handle,
+        needsReconnect ? 'Login expired, reconnect' : 'Connected',
         style: TextStyle(color: needsReconnect ? AppColors.hatBand : AppColors.slate),
       ),
       trailing: Row(
@@ -149,7 +162,7 @@ class _AccountRow extends StatelessWidget {
       builder:
           (ctx) => AlertDialog(
             title: Text('Disconnect ${account.platform.label}?'),
-            content: Text('${account.handle} will be removed and its token deleted from this device.'),
+            content: Text('${account.handle} will be logged out and its posts removed from your feed.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
               FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Disconnect')),
@@ -157,8 +170,13 @@ class _AccountRow extends StatelessWidget {
           ),
     );
     if (ok == true && context.mounted) {
-      await context.read<AccountsController>().disconnect(account);
-      if (context.mounted) showSnack(context, '${account.handle} disconnected');
+      var message = '${account.handle} disconnected';
+      try {
+        await context.read<AccountsController>().disconnect(account);
+      } on ApiException catch (e) {
+        message = e.message;
+      }
+      if (context.mounted) showSnack(context, message);
     }
   }
 }

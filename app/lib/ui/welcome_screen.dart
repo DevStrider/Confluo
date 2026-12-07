@@ -87,7 +87,10 @@ class WelcomeScreen extends StatelessWidget {
                                 icon: CrewIcons.kunai,
                                 text: 'Filter by date, author or account',
                               ),
-                              const _Feature(icon: CrewIcons.strawHat, text: 'Tokens stay on your device'),
+                              const _Feature(
+                                icon: CrewIcons.strawHat,
+                                text: 'Confluo never sees your passwords',
+                              ),
                               const _Feature(
                                 icon: CrewIcons.headband,
                                 text: 'No shadow clones: every post shows up once',

@@ -41,7 +41,7 @@ class FeedFilter {
     final range = dateRange;
     if (range != null) {
       final start = DateUtils.dateOnly(range.start);
-      final endExclusive = DateUtils.dateOnly(range.end).add(const Duration(days: 1));
+      final endExclusive = DateUtils.addDaysToDate(range.end, 1);
       final t = post.createdAt.toLocal();
       if (t.isBefore(start) || !t.isBefore(endExclusive)) return false;
     }
@@ -57,6 +57,7 @@ class FeedFilter {
     final q = query.trim().toLowerCase();
     if (q.isNotEmpty &&
         !post.text.toLowerCase().contains(q) &&
+        !(post.title ?? '').toLowerCase().contains(q) &&
         !post.authorName.toLowerCase().contains(q) &&
         !post.authorHandle.toLowerCase().contains(q)) {
       return false;

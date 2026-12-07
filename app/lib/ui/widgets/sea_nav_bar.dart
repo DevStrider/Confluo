@@ -20,7 +20,7 @@ class SeaNavItem {
   final int badge;
 }
 
-/// Facebook-style bottom navigation: white bar, icons with short labels and
+/// Bottom navigation: white bar, icons with short labels and
 /// an indicator for the active tab, but drawn as a small sea wave and with
 /// a rolling wave line along the top edge.
 class SeaNavBar extends StatelessWidget {

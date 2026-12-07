@@ -151,7 +151,7 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final feed = context.read<FeedController>();
-      if (feed.fetchedAt == null) feed.refresh();
+      if (feed.fetchedAt == null) feed.refresh(retryServer: false);
     });
   }
 

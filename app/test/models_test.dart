@@ -9,16 +9,18 @@ Map<String, dynamic> json(String s) => jsonDecode(s) as Map<String, dynamic>;
 
 Future<List<Post>> demoPosts() async {
   final source = DemoSource(latency: Duration.zero);
-  return [for (final a in DemoSource.demoAccounts()) ...(await source.fetchFeed(a)).posts];
+  return [for (final a in DemoSource.demoAccounts()) ...await source.fetchFeed(a)];
 }
 
 void main() {
   test('Post.fromJson maps a server FeedPost', () {
     final p = Post.fromJson(
-      json('''{"id":12,"platform":"tumblr","platformPostId":"771","kind":"photo",
+      json(
+        '''{"id":12,"platform":"tumblr","platformPostId":"771","kind":"photo",
         "author":{"id":"t:abc","name":"luffy-blog","avatarUrl":null},"title":null,"text":null,
         "postUrl":"https://tumblr.com/p/771","createdAt":"2026-12-06T14:03:00.000Z",
-        "media":[{"type":"image","url":"https://img/1.jpg","thumbnailUrl":null,"width":1280,"height":960}]}'''),
+        "media":[{"type":"image","url":"https://img/1.jpg","thumbnailUrl":null,"width":1280,"height":960}]}''',
+      ),
     );
     expect(p.platform, SocialPlatform.tumblr);
     expect(p.id, '771');
@@ -51,10 +53,10 @@ void main() {
   });
 
   test('there is one demo account per platform', () {
-    expect({for (final a in DemoSource.demoAccounts()) a.platform: a.handle}, {
-      SocialPlatform.twitch: '@confluo_crew',
-      SocialPlatform.tumblr: 'confluo',
-    });
+    expect(
+      {for (final a in DemoSource.demoAccounts()) a.platform: a.handle},
+      {SocialPlatform.twitch: '@confluo_crew', SocialPlatform.tumblr: 'confluo'},
+    );
   });
 
   test('demo source shows every kind of post the server can send', () async {

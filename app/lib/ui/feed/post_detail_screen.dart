@@ -7,6 +7,7 @@ import '../../models/post.dart';
 import '../../state/feed_controller.dart';
 import '../home_shell.dart';
 import '../widgets/common.dart';
+import 'media/media_view.dart';
 import 'post_card.dart';
 
 class PostDetailScreen extends StatelessWidget {
@@ -34,16 +35,20 @@ class PostDetailScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 PostHeader(post: post),
+                if (post.title case final title?)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: SelectableText(
+                      title,
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                    ),
+                  ),
                 if (post.text.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                     child: SelectableText(post.text, style: const TextStyle(fontSize: 17, height: 1.4)),
                   ),
-                for (final m in post.media)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: PostMediaView(media: m, aspectRatio: 4 / 3),
-                  ),
+                MediaView(media: post.media, permalink: post.permalink, expanded: true),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
                   child: Text(

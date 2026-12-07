@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../models/post.dart';
 import '../widgets/common.dart';
+import 'media/media_view.dart';
 import 'post_detail_screen.dart';
 
 class PostCard extends StatelessWidget {
@@ -19,23 +19,38 @@ class PostCard extends StatelessWidget {
       child: InkWell(
         onTap:
             () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PostDetailScreen(post: post))),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PostHeader(post: post, onAuthorTap: onAuthorTap),
-            if (post.text.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                child: Text(
-                  post.text,
-                  maxLines: 8,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, height: 1.35),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: post.platform.brandColor, width: 4)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PostHeader(post: post, onAuthorTap: onAuthorTap),
+              if (post.title case final title?)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+                  child: Text(
+                    title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-            if (post.media.isNotEmpty) PostMediaView(media: post.media.first),
-            PostMetrics(post: post),
-          ],
+              if (post.text.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                  child: Text(
+                    post.text,
+                    maxLines: 8,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, height: 1.35),
+                  ),
+                ),
+              MediaView(media: post.media, permalink: post.permalink),
+              PostMetrics(post: post),
+            ],
+          ),
         ),
       ),
     );
@@ -76,7 +91,14 @@ class PostHeader extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          '${post.authorHandle} · ${timeAgo(post.createdAt)}',
+                          detailLine(post.authorName, post.authorHandle, [
+                            switch (post.kind) {
+                              'vod' => 'Stream',
+                              'clip' => 'Clip',
+                              _ => null,
+                            },
+                            timeAgo(post.createdAt),
+                          ]),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: AppColors.slate, fontSize: 12.5),
@@ -97,44 +119,6 @@ class PostHeader extends StatelessWidget {
             )
           else
             const SizedBox(width: 8),
-        ],
-      ),
-    );
-  }
-}
-
-class PostMediaView extends StatelessWidget {
-  const PostMediaView({super.key, required this.media, this.aspectRatio = 16 / 10});
-
-  final PostMedia media;
-  final double aspectRatio;
-
-  @override
-  Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            media.displayUrl,
-            fit: BoxFit.cover,
-            loadingBuilder:
-                (_, child, progress) => progress == null ? child : const ColoredBox(color: AppColors.foam),
-            errorBuilder:
-                (_, __, ___) => const ColoredBox(
-                  color: AppColors.foam,
-                  child: Icon(Icons.image_not_supported_outlined, color: AppColors.shallows),
-                ),
-          ),
-          if (media.type != MediaType.image)
-            const Center(
-              child: CircleAvatar(
-                radius: 26,
-                backgroundColor: Color(0x99083B6B),
-                child: Icon(Icons.play_arrow_rounded, color: AppColors.white, size: 34),
-              ),
-            ),
         ],
       ),
     );
@@ -179,9 +163,4 @@ class PostMetrics extends StatelessWidget {
       ),
     );
   }
-}
-
-Future<void> openUrl(BuildContext context, String url) async {
-  final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-  if (!ok && context.mounted) showSnack(context, 'Could not open the link.');
 }

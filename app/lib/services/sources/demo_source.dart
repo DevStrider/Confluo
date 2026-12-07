@@ -1,11 +1,10 @@
 import '../../models/post.dart';
 import '../../models/social_account.dart';
 import '../../models/social_platform.dart';
-import 'social_source.dart';
 
 /// Offline sample data so the whole app (merge, sort, filters) can be shown
 /// without the server or a login. One demo account per platform.
-class DemoSource implements SocialSource {
+class DemoSource {
   DemoSource({this.latency = const Duration(milliseconds: 600)});
 
   final Duration latency;
@@ -25,15 +24,14 @@ class DemoSource implements SocialSource {
       ),
   ];
 
-  @override
-  Future<FeedResult> fetchFeed(SocialAccount account, {int limit = 30}) async {
+  Future<List<Post>> fetchFeed(SocialAccount account) async {
     await Future<void>.delayed(latency);
     final now = DateTime.now();
     final samples = switch (account.platform) {
       SocialPlatform.twitch => _twitch,
       SocialPlatform.tumblr => _tumblr,
     };
-    return FeedResult([for (final s in samples.take(limit)) s.toPost(account, now)]);
+    return [for (final s in samples) s.toPost(account, now)];
   }
 
   static const _twitch = [

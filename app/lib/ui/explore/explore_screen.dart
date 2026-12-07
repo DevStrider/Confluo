@@ -131,7 +131,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 leading: Avatar(name: a.name, url: a.avatarUrl),
                 title: Text(a.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text(
-                  '${a.handle} · last post ${timeAgo(a.latest)}',
+                  detailLine(a.name, a.handle, ['last post ${timeAgo(a.latest)}']),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
