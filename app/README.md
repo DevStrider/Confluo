@@ -15,7 +15,7 @@ cp config.example.json config.json            # optional: server address, Twitch
 flutter run --dart-define-from-file=config.json
 ```
 
-On the Android emulator the laptop is `10.0.2.2`, so set `"API_BASE_URL": "http://10.0.2.2:3000"` in `config.json`.
+On the Android emulator, run `adb reverse tcp:3000 tcp:3000` once after it starts, so `localhost:3000` inside the emulator reaches the laptop. The login redirect from Twitch/Tumblr goes to `http://localhost:3000/...` too, so `10.0.2.2` is not enough.
 
 No server? Tap **Try the demo crew** on the welcome screen to see the full app with sample data.
 

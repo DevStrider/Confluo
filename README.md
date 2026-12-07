@@ -27,8 +27,9 @@ The client lives in [`app/`](app/README.md) and needs Flutter 3.50 or newer. It 
 ```bash
 cd app
 flutter pub get
-flutter run                                                          # server on http://localhost:3000
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000          # Android emulator
+flutter run          # server on http://localhost:3000
 ```
+
+**Android emulator:** run `adb reverse tcp:3000 tcp:3000` once after the emulator starts. The emulator's `localhost:3000` then reaches the laptop, which the Twitch/Tumblr login redirect (`http://localhost:3000/auth/.../callback`) needs as well.
 
 No server? Tap **Try the demo crew** on the welcome screen to see the whole app with sample data.

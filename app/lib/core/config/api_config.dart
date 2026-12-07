@@ -7,8 +7,8 @@
 class ApiConfig {
   ApiConfig._();
 
-  /// The Confluo server. On the Android emulator the host machine is
-  /// `http://10.0.2.2:3000`.
+  /// The Confluo server. On the Android emulator run
+  /// `adb reverse tcp:3000 tcp:3000` so this default reaches the laptop.
   static const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:3000');
 
   /// Twitch only plays embeds on a page whose host is listed as `parent`.
