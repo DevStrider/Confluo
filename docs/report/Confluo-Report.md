@@ -64,13 +64,14 @@ SQLite through Node's built-in `node:sqlite`. Every query uses prepared statemen
 | `UPDATE` `posts`, replace its `media` | On refresh, for a post already stored (title, text or media may have changed) |
 | `INSERT OR IGNORE` into `user_posts` | On refresh, to link the post to this user's feed |
 | `SELECT` | Every time the app loads the feed |
-| `DELETE` | Only when an account is unlinked (its posts leave that user's feed) |
+| `DELETE` from `media` | On refresh, for a post already stored: its old media rows are removed and the current ones inserted |
+| `DELETE` from `accounts` and `user_posts` | When an account is unlinked, or replaced by logging in with a different one (its posts leave that user's feed). Rows in `posts` are never deleted |
 
 **No duplicates.** A post is identified by `(platform, platform_post_id)`, which is `UNIQUE`. Refresh looks the post up first and updates it instead of inserting a second row. Refreshing twice leaves the row count unchanged. The second refresh reports `inserted: 0`, and the app says *"0 new posts · N shadow clones dispelled"*. This is covered by the tests `upsert twice keeps one row` and `refresh twice does not duplicate`.
 
 ## 5. Refresh choice: latest posts
 
-Refresh fetches the **latest** posts (chronological), not the most popular. Twitch VODs are requested sorted by time and clips from the last 7 days. The Tumblr dashboard is chronological by nature.
+Refresh fetches the **latest** posts (chronological), not the most popular. Twitch VODs are requested sorted by time. Twitch can only sort clips by views, so the server asks for up to 100 clips per channel from the last 7 days, sorts them by date and keeps the newest 5. The Tumblr dashboard is chronological by nature.
 
 ## 6. Security
 
@@ -119,5 +120,5 @@ Filtering runs **in the app** (`FeedFilter.apply`) on the posts loaded from the 
 ## 12. Testing
 
 - Server: 112 automated tests (`cd server && npm test`): repositories, OAuth, token refresh, both platform clients and mappers against recorded API responses, and every HTTP route.
-- App: 103 automated tests (`cd app && flutter test`): models, backend client, login controller, feed aggregation and refresh summary, offline handling, filters, media widgets, and a full welcome → demo widget test. `flutter analyze` reports no issues.
+- App: 104 automated tests (`cd app && flutter test`): models, backend client, login controller, feed aggregation and refresh summary, offline handling, filters, media widgets, and a full welcome → demo widget test. `flutter analyze` reports no issues.
 - By hand, with real Twitch and Tumblr accounts (iOS Simulator): login and logout, three refreshes in a row (252 rows before and after), server stopped, expired login, dead image link, combined filters and media. No internet was simulated in the server. On the Android emulator: the demo feed, and a Twitch VOD plus 11 clips in the player.

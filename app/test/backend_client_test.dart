@@ -192,6 +192,16 @@ void main() {
       expect(b.feed(), throwsApi(ApiErrorKind.timeout));
     });
 
+    test('a refresh may take longer than other calls', () async {
+      // The server waits for Twitch and Tumblr, one slow answer after the other.
+      final b = backend((req) async {
+        await Future<void>.delayed(const Duration(milliseconds: 60));
+        return json({'inserted': 1, 'updated': 0, 'added': 1, 'errors': <Object>[], 'posts': <Object>[]});
+      }, timeout: const Duration(milliseconds: 10));
+      expect((await b.refresh()).added, 1);
+      await expectLater(b.feed(), throwsApi(ApiErrorKind.timeout));
+    });
+
     test('401 → unauthorized', () {
       expect(
         backend((_) => json({'error': 'Not signed in.'}, 401)).feed(),

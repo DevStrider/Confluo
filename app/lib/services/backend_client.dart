@@ -90,6 +90,7 @@ class BackendClient implements Backend {
     String? baseUrl,
     required AccountStore store,
     this.timeout = const Duration(seconds: 15),
+    this.refreshTimeout = const Duration(seconds: 60),
   }) : _http = http ?? _defaultClient(),
        _base = Uri.parse(baseUrl ?? ApiConfig.apiBaseUrl),
        _store = store;
@@ -100,6 +101,10 @@ class BackendClient implements Backend {
   final Uri _base;
   final AccountStore _store;
   final Duration timeout;
+
+  /// Longer, because the server waits for Twitch and Tumblr: several requests
+  /// in a row that may take up to 10 seconds each.
+  final Duration refreshTimeout;
 
   Future<String>? _newSession;
 
@@ -131,8 +136,12 @@ class BackendClient implements Backend {
   Future<void> disconnect(SocialPlatform p) => _call('DELETE', '/api/accounts/${p.name}', (_) {});
 
   @override
-  Future<RefreshResult> refresh() =>
-      _call('POST', '/api/feed/refresh', (json) => RefreshResult.fromJson(json as Map<String, dynamic>));
+  Future<RefreshResult> refresh() => _call(
+    'POST',
+    '/api/feed/refresh',
+    (json) => RefreshResult.fromJson(json as Map<String, dynamic>),
+    timeout: refreshTimeout,
+  );
 
   @override
   Future<List<Post>> feed({int limit = 300}) => _call(
@@ -161,16 +170,17 @@ class BackendClient implements Backend {
     String path,
     T Function(dynamic json) parse, {
     Map<String, String>? query,
+    Duration? timeout,
   }) async {
     final request = http.Request(method, _uri(path, query));
     request.headers['Authorization'] = 'Bearer ${await _token()}';
-    return _send(request, parse);
+    return _send(request, parse, timeout: timeout);
   }
 
-  Future<T> _send<T>(http.Request request, T Function(dynamic json) parse) async {
+  Future<T> _send<T>(http.Request request, T Function(dynamic json) parse, {Duration? timeout}) async {
     final http.Response res;
     try {
-      res = await _http.send(request).then(http.Response.fromStream).timeout(timeout);
+      res = await _http.send(request).then(http.Response.fromStream).timeout(timeout ?? this.timeout);
     } on TimeoutException {
       throw ApiException(ApiErrorKind.timeout, 'Confluo server took too long to answer.');
     } on Exception {

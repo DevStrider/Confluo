@@ -55,14 +55,17 @@ export function createTwitchClient({ clientId, fetchFn }) {
       return data;
     },
 
-    /** Clips of one channel created since startedAt (ISO date). */
-    async getClips(token, broadcasterId, startedAt, first = 5) {
+    /**
+     * Newest clips of one channel since startedAt (ISO date). Twitch can only
+     * sort clips by views, so take as many as it allows and sort them here.
+     */
+    async getClips(token, broadcasterId, startedAt, count = 5) {
       const { data } = await get(token, '/clips', [
         ['broadcaster_id', broadcasterId],
         ['started_at', startedAt],
-        ['first', first],
+        ['first', 100],
       ]);
-      return data;
+      return data.toSorted((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, count);
     },
   };
 }

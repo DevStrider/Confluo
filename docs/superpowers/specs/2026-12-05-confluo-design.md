@@ -85,7 +85,7 @@ user_posts(user_id → users, post_id → posts, PRIMARY KEY(user_id, post_id))
 ```
 
 - `INSERT` happens on refresh for posts never seen. `UPDATE` happens on refresh for posts already stored (title/text/
-  media may change). `SELECT` happens on every feed load / filter change. Nothing is deleted except on account unlink.
+  media may change). `SELECT` happens on every feed load / filter change. A refresh replaces the media rows of posts already stored; posts leave a feed only when an account is unlinked or replaced.
 
 ## 6. Error handling (R10)
 

@@ -50,4 +50,4 @@ app.*.map.json
 # Confluo server
 server/.env
 server/node_modules/
-server/*.db
+server/*.db*

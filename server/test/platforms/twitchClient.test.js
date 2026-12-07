@@ -70,15 +70,16 @@ test('getVideos asks for the latest videos of every type', async () => {
   assert.deepEqual(list, videos.data);
 });
 
-test('getClips passes broadcaster, started_at and first', async () => {
+test('getClips keeps the newest clips, although Twitch sorts them by views', async () => {
   const f = fakeFetch({ [`${HELIX}/clips`]: { body: clips } });
   const since = '2026-11-29T00:00:00.000Z';
-  const list = await createTwitchClient({ clientId: 'cid', fetchFn: f }).getClips('tok', '37402112', since);
+  const list = await createTwitchClient({ clientId: 'cid', fetchFn: f }).getClips('tok', '37402112', since, 2);
   const q = new URL(f.calls[0].url).searchParams;
   assert.equal(q.get('broadcaster_id'), '37402112');
   assert.equal(q.get('started_at'), since);
-  assert.equal(q.get('first'), '5');
-  assert.deepEqual(list, clips.data);
+  assert.equal(q.get('first'), '100');
+  const newest = clips.data.map((c) => c.created_at).sort().reverse().slice(0, 2);
+  assert.deepEqual(list.map((c) => c.created_at), newest);
 });
 
 test('an expired token surfaces as a twitch ApiError 401', async () => {
