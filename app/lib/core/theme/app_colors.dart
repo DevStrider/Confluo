@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Confluo palette: white decks, Grand-Line sea blues, and a few accents
 /// borrowed from a straw hat (yellow + red band) and a ninja's jumpsuit

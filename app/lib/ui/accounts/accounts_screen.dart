@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -16,11 +16,8 @@ class AccountsScreen extends StatelessWidget {
   const AccountsScreen({super.key});
 
   static const _descriptions = {
-    SocialPlatform.facebook: 'Your timeline posts (Graph API)',
-    SocialPlatform.instagram: 'Your Business/Creator media',
-    SocialPlatform.x: 'Your home timeline (paid API)',
-    SocialPlatform.mastodon: 'Home timeline on any instance (free)',
-    SocialPlatform.bluesky: 'Following timeline (free)',
+    SocialPlatform.twitch: 'VODs and clips from channels you follow',
+    SocialPlatform.tumblr: 'Your dashboard: blogs you follow',
   };
 
   @override
@@ -42,7 +39,7 @@ class AccountsScreen extends StatelessWidget {
             child: SwitchListTile(
               secondary: const CrewIcon(CrewIcons.leafSwirl, color: AppColors.deepSea, size: 28),
               title: const Text('Demo crew', style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text('Sample posts from all five networks. No login needed.'),
+              subtitle: const Text('Sample Twitch and Tumblr posts. No login needed.'),
               value: accounts.demoMode,
               onChanged: accounts.setDemoMode,
             ),

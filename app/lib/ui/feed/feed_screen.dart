@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
@@ -79,7 +79,7 @@ class FeedScreen extends StatelessWidget {
               icon: CrewIcons.strawHat,
               title: 'No crew aboard yet',
               message:
-                  'Connect your Facebook, Instagram, X, Mastodon or Bluesky accounts, '
+                  'Connect your Twitch and Tumblr accounts, '
                   'or turn on the demo crew to see how the merged feed works.',
               action: FilledButton(
                 onPressed: () => context.read<HomeTabs>().value = HomeTabs.accounts,

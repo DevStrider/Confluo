@@ -1,10 +1,4 @@
 {
-  "META_APP_ID": "",
-  "INSTAGRAM_APP_ID": "",
-  "X_CLIENT_ID": "",
-  "META_GRAPH_VERSION": "v23.0",
-  "MASTODON_INSTANCE": "https://mastodon.social",
-  "BLUESKY_SERVICE": "https://bsky.social",
-  "TOKEN_EXCHANGE_URL": "",
-  "OAUTH_REDIRECT_URI": ""
+  "API_BASE_URL": "http://localhost:3000",
+  "TWITCH_EMBED_PARENT": "localhost"
 }

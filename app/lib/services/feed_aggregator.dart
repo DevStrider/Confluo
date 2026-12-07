@@ -2,25 +2,13 @@ import '../models/post.dart';
 import '../models/social_account.dart';
 import '../models/social_platform.dart';
 import 'api_client.dart';
-import 'sources/bluesky_source.dart';
 import 'sources/demo_source.dart';
-import 'sources/facebook_source.dart';
-import 'sources/instagram_source.dart';
-import 'sources/mastodon_source.dart';
 import 'sources/social_source.dart';
-import 'sources/x_source.dart';
 
-/// Holds one [SocialSource] per platform.
+/// Where each account's posts come from. Only the demo source exists until
+/// the feed is loaded from the Confluo server (plan Task 12).
 class SourceRegistry {
-  SourceRegistry(ApiClient api, {DemoSource? demo})
-    : demo = demo ?? DemoSource(),
-      _sources = {
-        SocialPlatform.facebook: FacebookSource(api),
-        SocialPlatform.instagram: InstagramSource(api),
-        SocialPlatform.x: XSource(api),
-        SocialPlatform.mastodon: MastodonSource(api),
-        SocialPlatform.bluesky: BlueskySource(api),
-      };
+  SourceRegistry({DemoSource? demo}) : demo = demo ?? DemoSource(), _sources = const {};
 
   /// For tests: plug in fake sources.
   SourceRegistry.custom(Map<SocialPlatform, SocialSource> sources, {DemoSource? demo})

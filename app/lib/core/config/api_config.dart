@@ -1,52 +1,18 @@
-import 'package:flutter/foundation.dart';
-
 /// Build-time configuration, passed with
 /// `flutter run --dart-define-from-file=config.json`
-/// (copy config.example.json to config.json and fill it in).
+/// (copy config.example.json to config.json). The defaults work on the iOS
+/// Simulator with the server running on the same Mac.
 ///
-/// Nothing here is secret: only public client ids. Client *secrets* must
-/// never be compiled into the app; see docs/API_INTEGRATION_GUIDE.md.
+/// Nothing here is secret: the Twitch and Tumblr keys live on the server.
 class ApiConfig {
   ApiConfig._();
 
-  /// Meta app id (Facebook Login).
-  static const metaAppId = String.fromEnvironment('META_APP_ID');
+  /// Where the Confluo server (`server/`) runs.
+  static const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:3000');
 
-  /// Instagram app id (Instagram API with Instagram Login).
-  static const instagramAppId = String.fromEnvironment('INSTAGRAM_APP_ID');
+  /// The domain Twitch's embedded player is told it runs on.
+  static const twitchEmbedParent = String.fromEnvironment('TWITCH_EMBED_PARENT', defaultValue: 'localhost');
 
-  /// X OAuth 2.0 client id (public client, PKCE).
-  static const xClientId = String.fromEnvironment('X_CLIENT_ID');
-
-  static const graphApiVersion = String.fromEnvironment('META_GRAPH_VERSION', defaultValue: 'v23.0');
-
-  static const defaultMastodonInstance = String.fromEnvironment(
-    'MASTODON_INSTANCE',
-    defaultValue: 'https://mastodon.social',
-  );
-
-  static const blueskyService = String.fromEnvironment(
-    'BLUESKY_SERVICE',
-    defaultValue: 'https://bsky.social',
-  );
-
-  /// Optional backend that swaps an OAuth `code` for a token when the
-  /// platform requires a client secret (Instagram). If empty, the user
-  /// pastes a token instead.
-  static const tokenExchangeUrl = String.fromEnvironment('TOKEN_EXCHANGE_URL');
-
-  static const _redirectOverride = String.fromEnvironment('OAUTH_REDIRECT_URI');
-
-  /// Scheme the OAuth browser returns to on mobile.
+  /// URL scheme the server redirects to after a login.
   static const callbackScheme = 'confluo';
-
-  /// Must be registered exactly like this in each developer portal.
-  static String get redirectUri {
-    if (_redirectOverride.isNotEmpty) return _redirectOverride;
-    if (kIsWeb) return '${Uri.base.origin}/auth.html';
-    return '$callbackScheme://oauth-callback';
-  }
-
-  /// Scheme expected by flutter_web_auth_2 for [redirectUri].
-  static String get redirectScheme => Uri.parse(redirectUri).scheme;
 }

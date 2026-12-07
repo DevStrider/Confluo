@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -127,7 +127,7 @@ class PostMediaView extends StatelessWidget {
                   child: Icon(Icons.image_not_supported_outlined, color: AppColors.shallows),
                 ),
           ),
-          if (media.type == MediaType.video)
+          if (media.type != MediaType.image)
             const Center(
               child: CircleAvatar(
                 radius: 26,
@@ -141,6 +141,7 @@ class PostMediaView extends StatelessWidget {
   }
 }
 
+/// Likes, comments and shares; nothing when the platform gave no counts.
 class PostMetrics extends StatelessWidget {
   const PostMetrics({super.key, required this.post});
 
@@ -148,6 +149,10 @@ class PostMetrics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (post.likeCount == null && post.commentCount == null && post.shareCount == null) {
+      return const SizedBox.shrink();
+    }
+
     Widget metric(IconData icon, int? n) => Padding(
       padding: const EdgeInsets.only(right: 18),
       child: Row(

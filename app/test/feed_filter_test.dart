@@ -1,15 +1,15 @@
 import 'package:confluo/models/feed_filter.dart';
 import 'package:confluo/models/post.dart';
 import 'package:confluo/models/social_platform.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Post post(
   String id,
   DateTime at, {
   String author = '@a',
-  SocialPlatform p = SocialPlatform.x,
-  String account = 'x:1',
+  SocialPlatform p = SocialPlatform.twitch,
+  String account = 'twitch:1',
   String text = '',
 }) => Post(
   id: id,
@@ -24,14 +24,14 @@ Post post(
 void main() {
   final posts = [
     post('1', DateTime(2026, 12, 1, 10), author: '@luffy'),
-    post('2', DateTime(2026, 12, 3, 9), author: '@zoro', p: SocialPlatform.mastodon, account: 'mastodon:1'),
+    post('2', DateTime(2026, 12, 3, 9), author: '@zoro', p: SocialPlatform.tumblr, account: 'tumblr:1'),
     post('3', DateTime(2026, 12, 3, 23, 59), author: '@nami', text: 'Weather report'),
     post(
       '4',
       DateTime(2026, 12, 5, 8),
       author: '@luffy',
-      p: SocialPlatform.instagram,
-      account: 'instagram:1',
+      p: SocialPlatform.tumblr,
+      account: 'tumblr:2',
     ),
   ];
 
@@ -55,8 +55,8 @@ void main() {
   });
 
   test('account and platform filters', () {
-    expect(const FeedFilter(accountIds: {'mastodon:1'}).apply(posts).single.id, '2');
-    expect(const FeedFilter(platforms: {SocialPlatform.instagram}).apply(posts).single.id, '4');
+    expect(const FeedFilter(accountIds: {'tumblr:1'}).apply(posts).single.id, '2');
+    expect(const FeedFilter(platforms: {SocialPlatform.tumblr}).apply(posts).map((p) => p.id), ['4', '2']);
   });
 
   test('text query matches body and author', () {

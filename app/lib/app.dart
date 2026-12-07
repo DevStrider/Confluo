@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_colors.dart';
@@ -7,7 +7,6 @@ import 'core/theme/motion.dart';
 import 'core/widgets/crew_icon.dart';
 import 'core/widgets/waves.dart';
 import 'services/account_store.dart';
-import 'services/api_client.dart';
 import 'services/feed_aggregator.dart';
 import 'state/accounts_controller.dart';
 import 'state/feed_controller.dart';
@@ -23,10 +22,10 @@ class ConfluoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final registry = this.registry ?? SourceRegistry(ApiClient());
+    final registry = this.registry ?? SourceRegistry();
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AccountsController(store ?? AccountStore(), registry)..load()),
+        ChangeNotifierProvider(create: (_) => AccountsController(store ?? AccountStore())..load()),
         ChangeNotifierProvider(
           create: (ctx) => FeedController(FeedAggregator(registry), ctx.read<AccountsController>()),
         ),

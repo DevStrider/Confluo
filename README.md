@@ -17,11 +17,10 @@ Refresh fetches the **latest** posts (chronological), not the most popular.
 
 ## Flutter app
 
-The client lives in [`app/`](app/README.md): Facebook, Instagram, X, Mastodon and Bluesky in one feed, ordered by date/time, with filters by date, author and account.
+The client lives in [`app/`](app/README.md): Twitch and Tumblr in one feed, ordered by date/time, with filters by date, author, account and platform.
 
 ```bash
 cd app && flutter pub get && flutter run
 ```
 
-- [API integration guide](docs/API_INTEGRATION_GUIDE.md): how to link each platform
-- [API pricing](docs/API_PRICING.md): free APIs and what the paid ones cost
+No server or login yet? Tap **Try the demo crew** to see the app with sample posts.

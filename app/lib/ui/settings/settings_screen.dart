@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
                     leading: ConfluoLogo(size: 40),
                     title: Text('Confluo 1.0.0'),
                     subtitle: Text(
-                      'Facebook, Instagram, X, Mastodon and Bluesky in one feed. '
+                      'Twitch and Tumblr in one feed. '
                       'NETW903 Project #1, Winter 2026.',
                     ),
                   ),

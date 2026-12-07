@@ -4,7 +4,7 @@ import 'package:confluo/ui/home_shell.dart';
 import 'package:confluo/ui/widgets/fade_slide_in.dart';
 import 'package:confluo/ui/widgets/sea_nav_bar.dart';
 import 'package:confluo/core/widgets/crew_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget wrap(Widget child, {bool reduceMotion = false}) => MaterialApp(
