@@ -81,4 +81,19 @@ void main() {
     expect(TwitchEmbedScreen.canPlay('https://player.twitch.tv/?video=v1'), isTrue);
     expect(TwitchEmbedScreen.canPlay('https://www.youtube.com/watch?v=1'), isFalse);
   });
+
+  testWidgets('a post with nothing to show points to the platform', (t) async {
+    final post = Post(
+      id: '9',
+      platform: SocialPlatform.tumblr,
+      accountId: 'tumblr:me',
+      authorName: 'harbor-town-news',
+      authorHandle: 'harbor-town-news',
+      text: '',
+      createdAt: DateTime(2026, 12, 6),
+      permalink: 'https://tumblr.com/p/9',
+    );
+    await t.pumpWidget(host(PostCard(post: post)));
+    expect(find.textContaining('can only be seen on Tumblr'), findsOneWidget);
+  });
 }

@@ -103,3 +103,26 @@ test('no text, no media → null text, kind text; blog without uuid falls back t
 test('a post without its link is rejected (the database requires it)', () => {
   assert.throws(() => mapTumblrPost({ ...photo, post_url: undefined }), /Unusable Tumblr post/);
 });
+
+test('link, audio and poll blocks give text so the card is not empty', () => {
+  const only = (block) => mapTumblrPost({ ...photo, trail: [], content: [block] });
+
+  const link = only({ type: 'link', url: 'https://example.com/a', title: 'Ship log', description: 'Day 3 at sea' });
+  assert.equal(link.text, 'Ship log\nDay 3 at sea\nhttps://example.com/a');
+  assert.equal(link.kind, 'text');
+
+  const audio = only({ type: 'audio', url: 'https://example.com/song', title: 'Binks', artist: 'Brook' });
+  assert.equal(audio.text, '♪ Binks by Brook');
+
+  const poll = only({ type: 'poll', question: 'Best ramen?', answers: [{ answer_text: 'Miso' }, { answer_text: 'Shio' }] });
+  assert.equal(poll.text, 'Poll: Best ramen?\n• Miso\n• Shio');
+});
+
+test('own text wins over link text', () => {
+  const p = mapTumblrPost({
+    ...photo,
+    trail: [],
+    content: [{ type: 'text', text: 'Look at this' }, { type: 'link', url: 'https://example.com', title: 'x' }],
+  });
+  assert.equal(p.text, 'Look at this');
+});

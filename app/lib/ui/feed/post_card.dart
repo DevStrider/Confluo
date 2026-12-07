@@ -49,6 +49,14 @@ class PostCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 15, height: 1.35),
                   ),
                 ),
+              if (post.isBlank)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                  child: Text(
+                    'This post can only be seen on ${post.platform.label}. Tap the arrow to open it.',
+                    style: const TextStyle(color: AppColors.slate, fontStyle: FontStyle.italic),
+                  ),
+                ),
               MediaView(media: post.media, permalink: post.permalink, title: post.title),
               if (post.hasMetrics) PostMetrics(post: post),
             ],

@@ -101,6 +101,9 @@ class Post {
     shareCount: shareCount,
   );
 
+  /// Nothing the app can show (e.g. a Tumblr post type it doesn't render).
+  bool get isBlank => text.trim().isEmpty && (title ?? '').trim().isEmpty && media.isEmpty;
+
   bool get hasMetrics => likeCount != null || commentCount != null || shareCount != null;
 
   /// Parses one `FeedPost` from the Confluo server (`GET /api/feed`).

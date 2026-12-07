@@ -21,6 +21,24 @@ function mediaFromBlock(block) {
   return null;
 }
 
+// Link, audio and poll blocks carry no media the app can show, so they become
+// text. Used only when the post has no text of its own.
+function textFromBlock(block) {
+  const lines = (...parts) => parts.filter((x) => typeof x === 'string' && x.trim()).join('\n') || null;
+  switch (block.type) {
+    case 'link':
+      return lines(block.title, block.description, block.url);
+    case 'audio':
+      return block.title ? `♪ ${block.title}${block.artist ? ` by ${block.artist}` : ''}` : lines(block.url);
+    case 'poll':
+      return block.question
+        ? lines(`Poll: ${block.question}`, ...(block.answers ?? []).map((a) => a.answer_text && `• ${a.answer_text}`))
+        : null;
+    default:
+      return null;
+  }
+}
+
 /**
  * @returns {import('../normalizedPost.js').NormalizedPost}
  * @throws {Error} when the post lacks its id, blog, link or timestamp
@@ -33,7 +51,8 @@ export function mapTumblrPost(post) {
   // Original (trail) blocks first, then whatever the reblogger added.
   const blocks = [...(post.trail ?? []).flatMap((t) => t.content ?? []), ...(post.content ?? [])];
 
-  const texts = blocks.filter((b) => b.type === 'text' && b.text?.trim()).map((b) => b.text);
+  const ownTexts = blocks.filter((b) => b.type === 'text' && b.text?.trim()).map((b) => b.text);
+  const texts = ownTexts.length > 0 ? ownTexts : blocks.map(textFromBlock).filter(Boolean);
   const media = blocks.map(mediaFromBlock).filter(Boolean);
   const kind = media.some((m) => m.type !== 'image') ? 'video' : media.length > 0 ? 'photo' : 'text';
 
