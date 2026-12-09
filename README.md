@@ -32,4 +32,13 @@ flutter run          # server on http://localhost:3000
 
 **Android emulator:** run `adb reverse tcp:3000 tcp:3000` once after the emulator starts. The emulator's `localhost:3000` then reaches the laptop, which the Twitch/Tumblr login redirect (`http://localhost:3000/auth/.../callback`) needs as well.
 
+**Real iPhone** (same Wi-Fi as the Mac; use a home network or hotspot, because others on it can reach the server too): choose your team under Signing & Capabilities in Xcode, then
+
+```bash
+cd server && npm run phone
+cd app && flutter run --release --dart-define=API_BASE_URL=http://$(scutil --get LocalHostName).local:3000
+```
+
+Allow incoming connections on the Mac and Local Network on the iPhone when asked.
+
 No server? Tap **Try the demo crew** on the welcome screen to see the whole app with sample data.

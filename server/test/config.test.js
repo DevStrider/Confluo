@@ -24,3 +24,8 @@ test('names every missing key', () => {
   const { TWITCH_CLIENT_SECRET, TUMBLR_CLIENT_ID, ...partial } = full;
   assert.throws(() => loadConfig(partial), /TWITCH_CLIENT_SECRET.*TUMBLR_CLIENT_ID/);
 });
+
+test('only this computer can connect, unless phone mode is on', () => {
+  assert.equal(loadConfig(full).host, '127.0.0.1');
+  assert.equal(loadConfig(full, ['--phone']).host, undefined); // every network
+});

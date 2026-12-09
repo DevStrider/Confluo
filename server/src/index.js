@@ -9,7 +9,7 @@ import { createTwitchSource } from './platforms/twitch/twitchSource.js';
 
 let config;
 try {
-  config = loadConfig(process.env);
+  config = loadConfig(process.env, process.argv);
 } catch (err) {
   console.error(err.message);
   process.exit(1);
@@ -27,13 +27,12 @@ const app = createApp({
   },
 });
 
-// Only this computer can connect (simulators and ngrok count as local), not
-// everyone on the same Wi-Fi.
-app.listen(config.port, '127.0.0.1', (err) => {
+app.listen(config.port, config.host, (err) => {
   if (err) {
     const inUse = err.code === 'EADDRINUSE';
     console.error(inUse ? `Port ${config.port} is already in use. Is the server already running?` : err.message);
     process.exit(1);
   }
   console.log(`Confluo server on http://localhost:${config.port}`);
+  if (!config.host) console.log('Phone mode: every device on this Wi-Fi can connect. Use it on a network you trust.');
 });
