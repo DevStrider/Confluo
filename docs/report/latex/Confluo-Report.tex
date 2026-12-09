@@ -5,6 +5,8 @@
 \usepackage[utf8]{inputenc}
 \usepackage{XCharter}
 \usepackage[scaled=0.92]{sourcesanspro}
+% MiKTeX ships Source Sans as SourceSansThree.map but does not register it
+\ifdefined\pdfmapfile\pdfmapfile{=SourceSansThree.map}\fi
 \usepackage[varqu,scaled=0.95]{inconsolata}
 \usepackage{upquote}
 \usepackage[a4paper,top=2.6cm,bottom=2.6cm,left=2.4cm,right=2.4cm,headheight=14pt]{geometry}
