@@ -13,11 +13,12 @@ const DEFAULTS = {
 
 /**
  * @param {Record<string, string | undefined>} env usually process.env
- * @returns {{ port: number, publicBaseUrl: string, appScheme: string, dbPath: string,
+ * @param {string[]} args command line arguments; --phone lets other devices connect
+ * @returns {{ port: number, host: string | undefined, publicBaseUrl: string, appScheme: string, dbPath: string,
  *   twitch: { clientId: string, clientSecret: string },
  *   tumblr: { clientId: string, clientSecret: string } }}
  */
-export function loadConfig(env) {
+export function loadConfig(env, args = []) {
   // An empty value (KEY= in .env) counts as missing.
   const missing = REQUIRED.filter((key) => !env[key]?.trim());
   if (missing.length > 0) {
@@ -35,6 +36,9 @@ export function loadConfig(env) {
 
   return {
     port,
+    // Only this computer can connect (simulators and ngrok count as local).
+    // Phone mode (no host) also lets in everyone on the same Wi-Fi.
+    host: args.includes('--phone') ? undefined : '127.0.0.1',
     publicBaseUrl: value('PUBLIC_BASE_URL').replace(/\/+$/, ''),
     appScheme: value('APP_SCHEME'),
     dbPath: value('DB_PATH'),

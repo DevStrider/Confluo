@@ -8,14 +8,24 @@ import '../models/social_platform.dart';
 import '../services/account_store.dart';
 import '../services/api_client.dart';
 import '../services/backend_client.dart';
+import '../services/login_tunnel.dart';
 import '../services/sources/demo_source.dart';
 
 /// Opens [url] in a browser sheet and returns the `callbackScheme://...` URL
 /// the login ends on.
 typedef WebAuthLauncher = Future<String> Function(Uri url, String callbackScheme);
 
-Future<String> _openBrowser(Uri url, String callbackScheme) =>
-    FlutterWebAuth2.authenticate(url: url.toString(), callbackUrlScheme: callbackScheme);
+Future<String> _openBrowser(Uri url, String callbackScheme) async {
+  final tunnel = await LoginTunnel.open(url);
+  try {
+    return await FlutterWebAuth2.authenticate(
+      url: (tunnel?.url ?? url).toString(),
+      callbackUrlScheme: callbackScheme,
+    );
+  } finally {
+    await tunnel?.close();
+  }
+}
 
 /// The accounts linked on the Confluo server, and demo mode.
 class AccountsController extends ChangeNotifier {
