@@ -203,7 +203,7 @@ Login with your social accounts & Real OAuth~2.0 authorization-code login for Tw
 Combine multiple feeds from both sources & The server fetches both platforms, maps them into one post shape and stores them in one \code{posts} table & \fp{server/src/services/refreshService.js}, platform mappers \\
 Ordered by date/time & SQL \code{ORDER BY created_at DESC} on the server; the app keeps that order and can flip it to oldest first & \fp{server/src/db/postsRepo.js}, \fp{app/lib/models/feed_filter.dart} \\
 Filter by date & Quick ranges (today, 7 days, 30 days) and a custom date-range picker & \fp{app/lib/ui/feed/filter_sheet.dart} \\
-Filter by authors & Searchable author list, and tapping any author's name on a card & \fp{feed_filter.dart}, \fp{post_card.dart} \\
+Filter by authors & Searchable author list, and tapping any author's name on a card & \fp{feed_filter.dart}, \fp{filter_sheet.dart}, \fp{post_card.dart}, \fp{feed_screen.dart} \\
 Filter by account & Account and platform selection (Twitch, Tumblr, or a specific linked account) & \fp{feed_filter.dart}, \fp{filter_sheet.dart} \\
 Communicate with external web APIs and parse different payloads & Twitch Helix (flat JSON) and Tumblr v2 NPF (nested content blocks) are parsed by dedicated mappers & \fp{twitchMapper.js}, \fp{tumblrMapper.js} \\
 Consolidated user experience & One card design for every post; platform shown by logo and colour stripe; media played in the app & \fp{app/lib/ui/feed/} \\
@@ -211,7 +211,7 @@ Consolidated user experience & One card design for every post; platform shown by
 \end{xltabular}
 
 \enlargethispage{4\baselineskip}% keep the end of Section 1 on its page
-Beyond the brief, Confluo also stores every post in a database without duplicates, plays videos and Twitch VODs and clips inside the app, keeps working with saved posts when the network fails, and includes a demo mode that runs without any server.
+Beyond the brief, Confluo also stores every post in a database without duplicates, plays videos and Twitch VODs and clips inside the app, keeps showing the posts already loaded when the server cannot be reached, and includes a demo mode that runs without any server.
 
 % ================================================================ 2
 \newpage
@@ -229,7 +229,7 @@ Confluo integrates \textbf{\color{twitch}Twitch} and \textbf{\color{tumblr}Tumbl
 \midrule\endhead
 API & Twitch Helix REST API (\code{api.twitch.tv/helix}) & Tumblr API v2 (\code{api.tumblr.com/v2}) \\
 Login & OAuth~2.0 authorization code; scope \code{user:read:follows} & OAuth~2.0 authorization code; scopes \code{basic} and \code{offline_access} \\
-What a ``post'' is & A past broadcast (VOD) or a clip from a channel the user follows & A post on the user's dashboard (blogs they follow), including reblogs \\
+What a ``post'' is & A video (past broadcast, highlight or upload; shown as a VOD) or a clip from a channel the user follows & A post on the user's dashboard (blogs they follow), including reblogs \\
 Payload format & Flat JSON objects in a \code{data} array & Neue Post Format (NPF): an ordered list of typed content blocks, with reblogged content in a \code{trail} \\
 Media & Embedded Twitch player URL and thumbnail & Images in several sizes, Tumblr-hosted MP4 videos, external video links \\
 Token lifetime & Access token expires; refresh token renews it & Access token expires; refresh token (from \code{offline_access}) renews it \\
@@ -263,7 +263,7 @@ Twitch and Tumblr satisfy the same functional requirement (log in, read followed
 \newpage
 \section{System architecture}
 
-Confluo is a three-tier system: a Flutter client on the phone, a Node.js server that acts as a secure API gateway, and the Twitch and Tumblr APIs (Figure~\ref{fig:arch}). The phone never contacts the platform APIs directly; it only exchanges JSON with the Confluo server, which owns the tokens, the platform logic and the database.
+Confluo is a three-tier system: a Flutter client on the phone, a Node.js server that acts as a secure API gateway, and the Twitch and Tumblr APIs (Figure~\ref{fig:arch}). The phone never calls the platform APIs with the user's tokens; it exchanges JSON only with the Confluo server, which owns the tokens, the platform logic and the database. Public media (images, avatars, videos and the Twitch player) is loaded directly from the platforms.
 
 \begin{figure}[htbp]
   \centering
@@ -277,7 +277,7 @@ Confluo is a three-tier system: a Flutter client on the phone, a Node.js server 
 The data travels \emph{platform API $\rightarrow$ server $\rightarrow$ database $\rightarrow$ app}:
 
 \begin{enumerate}
-  \item \textbf{Session.} On first start the app calls \code{POST /api/session}, receives a random session token and stores it in the phone's secure storage. Every later request carries it as \code{Authorization: Bearer <token>}.
+  \item \textbf{Session.} On first start the app calls \code{POST /api/session}, receives a random session token and stores it in the phone's secure storage. Every later API request carries it as \code{Authorization: Bearer <token>}; the login page receives it as \code{?session=<token>}, because a browser sheet cannot set headers.
   \item \textbf{Login.} The app opens \code{GET /auth/<platform>/start} in a browser sheet. The server runs the OAuth~2.0 authorization-code flow and saves the platform's tokens in the \code{accounts} table (Section~\ref{sec:oauth}).
   \item \textbf{Refresh.} Pull-to-refresh calls \code{POST /api/feed/refresh}. The server renews tokens if needed, fetches the latest content from both platforms in parallel over HTTPS, maps each item into the shared post format, and upserts it into SQLite (Section~\ref{sec:refresh}).
   \item \textbf{Read.} The app calls \code{GET /api/feed?limit=300}. The server runs one \code{SELECT ... ORDER BY created_at DESC} over the user's posts plus one query for their media, and returns JSON.
@@ -320,8 +320,9 @@ The server is a Node.js application built on \textbf{Express~5}, about 1{,}200 l
 \midrule\endhead
 \fp{src/} & \fp{index.js}, \fp{app.js}, \fp{config.js} & Start-up: read settings from \fp{.env}, open the database, wire dependencies, listen on port 3000 \\
 \fp{src/routes/} & \fp{sessionRoutes.js}, \fp{authRoutes.js}, \fp{feedRoutes.js} & The HTTP endpoints the app calls \\
-\fp{src/middleware/} & \fp{requireSession.js}, \fp{errorHandler.js} & Bearer-token check on \code{/api} routes; JSON errors for every failure \\
+\fp{src/middleware/} & \fp{requireSession.js}, \fp{errorHandler.js} & Bearer-token check on the protected \code{/api} routes; JSON errors for every failure \\
 \fp{src/auth/} & \fp{oauth.js}, \fp{providers.js}, \fp{stateStore.js}, \fp{tokenService.js} & OAuth~2.0 code flow, per-platform OAuth settings, one-time \code{state} values, automatic token renewal \\
+\fp{src/platforms/} & \fp{platforms.js}, \fp{normalizedPost.js} & Supported platform names and labels; the shared post shape \\
 \fp{src/services/} & \fp{refreshService.js} & Fetches every linked platform in parallel and saves the results \\
 \fp{src/platforms/twitch/} & \fp{twitchClient.js}, \fp{twitchMapper.js}, \fp{twitchSource.js} & Helix API calls, Helix JSON $\rightarrow$ Confluo post, ``latest posts'' logic \\
 \fp{src/platforms/tumblr/} & \fp{tumblrClient.js}, \fp{tumblrMapper.js}, \fp{tumblrSource.js} & Tumblr v2 API calls, NPF $\rightarrow$ Confluo post, dashboard paging \\
@@ -330,11 +331,11 @@ The server is a Node.js application built on \textbf{Express~5}, about 1{,}200 l
 \bottomrule
 \end{xltabular}
 
-\textbf{Design choices.} Every platform implements the same small interface, \code{getProfile(token)} and \code{fetchLatestPosts(token, account)}, so the refresh service and the routes contain no platform-specific code. Adding a third platform means adding one folder with a client, a mapper and a source. Dependencies (database, platform sources, \code{fetch}) are passed into \code{createApp} instead of imported, which lets the tests run the whole server against an in-memory database and recorded API responses.
+\textbf{Design choices.} Every platform implements the same small interface, \code{getProfile(token)} and \code{fetchLatestPosts(token, account)}, so the refresh service and the routes contain no platform-specific code. Adding a third platform means adding one folder with a client, a mapper and a source, plus its OAuth provider settings, its label, the platform check in the schema and its start-up wiring. Dependencies (database, platform sources, \code{fetch}) are passed into \code{createApp} instead of imported, which lets the tests run the whole server against an in-memory database and recorded API responses.
 
 \subsection{REST API}
 
-All responses are JSON. Routes under \code{/api} require the header \code{Authorization: Bearer <session token>}; a missing or unknown token returns \code{401} with \texttt{\{"error": "Not signed in."\}}.
+All response bodies are JSON, except the empty \code{204} of \code{DELETE} and the \code{302} redirects of the \code{/auth} routes. Every \code{/api} route except \code{POST /api/session} requires the header \code{Authorization: Bearer <session token>}; a missing or unknown token returns \code{401} with \texttt{\{"error": "Not signed in."\}}.
 
 \begin{xltabular}{\linewidth}{L{4.3cm}>{\raggedright\arraybackslash}p{1.6cm}X>{\raggedright\arraybackslash}p{3.6cm}}
 \caption{REST API of the Confluo server}\label{tab:api}\\
@@ -346,7 +347,7 @@ All responses are JSON. Routes under \code{/api} require the header \code{Author
 \midrule\endhead
 \code{GET /health} & none & Liveness check & \code{200} \texttt{\{"ok": true\}} \\
 \code{POST /api/session} & none & Creates an anonymous user and returns its session token (first app start) & \code{201} with a 64-hex-character \code{token} \\
-\code{GET /api/me} & Bearer & Lists the linked accounts, never their tokens & \code{200} list of \code{platform}, \code{username} \\
+\code{GET /api/me} & Bearer & Lists the linked accounts, never their tokens & \code{200} with \code{accounts} (list of \code{platform}, \code{username}) \\
 \code{DELETE} \fp{/api/accounts/:platform} & Bearer & Unlinks Twitch or Tumblr and removes its posts from the user's feed & \code{204} \\
 \code{GET} \fp{/auth/:platform/start} & session in query & Starts OAuth: issues a \code{state} and redirects to the platform's login page & \code{302} to Twitch or Tumblr \\
 \code{GET} \fp{/auth/:platform/callback} & \code{state} & The platform redirects here; the server exchanges the code and saves the account & \code{302} to \fp{confluo://auth?status=ok} or \code{status=error} \\
@@ -375,19 +376,19 @@ Confluo uses the standard \textbf{OAuth~2.0 authorization-code grant} for both p
 \subsection{Step by step}
 
 \begin{enumerate}
-  \item The user taps \textbf{Connect} on the Crew tab. The app opens \code{GET} \fp{/auth/<platform>/start?session=<token>} in a secure browser sheet (\code{flutter_web_auth_2}).
+  \item The user taps \textbf{Connect} on the Crew tab, then \textbf{Log in with Twitch} (or Tumblr) in the sheet that opens. The app opens \code{GET} \fp{/auth/<platform>/start?session=<token>} in a secure browser sheet (\code{flutter_web_auth_2}).
   \item The server looks up the user from the session token and generates a one-time random \code{state} (192 bits) tied to that user and platform, valid for 10 minutes.
   \item It answers \code{302} to the platform's authorize URL with \code{client_id}, \code{redirect_uri}, \fp{response_type=code}, the \code{scope} and the \code{state}.
   \item The user logs in on the platform's page and approves the requested scopes.
   \item The platform redirects the browser to \code{/auth/<platform>/callback?code=...&state=...}.
   \item The server \emph{consumes} the \code{state}: unknown, expired, already-used or wrong-platform values are rejected (CSRF and replay protection).
   \item The server POSTs the \code{code}, \code{redirect_uri}, \code{client_id} and \code{client_secret} to the platform's token endpoint as a URL-encoded form over HTTPS.
-  \item The platform returns an access token, a refresh token and the expiry time.
+  \item The platform returns an access token, usually a refresh token, and the token's lifetime in seconds (\code{expires_in}), from which the server computes the expiry time.
   \item The server calls the platform once to learn who logged in (Twitch \code{GET /users}, Tumblr \code{GET /user/info}).
   \item If the user previously linked a \emph{different} account on that platform, its posts are removed from their feed. The account and tokens are saved with \code{INSERT ... ON CONFLICT DO UPDATE}.
   \item The server redirects to the app's custom URL scheme, \fp{confluo://auth?platform=twitch&status=ok}. On any failure it still redirects, with \code{status=error&message=...}, so the sheet never hangs.
   \item The browser sheet recognises the \code{confluo://} scheme, closes, and hands the URL to the app.
-  \item The app reloads the linked accounts (\code{GET /api/me}), which triggers an automatic refresh of the feed.
+  \item The app reloads the linked accounts (\code{GET /api/me}) and refreshes the feed.
 \end{enumerate}
 
 \subsection{Endpoints, scopes and token renewal}
@@ -423,7 +424,7 @@ A refresh fetches the \textbf{latest} posts (chronological), not the most popula
   \item For each account, \code{ensureFreshToken} checks the access token. If it expires within the next 60 seconds, the server renews it with the refresh token and saves the new pair first.
   \item The platform source fetches the latest content (Table~\ref{tab:latest}). If the platform answers \code{401} although the token looked valid, the server forces one renewal and retries once.
   \item The mapper converts every item into a \code{NormalizedPost}.
-  \item Before saving, the server checks the account is still linked (the user may have disconnected it during the fetch), then upserts all posts in one database transaction.
+  \item Before saving, the server checks the account is still linked (the user may have disconnected it during the fetch), then upserts that platform's posts in one database transaction.
   \item The response summarises \code{inserted} (new rows), \code{updated} (rows already stored), \code{added} (posts new to this user's feed) and a per-platform \code{errors} list. The app turns this into a message such as \msg{12 new posts \textperiodcentered{} 240 shadow clones dispelled}.
 \end{enumerate}
 
@@ -441,7 +442,7 @@ Source & Up to 20 channels the user follows (\code{GET /channels/followed}) & Th
 Requests per refresh & 1 (followed) + 20 $\times$ 2 (videos and clips per channel, in parallel) + 1 (avatars, batched) = 42 & 2 pages of 20 posts (Tumblr's maximum page size) \\
 Items kept & 5 newest videos per channel (\code{sort=time}); 5 newest clips per channel from the last 7 days & Every post on both pages, de-duplicated by id \\
 Sorting quirk & Helix sorts clips only by \emph{views}, so the server requests up to 100 clips per channel, sorts them by \code{created_at} itself and keeps the newest 5 & The dashboard is already chronological \\
-Partial failure & Failed channels are skipped; Twitch is reported failed only if \emph{every} call fails & If page 2 fails, page 1 is kept \\
+Partial failure & Failed channels are skipped; Twitch is reported failed only if the followed-channels request fails or \emph{every} video and clip request fails & If page 2 fails, page 1 is kept \\
 Avatars & One batched \code{GET /users} call for up to 100 channels; initials if it fails & Built from the blog name (\code{/v2/blog/<name>/avatar/64}) \\
 \bottomrule
 \end{xltabular}
@@ -466,7 +467,7 @@ Twitch and Tumblr describe content in completely different ways. Both are mapped
 \code{text} & Body text & VOD description, or ``Clipped by \textless name\textgreater'' & All text blocks (original and reblog) joined \\
 \code{postUrl} & Link to the original & \code{url} & \code{post_url} \\
 \code{createdAt} & Publication time, ISO-8601 UTC & \code{created_at} & \code{timestamp} (Unix seconds $\times$ 1000) \\
-\code{media[]} & Ordered \code{image}, \code{video} or \code{embed} items with URL, thumbnail, size & One \code{embed}: player URL and 640$\times$360 thumbnail & Images (largest size), hosted MP4s as \code{video}, external videos as \code{embed} \\
+\code{media[]} & Ordered \code{image}, \code{video} or \code{embed} items with URL, thumbnail, size & One \code{embed}: for a VOD the player URL with a 640$\times$360 thumbnail; for a clip Twitch's clip embed URL and thumbnail (480$\times$272) & Images (largest size), hosted MP4s as \code{video}, external videos as \code{embed} \\
 \bottomrule
 \end{xltabular}
 
@@ -479,7 +480,7 @@ NPF is the harder of the two formats. A Tumblr post is not a single text field b
   \item Collects all \code{text} blocks as the body.
   \item Turns \code{image} blocks into images, taking the first entry of \code{media}, which Tumblr lists largest first.
   \item Turns \code{video} blocks into a playable MP4 when Tumblr hosts the file, or an external link (YouTube, Vimeo) otherwise, with the poster image as thumbnail.
-  \item Converts \code{link}, \code{audio} and \code{poll} blocks into readable text (link title and URL; song title and artist; ``Poll:'' and the question with one bullet per answer) when the post has no text of its own.
+  \item Converts \code{link}, \code{audio} and \code{poll} blocks into readable text (link title, description and URL; song title and artist; ``Poll:'' and the question with one bullet per answer) when the post has no text of its own.
   \item Rejects a post missing its id, blog, link or timestamp. A single malformed post is skipped; it never hides the rest of the dashboard.
 \end{enumerate}
 
@@ -494,7 +495,7 @@ While a channel is still live, its VOD has no thumbnail yet: Twitch returns an e
 
 Confluo stores users, logins and every fetched post in a \textbf{SQLite} database accessed through Node's built-in \code{node:sqlite} module. The schema has six tables (Figure~\ref{fig:er}), and refreshing any number of times never creates a duplicate post.
 
-The schema lives in \fp{server/src/db/schema.sql} and is applied on every start. Every statement uses \code{IF NOT EXISTS}, so an existing database keeps its data. Foreign keys are switched on (\code{PRAGMA foreign_keys = ON}) and every query is a prepared statement with \code{?} placeholders, which rules out SQL injection.
+The schema lives in \fp{server/src/db/schema.sql} and is applied on every start. Every statement uses \code{IF NOT EXISTS}, so an existing database keeps its data. Foreign keys are switched on (\code{PRAGMA foreign_keys = ON}) and every query that takes input is a prepared statement with \code{?} placeholders, which rules out SQL injection.
 
 \begin{figure}[htbp]
 \centering
@@ -570,19 +571,19 @@ Rows in \code{posts} are never deleted; unlinking an account only removes the po
 
 \subsection{Guaranteeing no duplicates}
 
-A post is identified by \code{(platform, platform_post_id)}, which is \code{UNIQUE} in the schema. On refresh the server looks the post up first and \textbf{updates} it instead of inserting a second row. The whole batch runs inside one \code{BEGIN ... COMMIT} transaction, so a failure part-way rolls everything back and the database never holds half a refresh.
+A post is identified by \code{(platform, platform_post_id)}, which is \code{UNIQUE} in the schema. On refresh the server looks the post up first and \textbf{updates} it instead of inserting a second row. Each platform's batch runs inside its own \code{BEGIN ... COMMIT} transaction, so a failure part-way rolls that batch back and the database never holds a half-saved batch.
 
 This was verified with real accounts: three refreshes in a row left the table at 252 rows before and after, and the second refresh reported \code{inserted: 0}, shown in the app as \msg{0 new posts \textperiodcentered{} N shadow clones dispelled}. Two automated tests guard it: \emph{upsert twice keeps one row} and \emph{refresh twice does not duplicate}. The app adds a second safety net: \code{FeedAggregator.merge} de-duplicates by \code{platform:id} before display.
 
 \subsection{Paging}
 
-\code{GET /api/feed} returns up to 300 posts by default (maximum 500) and a \code{nextBefore} cursor: the \code{created_at} of the last post when the page is full. Passing it back as \code{before} returns the next older page. Ordering by \code{created_at DESC, id DESC} keeps the order stable when two posts share a timestamp.
+\code{GET /api/feed} returns up to 300 posts by default (maximum 500) and a \code{nextBefore} cursor: the \code{created_at} of the last post when the page is full. Passing it back as \code{before} returns older posts. Ordering by \code{created_at DESC, id DESC} keeps the order stable when two posts share a timestamp.
 
 % ================================================================ 8
 \newpage
 \section{Flutter app architecture}
 
-The client is a single \textbf{Flutter} code base (Dart) that runs on Android and iOS, about 4{,}800 lines in 42 files. It is organised in layers, each depending only on the one below it.
+The client is a single \textbf{Flutter} code base (Dart) that runs on Android and iOS, about 4{,}800 lines in 42 files. It is organised in layers whose dependencies only point downwards (UI $\rightarrow$ State $\rightarrow$ Services $\rightarrow$ Models; Core is used by all).
 
 \begin{xltabular}{\linewidth}{L{1.6cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{4.6cm}X}
 \caption{Layers of the Flutter app}\label{tab:layers}\\
@@ -596,13 +597,13 @@ Models & \fp{lib/models/} & \code{Post}, \code{PostMedia}, \code{SocialAccount},
 Services & \fp{lib/services/} & \code{BackendClient}, \code{FeedAggregator}, \code{AccountStore}, \code{DemoSource} & All network and storage access: HTTP calls, merging feeds, secure storage, sample data \\
 State & \fp{lib/state/} & \code{AccountsController}, \code{FeedController} & \code{ChangeNotifier} classes exposed with \textbf{Provider}: linked accounts, loaded posts, active filter, loading and error state \\
 UI & \fp{lib/ui/} & \code{WelcomeScreen}, \code{HomeShell}, \code{FeedScreen}, \code{ExploreScreen}, \code{AccountsScreen}, \code{SettingsScreen}, \code{PostCard}, \code{FilterSheet}, \code{MediaView} & Screens and widgets; they read state and call controller methods, never the network directly \\
-Core & \fp{lib/core/} & \code{ApiConfig}, \code{AppTheme}, \code{AppColors}, \code{Motion}, \code{CrewIcon}, \code{Waves} & Build-time configuration, theme, animation timings, custom icons \\
+Core & \fp{lib/core/} & \code{ApiConfig}, \code{AppTheme}, \code{AppColors}, \code{Motion}, \code{CrewIcon}, \code{AnimatedSea} & Build-time configuration, theme, animation timings, custom icons \\
 \bottomrule
 \end{xltabular}
 
 \subsection{Talking to the server}
 
-Every request goes through one method of \code{BackendClient} that adds the bearer token, applies a timeout, decodes JSON and converts every failure into a typed \code{ApiException}:
+Every request goes through one shared send path in \code{BackendClient} that applies a timeout, decodes JSON and converts every failure into a typed \code{ApiException}; all calls except session creation also carry the bearer token:
 
 \begin{xltabular}{\linewidth}{L{5.2cm}>{\raggedright\arraybackslash}p{2.6cm}X}
 \caption{Client-side error classification}\label{tab:apierr}\\
@@ -612,9 +613,9 @@ Every request goes through one method of \code{BackendClient} that adds the bear
 \toprule\hrow
 \head{Failure} & \head{\code{ApiErrorKind}} & \head{What the UI does} \\
 \midrule\endhead
-No connection, DNS failure, connection refused & \code{network} & ``Confluo server unreachable'' banner; saved posts stay \\
-No answer within 15\,s (60\,s for a refresh) & \code{timeout} & Same banner \\
-HTTP 401 & \code{unauthorized} & Requests a new session, or asks the user to reconnect the platform \\
+No connection, DNS failure, connection refused & \code{network} & \msg{Chakra connection lost: Confluo server unreachable.} banner; posts already loaded stay \\
+No answer within 15\,s (60\,s for a refresh) & \code{timeout} & Same banner after a refresh; at start-up \msg{Confluo server took too long to answer.} \\
+HTTP 401 (unknown session) & \code{unauthorized} & Requests a new session. A per-platform \code{reconnect} error in a refresh result maps to the same kind and asks the user to reconnect that platform \\
 Other HTTP error & \code{server} & Shows the server's \code{error} message \\
 A 2xx response that is not Confluo's JSON & \code{badResponse} & ``Unexpected answer from the Confluo server'' \\
 \bottomrule
@@ -625,7 +626,7 @@ The refresh timeout is longer (60\,s) because the server itself waits on many Tw
 \subsection{State management}
 
 \begin{itemize}
-  \item \textbf{\code{AccountsController}} loads the linked accounts at start-up (\code{GET /api/me}), runs the login, unlinks accounts, toggles demo mode, and implements \emph{Disconnect everything}. It remembers whether the user had a session before, so a temporarily offline server shows the saved feed instead of the welcome screen.
+  \item \textbf{\code{AccountsController}} loads the linked accounts at start-up (\code{GET /api/me}), runs the login, unlinks accounts, toggles demo mode, and implements \emph{Disconnect everything}. It remembers whether the user had a session before, so a temporarily offline server shows the home screen with a \emph{Lost at sea} notice (pull to retry) instead of the welcome screen.
   \item \textbf{\code{FeedController}} owns the merged post list and the \code{FeedFilter}. It listens to \code{AccountsController}: linking an account triggers a refresh automatically, and unlinking one removes its posts at once. If accounts change while a refresh is running, it fetches again so the feed is never stale. It also derives the author list and per-platform counts for the Explore tab, and drops filter selections that point to accounts or authors that no longer exist.
   \item \textbf{\code{FeedAggregator}} combines the server's posts with demo posts (when demo mode is on), de-duplicates them by \code{platform:id}, sorts them newest first, and maps per-platform refresh errors onto the right account.
 \end{itemize}
@@ -648,8 +649,8 @@ Shown on first launch, before any account is linked. It summarises the app in fo
 \subsection{Crew tab: accounts and login}
 \begin{itemize}
   \item One card per platform: Twitch (``VODs and clips from channels you follow'') and Tumblr (``Your dashboard: blogs you follow'').
-  \item \textbf{Connect} opens the platform's real login page in a secure in-app browser sheet. Confluo never sees the password.
-  \item After login the card shows the username and \emph{Connected}. If the platform's token can no longer be renewed, it shows \emph{Login expired, reconnect} with a \textbf{Reconnect} button, and the tab icon gets a badge.
+  \item \textbf{Connect} opens a sheet whose \textbf{Log in with Twitch/Tumblr} button opens the platform's real login page in a secure in-app browser. Confluo never sees the password.
+  \item After login the card shows the username and \emph{Connected}. If the platform's token can no longer be renewed, it shows \emph{Login expired, reconnect} with a reconnect icon button, and the tab icon gets a badge.
   \item \textbf{Disconnect} asks for confirmation, logs out on the server, and removes that platform's posts from the feed immediately.
   \item A \emph{Demo crew} switch adds sample Twitch and Tumblr accounts alongside real ones.
 \end{itemize}
@@ -683,7 +684,7 @@ The theme is white with ``Grand Line'' sea blues, animated waves along the heade
 \newpage
 \section{Filtering and ordering}\label{sec:filter}
 
-Filtering runs \textbf{in the app} on the posts loaded from the database, so every change is instant, needs no extra network request, and still works on saved posts when the server is offline. The server's job is to return the user's latest posts already ordered by date and time.
+Filtering runs \textbf{in the app} on the posts loaded from the database, so every change is instant, needs no extra network request, and still works on the posts already loaded when the server is offline. The server's job is to return the user's latest posts already ordered by date and time.
 
 \subsection{Ordering by date and time}
 \begin{enumerate}
@@ -820,8 +821,8 @@ Statelessness & Each API request carries its own bearer token; the server keeps 
 \midrule\endhead
 Outgoing request timeout (server $\rightarrow$ platforms) & 10\,s per request via \code{AbortSignal.timeout}; a timeout becomes a clean ``could not reach'' error (status 0) instead of a hung request \\
 App request timeout (app $\rightarrow$ server) & 15\,s normally, 60\,s for a refresh \\
-Parallel requests & Both platforms at once, and all 40 Twitch per-channel requests at once, so a refresh takes about as long as the slowest request, not the sum \\
-Partial-failure isolation & \code{Promise.allSettled} instead of \code{Promise.all}: one failed platform, channel or page does not cancel the others \\
+Parallel requests & Both platforms at once, and all 40 Twitch per-channel requests at once, so a refresh takes about as long as its slowest chain of a few requests, not the sum of all 44 \\
+Partial-failure isolation & \code{Promise.allSettled} for platforms and Twitch channels, so one failure does not cancel the others; a failed Tumblr page 2 is ignored when page 1 succeeded \\
 Request coalescing & Concurrent refreshes for one user share one in-flight request; concurrent session creations in the app share one call \\
 Retry with token renewal & A \code{401} from a platform triggers one forced token refresh and one retry \\
 Batching & Twitch avatars for up to 100 channels in one \code{GET /users}; all media for a feed page in one SQL query \\
@@ -853,8 +854,8 @@ Stolen phone exposing platform accounts & Access and refresh tokens are stored o
 Password phishing & Login happens on the platform's own page in a system browser sheet; Confluo never handles a password & \fp{accounts_controller.dart} \\
 Forged OAuth callback (CSRF), login replay & Fresh 192-bit random \code{state} per login, tied to user and platform, valid 10 minutes and usable \textbf{once} & \fp{stateStore.js} \\
 Authorization-code interception & The code is exchanged server to server over HTTPS together with the client secret, which never leaves the server & \fp{oauth.js} \\
-Guessing another user's session & 256-bit random session tokens, checked on every \code{/api} route & \fp{accountsRepo.js}, \fp{requireSession.js} \\
-SQL injection & Every query is a prepared statement with \code{?} placeholders & \fp{db/} \\
+Guessing another user's session & 256-bit random session tokens, checked on every \code{/api} route except the one that creates a session & \fp{accountsRepo.js}, \fp{requireSession.js} \\
+SQL injection & Every query that takes input is a prepared statement with \code{?} placeholders & \fp{db/} \\
 Renewed tokens written onto the wrong account & Token updates use \code{WHERE id = ? AND access_token = ?}; if the account changed meanwhile, nothing is written & \fp{accountsRepo.js} \\
 Mixing two accounts' feeds & Logging in with a different account on the same platform first removes the previous account's posts from the feed & \fp{authRoutes.js} \\
 Exposing the server to the network & Binds to the loopback address \code{127.0.0.1} by default, so other machines on the network cannot reach it. \code{npm run phone} listens on all interfaces instead, so a real iPhone on the same Wi-Fi can connect; it is meant for testing on a trusted network only &\fp{config.js}, \fp{index.js} \\
@@ -878,7 +879,7 @@ No network failure crashes the app or the server, and a failure in one place nev
   \item \textbf{Server $\rightarrow$ platform.} \code{fetchJson} wraps every outgoing request. Network failures, DNS errors, refused connections, timeouts and bodies that break mid-download become \code{ApiError} with status 0; HTTP errors keep their status and the platform's own message.
   \item \textbf{Refresh service.} Each platform's error becomes one of three codes: \code{reconnect} (401/403, login expired), \code{network} (status 0, platform unreachable) or \code{failed}. The response is still \code{200}, with the successful platform's posts saved and the failure listed in \code{errors}.
   \item \textbf{App client.} \code{BackendClient} maps failures talking to the Confluo server into \code{network}, \code{timeout}, \code{unauthorized}, \code{server} or \code{badResponse}.
-  \item \textbf{User interface.} The feed shows one banner per problem, with \textbf{Retry} or \textbf{Reconnect}, above the posts that did load.
+  \item \textbf{User interface.} The feed shows one banner per problem (with \textbf{Retry} when the server is unreachable and \textbf{Reconnect} when a login expired) above the posts that did load.
 \end{enumerate}
 
 \subsection{Failure scenarios}
@@ -892,7 +893,7 @@ No network failure crashes the app or the server, and a failure in one place nev
 \head{Situation} & \head{What the user sees} & \head{What happens underneath} \\
 \midrule\endhead
 Phone offline or server stopped & Posts on screen stay; banner \msg{Chakra connection lost: Confluo server unreachable. Showing saved posts.} with Retry & \code{BackendUnavailable}; the post list is not cleared \\
-Server offline when the app starts & The feed tab opens (not the welcome screen) with the same banner & The app remembers there was a session \\
+Server offline when the app starts & The feed tab opens (not the welcome screen) with a \msg{Confluo server unreachable.} banner and Retry & The app remembers there was a session \\
 One platform down (5xx or timeout) & The other platform's posts load; a banner names only the failing platform & \code{allSettled}; server answers \code{200} with an \code{errors} entry \\
 Some Twitch channels fail & Nothing visible; other channels' posts appear & Per-channel \code{allSettled} \\
 Tumblr page 2 fails & Nothing visible; page 1's posts appear & Page-2 errors ignored when page 1 succeeded \\
@@ -902,7 +903,7 @@ Server database reset & Accounts need linking again & 401 on \code{/api/me} $\ri
 User cancels the login page & Sheet closes; nothing changes & Cancellation is a normal outcome, not an error \\
 Login denied or link expired & \msg{Login was cancelled.} or \msg{This login link expired. Please try again.} & The callback always redirects into the app with \code{status=error}, so the sheet never hangs \\
 Malformed Tumblr post & That post is skipped; the rest appears & Mapper fails for that post only \\
-Tumblr link, audio or poll post & Title, artist or poll question shown as text; otherwise \msg{This post can only be seen on Tumblr} & \code{textFromBlock} in the mapper; \code{isBlank} in the app \\
+Tumblr link, audio or poll post & Title, artist or poll question shown as text; otherwise \msg{This post can only be seen on Tumblr. Tap the arrow to open it.} & \code{textFromBlock} in the mapper; \code{isBlank} in the app \\
 Dead image or video URL & \emph{Media unavailable} with Open original & Image \code{errorBuilder}; video controller error state \\
 Twitch player refuses a video & Twitch's message in the player, and Open on Twitch & Web-view error $\rightarrow$ fallback to the VOD or clip page \\
 Another program answers on the server's port & \msg{Unexpected answer from the Confluo server.} & Response is not Confluo's JSON $\rightarrow$ \code{badResponse} \\
@@ -930,36 +931,36 @@ Written with Node's built-in \code{node:test} runner and \code{supertest} for HT
 \toprule\hrow
 \head{Area} & \head{Test files} & \head{What is verified} \\
 \midrule\endhead
-Configuration & \fp{config.test.js} & Missing keys named; empty values count as missing; the server binds to \code{127.0.0.1} \\
-HTTP gateway & \fp{http/fetchJson.test.js} & Timeouts, offline, DNS failure and broken bodies become status 0; each platform's error format gives a readable message; HTML error pages do not crash parsing \\
-OAuth & \fp{auth/oauth.test.js}, \fp{auth/stateStore.test.js}, \fp{auth/tokenService.test.js} & Authorize URL parameters; form-encoded token exchange; \code{state} single-use and expiring; renewal 60\,s before expiry; rejected refresh token becomes ``reconnect'' \\
-Database & \fp{db/accountsRepo.test.js}, \fp{db/postsRepo.test.js} & \textbf{Upsert twice keeps one row}; media order; rollback; ordering and paging; renewed tokens never land on a replaced account \\
+Configuration & \fp{config.test.js} & A full configuration loads; missing keys are named; the server binds to \code{127.0.0.1} \\
+HTTP gateway & \fp{http/fetchJson.test.js} & Timeouts, network failures and broken bodies become status 0; each platform's error format gives a readable message; HTML error pages do not crash parsing \\
+OAuth & \fp{auth/oauth.test.js}, \fp{auth/stateStore.test.js}, \fp{auth/tokenService.test.js} & Authorize URL parameters; form-encoded token exchange; \code{state} single-use and expiring; renewal 60\,s before expiry; rejected refresh token becomes ``reconnect''; renewed tokens never land on a replaced account \\
+Database & \fp{db/accountsRepo.test.js}, \fp{db/postsRepo.test.js} & \textbf{Upsert twice keeps one row}; media order; rollback; ordering and paging \\
 Twitch & \fp{twitchClient.test.js}, \fp{twitchMapper.test.js}, \fp{twitchSource.test.js} & Correct Helix requests and headers; clips sorted by date; live-stream thumbnail fallback; partial channel failures \\
 Tumblr & \fp{tumblrMapper.test.js}, \fp{tumblrSource.test.js} & NPF text, images, hosted and external video, reblog trails, link/audio/poll posts, malformed posts skipped, page-2 failure tolerated \\
-Refresh & \fp{refreshService.test.js} & Platforms independent; one failing still saves the other; forced renewal and retry on 401; disconnect during refresh \\
-Routes & \fp{routes/session.test.js}, \fp{routes/auth.test.js}, \fp{routes/feed.test.js}, \fp{app.test.js} & Every endpoint, status code and validation rule; full OAuth callback including errors and account switching; \textbf{refresh twice does not duplicate}; concurrent refreshes share one run; JSON 404/500 \\
+Refresh & \fp{refreshService.test.js} & Platforms independent; one failing still saves the other; forced renewal and retry on 401 \\
+Routes & \fp{routes/session.test.js}, \fp{routes/auth.test.js}, \fp{routes/feed.test.js}, \fp{app.test.js} & Every endpoint, status code and validation rule; full OAuth callback including errors and account switching; \textbf{refresh twice does not duplicate}; concurrent refreshes share one run; disconnect during a refresh; JSON 404 and 400 errors \\
 \bottomrule
 \end{xltabular}
 
 \subsection{App tests (108)}
 
 \begin{xltabular}{\linewidth}{L{5.7cm}r X}
-\caption{App test suites}\label{tab:apptests}\\
+\caption{Main app test suites}\label{tab:apptests}\\
 \toprule\hrow
 \head{Test file} & \head{Tests} & \head{What is verified} \\
 \midrule\endfirsthead
 \toprule\hrow
 \head{Test file} & \head{Tests} & \head{What is verified} \\
 \midrule\endhead
-\fp{aggregator_and_app_test.dart} & 20 & Merge and de-duplication, refresh summaries, offline behaviour, full welcome-to-feed widget test \\
+\fp{aggregator_and_app_test.dart} & 20 & Merge order, duplicate counting in refresh summaries, offline behaviour, full welcome-to-feed widget test \\
 \fp{accounts_controller_test.dart} & 15 & Login success, cancel and failure; disconnect; demo mode; sign-out refusing when offline \\
 \fp{backend_client_test.dart} & 15 & Bearer header, JSON parsing, each error kind, session re-creation, shared session requests, timeouts \\
 \fp{motion_test.dart} & 13 & Navigation bar and tab animations \\
 \fp{feed_filter_test.dart} & 12 & Every filter dimension, inclusive date ranges, combined filters, sort order \\
 \fp{media_view_test.dart} & 10 & Image, gallery, video and embed rendering; fallbacks; aspect-ratio clamping \\
 \fp{accounts_screen_test.dart} & 6 & Crew tab states: connected, expired, disconnect confirmation \\
-\fp{post_card_test.dart} & 6 & Platform stripe and logo, Twitch titles, blank-post hint, author tap \\
-\fp{models_test.dart} & 5 & \code{Post.fromJson} against the server's JSON \\
+\fp{post_card_test.dart} & 6 & Metrics row, play button on embeds, subtitle line, platform logo and colour, blank-post hint \\
+\fp{models_test.dart} & 5 & \code{Post.fromJson} against the server's JSON; demo source content \\
 \fp{account_store_test.dart} & 2 & Session token kept in secure storage \\
 \midrule
 \bottomrule
@@ -1143,9 +1144,9 @@ On the iOS Simulator the app reaches the server at \code{localhost:3000} directl
 6 & Access tokens expire; renewing one refresh token twice at once can invalidate it & Renew 60\,s early, retry once on an unexpected 401, coalesce concurrent refreshes, guard token updates with the previous token \\
 7 & Twitch's player refuses to play unless embedded under a declared parent domain & Generate a minimal player page, load it under the configured parent domain, fall back to Twitch if it still fails \\
 8 & Live streams have no VOD thumbnail yet, so cards showed a broken image & Detect the empty or \code{404_processing} thumbnail and use the channel's live preview \\
-9 & A full refresh waits on 44 platform requests, and the app's 15\,s timeout reported slow refreshes as ``server unreachable'' & Run all requests in parallel and give the refresh call its own 60\,s timeout \\
-10 & Tumblr serves images thousands of pixels wide, using much memory in a long feed & Decode every image at its displayed size \\
-11 & One failing platform, channel, page or post could blank the whole feed & \code{Promise.allSettled} at every level, per-post error isolation in the mappers, per-platform banners in the app \\
+9 & A full refresh waits on 44 platform requests, and the app's 15\,s timeout reported slow refreshes as ``server unreachable'' & Run the platforms and the per-channel requests in parallel and give the refresh call its own 60\,s timeout \\
+10 & Tumblr serves images thousands of pixels wide, using much memory in a long feed & Decode every post image at its displayed size \\
+11 & One failing platform, channel, page or post could blank the whole feed & \code{Promise.allSettled} for platforms and channels, try/catch for pages and avatars, per-post isolation around the Tumblr mapper, per-platform banners in the app \\
 \bottomrule
 \end{xltabular}
 
@@ -1161,7 +1162,7 @@ Behind that sits a complete networked system: a REST API server acting as a secu
 
 \subsection{Future work}
 \begin{itemize}
-  \item \textbf{More platforms.} Thanks to the common platform interface, a new source such as Bluesky, Mastodon or YouTube needs only a client, a mapper and a source module.
+  \item \textbf{More platforms.} Thanks to the common platform interface, a new source such as Bluesky, Mastodon or YouTube needs mainly a client, a mapper and a source module, plus its OAuth settings and a few registrations.
   \item \textbf{Background refresh and push notifications} when followed channels post something new.
   \item \textbf{Infinite scroll} using the existing \code{before} cursor to load older history.
   \item \textbf{Cloud deployment} of the server behind HTTPS, so the app works from any network.
